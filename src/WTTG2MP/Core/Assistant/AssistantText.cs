@@ -23,10 +23,29 @@ namespace WTTG2MP.Core.Assistant
             return (pc.Network.Length > 0 ? pc.Network : "unknown network") + "  ·  " + pc.Bars + " of 3 bars";
         }
 
+        public const string ThreatsNotRunning = "THREATS NOT RUNNING YET";
+
+        /// <summary>"They begin at the first key or in 4:12." (the game's own timer; only the key when it has none).</summary>
+        public static string ThreatsStart(double inSeconds)
+        {
+            return inSeconds > 0 ? "They begin at the first key or in " + PcCountdown.Clock(inSeconds) + "." : "They begin at the first key.";
+        }
+
         public static TraceView Trace(PcState pc)
         {
             var v = new TraceView { Head = "", Detail = "" };
             if (pc == null) return v;
+            if (!pc.ThreatsBegun && pc.Trace != TraceStatus.Raid && pc.Trace != TraceStatus.Running)
+            {
+                // Before the threats the game's trace stands still: say that instead of a frozen clock.
+                v.Head = ThreatsNotRunning;
+                v.Level = 1;
+                string second = pc.Trace == TraceStatus.Waiting
+                    ? "The police trace waits at " + PcCountdown.Clock(pc.TraceSecondsLeft) + " until then."
+                    : pc.HasHotNetwork ? "Offline; " + HotLine(pc) : "Offline: no trace running.";
+                v.Detail = ThreatsStart(pc.ThreatsInSeconds) + "\n" + second;
+                return v;
+            }
             switch (pc.Trace)
             {
                 case TraceStatus.Raid:
@@ -47,10 +66,15 @@ namespace WTTG2MP.Core.Assistant
                 default:
                     v.Head = "Offline: no trace running";
                     if (pc.HasHotNetwork)
-                        v.Detail = pc.HotNetwork + ": back within " + PcCountdown.Clock(pc.HotExpiresIn) + " and the trace resumes at " + PcCountdown.Clock(pc.HotSecondsLeft);
+                        v.Detail = HotLine(pc);
                     break;
             }
             return v;
+        }
+
+        static string HotLine(PcState pc)
+        {
+            return pc.HotNetwork + ": back within " + PcCountdown.Clock(pc.HotExpiresIn) + " and the trace resumes at " + PcCountdown.Clock(pc.HotSecondsLeft);
         }
 
         /// <summary>One cracked network: "NetworkName  ·  password: hunter2".</summary>

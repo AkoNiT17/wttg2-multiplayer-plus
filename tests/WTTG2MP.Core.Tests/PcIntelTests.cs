@@ -81,6 +81,27 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
+        public void Threats_not_begun_round_trips_and_an_older_sender_reads_as_begun()
+        {
+            var s = new PcState { ThreatsBegun = false, ThreatsInSeconds = 252 };
+            PcState back = RoundTrip(s);
+            Assert.False(back.ThreatsBegun);
+            Assert.Equal(252, back.ThreatsInSeconds);
+            Assert.False(back.SameContent(new PcState()));
+            Assert.False(back.SameCounters(new PcState { ThreatsBegun = false, ThreatsInSeconds = 251 }));
+
+            // A format 2 sender ends after the key sites: its state reads as "threats begun" (no label).
+            byte[] p = Payload(s);
+            byte[] old = new byte[p.Length - 5];
+            System.Array.Copy(p, old, old.Length);
+            old[1] = 2;
+            MsgType t;
+            PcState o = Assert.IsType<PcStateMsg>(Codec.Decode(old, out t)).State;
+            Assert.True(o.ThreatsBegun);
+            Assert.Equal(0, o.ThreatsInSeconds);
+        }
+
+        [Fact]
         public void Offline_with_a_hot_network_round_trips()
         {
             var s = new PcState { Trace = TraceStatus.Offline, HotNetwork = "Home", HotSecondsLeft = 41, HotExpiresIn = 52 };
@@ -153,7 +174,7 @@ namespace WTTG2MP.Core.Tests
             q[trace] = 4;
             AssertBad(q);
             q = (byte[])p.Clone();
-            System.BitConverter.GetBytes(float.PositiveInfinity).CopyTo(q, p.Length - 5); // the coins, before the key sites byte (format 2)
+            System.BitConverter.GetBytes(float.PositiveInfinity).CopyTo(q, p.Length - 10); // the coins, before the key sites byte (format 2) and the threats (format 3: bool, int)
             AssertBad(q);
             var cut = new byte[p.Length - 2];
             System.Array.Copy(p, cut, cut.Length);

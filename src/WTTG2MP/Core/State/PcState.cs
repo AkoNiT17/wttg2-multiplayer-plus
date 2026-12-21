@@ -74,7 +74,7 @@ namespace WTTG2MP.Core.State
     /// </summary>
     public sealed class PcState
     {
-        public const byte FormatVersion = 2;
+        public const byte FormatVersion = 3;
         public const int MaxSites = 32;
         public const int MaxVisits = 8;
         public const int MaxUrl = 200;
@@ -128,6 +128,12 @@ namespace WTTG2MP.Core.State
         public byte KeySites;
         public float Coins;
 
+        // The night's threats (format 3)
+        /// <summary>The night's threats have begun (before that the game's police trace stands still). True when the sender is older.</summary>
+        public bool ThreatsBegun = true;
+        /// <summary>Before the threats: seconds until the game's own timer starts them (counter; 0 = no timer, only the first key starts them).</summary>
+        public int ThreatsInSeconds;
+
         public bool HasHotNetwork { get { return !Online && HotNetwork.Length > 0 && HotExpiresIn > 0; } }
 
         public PcState Clone()
@@ -169,6 +175,8 @@ namespace WTTG2MP.Core.State
             KeysFound = o.KeysFound;
             KeySites = o.KeySites;
             Coins = o.Coins;
+            ThreatsBegun = o.ThreatsBegun;
+            ThreatsInSeconds = o.ThreatsInSeconds;
         }
 
         /// <summary>Everything except the countdowns: a difference here is sent at once.</summary>
@@ -179,7 +187,7 @@ namespace WTTG2MP.Core.State
                 || Hour != o.Hour || Minute != o.Minute || SecondsPerMinute != o.SecondsPerMinute || Online != o.Online
                 || Network != o.Network || Bars != o.Bars || Trace != o.Trace || TraceFullSeconds != o.TraceFullSeconds
                 || TraceChance != o.TraceChance || HotNetwork != o.HotNetwork || HotSecondsLeft != o.HotSecondsLeft
-                || KeysFound != o.KeysFound || KeySites != o.KeySites || Coins != o.Coins || Visits.Count != o.Visits.Count || Sites.Count != o.Sites.Count) return false;
+                || KeysFound != o.KeysFound || KeySites != o.KeySites || Coins != o.Coins || ThreatsBegun != o.ThreatsBegun || Visits.Count != o.Visits.Count || Sites.Count != o.Sites.Count) return false;
             for (int i = 0; i < Visits.Count; i++) if (!Visits[i].SameAs(o.Visits[i])) return false;
             for (int i = 0; i < Sites.Count; i++) if (!Sites[i].SameAs(o.Sites[i])) return false;
             return true;
@@ -189,6 +197,7 @@ namespace WTTG2MP.Core.State
         public bool SameCounters(PcState o)
         {
             return o != null && OpenSeconds == o.OpenSeconds && TraceSecondsLeft == o.TraceSecondsLeft && HotExpiresIn == o.HotExpiresIn
+                && ThreatsInSeconds == o.ThreatsInSeconds
                 && (int)IntoMinute == (int)o.IntoMinute;
         }
 
@@ -248,6 +257,8 @@ namespace WTTG2MP.Core.State
             w.Write(KeysFound);
             w.Write(Coins);
             w.Write(KeySites);
+            w.Write(ThreatsBegun);
+            w.Write(ThreatsInSeconds);
         }
 
         public void Read(BinaryReader r)
@@ -311,6 +322,9 @@ namespace WTTG2MP.Core.State
             if (!Finite(coins)) throw new IOException("bad coin amount");
             Coins = coins;
             KeySites = v >= 2 && r.BaseStream.Position < r.BaseStream.Length ? Math.Min(r.ReadByte(), (byte)TotalKeys) : (byte)0;
+            bool threats = v >= 3 && r.BaseStream.Position < r.BaseStream.Length;
+            ThreatsBegun = !threats || r.ReadBoolean();
+            ThreatsInSeconds = threats ? NonNegative(r.ReadInt32()) : 0;
         }
 
         public string Summary()
@@ -322,6 +336,7 @@ namespace WTTG2MP.Core.State
             sb.Append(Online ? ", online on '" + Network + "'" : ", offline");
             sb.Append(", trace ").Append(Trace);
             if (Trace == TraceStatus.Running || Trace == TraceStatus.Waiting) sb.Append(' ').Append(TraceSecondsLeft).Append(" s");
+            if (!ThreatsBegun) sb.Append(", threats not begun").Append(ThreatsInSeconds > 0 ? " (timer " + ThreatsInSeconds + " s)" : "");
             sb.Append(", keys ").Append(KeysFound).Append(", key sites ").Append(KeySites).Append(", coins ").Append(Coins.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
             return sb.ToString();
         }

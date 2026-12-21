@@ -30,6 +30,11 @@ namespace WTTG2MP.Game.Modes.Operator
         static readonly AccessTools.FieldRef<PoliceManager, Dictionary<WifiNetworkDefinition, HotWifiNetwork>> HotNetworks =
             AccessTools.FieldRefAccess<PoliceManager, Dictionary<WifiNetworkDefinition, HotWifiNetwork>>("hotNetworks");
 
+        // StageManager's threat timer: the threats begin at the first key or when this window ends (game code, saved per run).
+        static readonly AccessTools.FieldRef<StageManager, bool> StageTimerOn = AccessTools.FieldRefAccess<StageManager, bool>("threatTimerActive");
+        static readonly AccessTools.FieldRef<StageManager, float> StageStamp = AccessTools.FieldRefAccess<StageManager, float>("threatTimeStamp");
+        static readonly AccessTools.FieldRef<StageManager, float> StageWindow = AccessTools.FieldRefAccess<StageManager, float>("threatWindow");
+
         /// <summary>The sites list is read again this often (a site's "visited" flag can change).</summary>
         const float SitesEvery = 1f;
 
@@ -174,6 +179,7 @@ namespace WTTG2MP.Game.Modes.Operator
             state.HotNetwork = "";
             state.HotSecondsLeft = 0;
             state.HotExpiresIn = 0;
+            ReadThreats(pm);
             if (pm == null)
             {
                 state.Trace = TraceStatus.Offline;
@@ -218,6 +224,16 @@ namespace WTTG2MP.Game.Modes.Operator
             state.Trace = TraceStatus.Running;
             float left = TriggerActive(pm) ? window - (Time.time - TriggerStamp(pm)) : 0f;
             state.TraceSecondsLeft = Mathf.Max(0, Mathf.CeilToInt(left));
+        }
+
+        void ReadThreats(PoliceManager pm)
+        {
+            // The police's own flag (it is what holds the trace; 1337 mode sets it without StageManager's field).
+            state.ThreatsBegun = pm != null ? ThreatsActive(pm) : GameBridge.ThreatsActivatedInWorld;
+            state.ThreatsInSeconds = 0;
+            StageManager sm = GameManager.StageManager;
+            if (!state.ThreatsBegun && sm != null && StageTimerOn(sm))
+                state.ThreatsInSeconds = Mathf.Max(0, Mathf.CeilToInt(StageWindow(sm) - (Time.time - StageStamp(sm))));
         }
     }
 }

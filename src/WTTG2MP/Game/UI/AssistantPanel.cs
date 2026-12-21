@@ -361,7 +361,7 @@ namespace WTTG2MP.Game.UI
             traceHead.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(traceHead.rectTransform, 2f, 84f, pageW - 4f, 40f);
             traceDetail = Ui.Text(page, "TraceDetail", "", 13, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
-            Ui.Place(traceDetail.rectTransform, 2f, 128f, pageW - 4f, 36f);
+            Ui.Place(traceDetail.rectTransform, 2f, 126f, pageW - 4f, 40f);
             traceBar = Ui.Image(page, "TraceBar", UiTheme.White, UiTheme.C(Palette.Ok));
             Ui.Place(traceBar.rectTransform, 2f, 168f, 0f, 6f);
             wifiFilter = Ui.Button(page, "Showing all networks", () =>

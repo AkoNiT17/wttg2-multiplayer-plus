@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
+using WTTG2MP.Core.Assistant;
 using WTTG2MP.Core.State;
 using WTTG2MP.Core.Ui;
 using WTTG2MP.Game.UI.Kit;
@@ -265,6 +266,9 @@ namespace WTTG2MP.Game.UI
             Ui.SetActive(countdownRow, counting || pc.Trace == TraceStatus.Waiting);
             Ui.SetActive(traceMeter.Rt, counting || pc.Trace == TraceStatus.Waiting);
             float t = Time.unscaledTime;
+            // Before the night's threats the game's trace stands still: a label says so, above the frozen clock.
+            string threats = pc.ThreatsBegun ? ""
+                : AssistantText.ThreatsNotRunning + "\n" + AssistantText.ThreatsStart(PcCountdown.Shown(pc.ThreatsInSeconds, age, paused));
             switch (pc.Trace)
             {
                 case TraceStatus.Raid:
@@ -280,20 +284,26 @@ namespace WTTG2MP.Game.UI
                         double keep = PcCountdown.Shown(pc.HotExpiresIn, age, paused);
                         off += "\n" + pc.HotNetwork + ": back within " + PcCountdown.Clock(keep) + " and the trace resumes at " + PcCountdown.Clock(pc.HotSecondsLeft);
                     }
+                    if (threats.Length > 0) off = threats + "\n" + off;
                     Ui.Set(traceStatus, off);
-                    Ui.Tint(traceStatus, UiTheme.C(Palette.TextDim));
+                    Ui.Tint(traceStatus, UiTheme.C(threats.Length > 0 ? Palette.Warn : Palette.TextDim));
                     traceStatus.fontStyle = FontStyle.Normal;
                     Put(traceStatus.rectTransform, y, 20f);
                     y = Put(traceStatus.rectTransform, y, Mathf.Max(20f, traceStatus.preferredHeight + 2f));
                     break;
                 case TraceStatus.Waiting:
+                    Ui.SetActive(traceStatus, true);
+                    Ui.Set(traceStatus, threats.Length > 0 ? threats : AssistantText.ThreatsNotRunning);
+                    Ui.Tint(traceStatus, UiTheme.C(Palette.Warn));
+                    traceStatus.fontStyle = FontStyle.Bold;
+                    Put(traceStatus.rectTransform, y, 20f);
+                    y = Put(traceStatus.rectTransform, y, Mathf.Max(20f, traceStatus.preferredHeight + 2f));
                     Ui.Set(countdown, PcCountdown.Clock(pc.TraceSecondsLeft));
-                    Ui.Tint(countdown, UiTheme.C(Palette.Ok));
-                    Ui.Set(traceDetail, "stands still until the night's threats begin\nfull trace on this network " + PcCountdown.Clock(pc.TraceFullSeconds));
+                    Ui.Tint(countdown, UiTheme.C(Palette.TextDim));
+                    Ui.Set(traceDetail, "trace paused until then\nfull trace on this network " + PcCountdown.Clock(pc.TraceFullSeconds));
                     y = Put(countdownRow, y, 44f);
-                    traceMeter.Set(1f, UiTheme.C(Palette.Ok, 0.6f));
+                    traceMeter.Set(1f, UiTheme.C(Palette.TextDim, 0.6f));
                     y = Put(traceMeter.Rt, y + 2f, 10f) + 4f;
-                    Ui.SetActive(traceStatus, false);
                     return;
                 default:
                     double left = PcCountdown.Shown(pc.TraceSecondsLeft, age, paused);

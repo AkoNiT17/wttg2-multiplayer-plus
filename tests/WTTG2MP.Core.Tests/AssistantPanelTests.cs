@@ -169,12 +169,26 @@ namespace WTTG2MP.Core.Tests
         [Fact]
         public void A_trace_that_waits_for_the_threats_says_so()
         {
-            var pc = new PcState { Online = true, Trace = TraceStatus.Waiting, TraceSecondsLeft = 977, TraceFullSeconds = 977 };
+            var pc = new PcState { Online = true, Trace = TraceStatus.Waiting, TraceSecondsLeft = 977, TraceFullSeconds = 977, ThreatsBegun = false, ThreatsInSeconds = 252 };
             TraceView v = AssistantText.Trace(pc);
-            Assert.Equal("16:17", v.Head);
-            Assert.True(v.Counting);
-            Assert.Equal(0, v.Level);
-            Assert.Contains("threats begin", v.Detail);
+            Assert.Equal("THREATS NOT RUNNING YET", v.Head);
+            Assert.False(v.Counting);
+            Assert.Contains("first key or in 4:12", v.Detail);
+            Assert.Contains("waits at 16:17", v.Detail);
+            pc.ThreatsInSeconds = 0;
+            Assert.Contains("They begin at the first key.", AssistantText.Trace(pc).Detail);
+        }
+
+        [Fact]
+        public void Offline_before_the_threats_says_they_are_not_running()
+        {
+            var pc = new PcState { Trace = TraceStatus.Offline, ThreatsBegun = false, ThreatsInSeconds = 60 };
+            TraceView v = AssistantText.Trace(pc);
+            Assert.Equal("THREATS NOT RUNNING YET", v.Head);
+            Assert.Contains("1:00", v.Detail);
+            Assert.Contains("Offline", v.Detail);
+            pc.ThreatsBegun = true;
+            Assert.Equal("Offline: no trace running", AssistantText.Trace(pc).Head);
         }
 
         [Fact]
