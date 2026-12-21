@@ -105,7 +105,8 @@ The mod contains no game files. It never writes or deletes your own single-playe
      are disconnected.
    - The cards: Knock 1, Message 0 (text on your friend's screen), Slow internet 2 (their browser pages load 1.5x
      slower for 30 s, cooldown 200 s; they must be online at the PC), False police alert 1 (needs their police scanner),
-     Virus 2, Blackout 3, Hacker attack 3 (they must be online at the PC), Police trace 4 (the trace jumps to 60 s; going
+     Virus 2, Blackout 3 (not while their browser is open on The Rule Of Three), Hacker attack 3 (they must be online at
+     the PC), Police trace 4 (the trace jumps to 60 s; going
      offline saves them), Breather 3 (waits for their next dead drop visit), Cult 5, Lucas 6 (only once the game itself has
      armed him, later in the night), Doll maker 8 (once, only after your friend visited his site: it brings him sooner;
      since 0.13.3), Wake the building 4 (starts the night's threats now, once).

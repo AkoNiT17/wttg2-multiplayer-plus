@@ -96,6 +96,8 @@ namespace WTTG2MP.Core.Director
         BadSpot = 38,
         /// <summary>A cult card sent now with a spot outside the hacker's room (a trap may use any spot; protocol 1.14).</summary>
         SpotElsewhere = 39,
+        /// <summary>Blackout is not allowed while the hacker is on the site "The Rule Of Three" (protocol 1.16).</summary>
+        OnRuleOfThree = 40,
     }
 
     /// <summary>Budget presets (owner question 1).</summary>

@@ -51,7 +51,7 @@ namespace WTTG2MP.Core.Director
             Def(DirectorCard.SlowInternet, "Slow internet", 2, 200, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Online }, "slownet", "The hacker's internet slows down: every page load takes 1.5x longer for 30 s. Needs the hacker online at the PC."),
             Def(DirectorCard.FalseAlert, "False police alert", 1, 60, CardKind.Scare, false, Now, "scanner", "The police scanner's warning; the trace itself is unchanged. Needs the hacker's scanner."),
             Def(DirectorCard.Virus, "Virus", 2, 300, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc }, "virus", "A virus on the hacker's PC (VWIPE removes it)."),
-            Def(DirectorCard.Blackout, "Blackout", 3, 120, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Outside }, "blackout", "The power goes off; the hacker must flip the breaker."),
+            Def(DirectorCard.Blackout, "Blackout", 3, 120, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Outside }, "blackout", "The power goes off; the hacker must flip the breaker. Not while the hacker is on The Rule Of Three."),
             Def(DirectorCard.Hack, "Hacker attack", 3, 180, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc }, "hack", "A hacker attack on the PC (the VPN still rolls). Needs the hacker online at the PC."),
             Def(DirectorCard.Trace, "Police trace", 4, 300, CardKind.Lethal, false, new[] { DirectorTrigger.Now, DirectorTrigger.Online }, "police", "The trace jumps to 60 s; at 0 the game rolls the network's chance. Going offline saves the hacker."),
             Def(DirectorCard.Breather, "Breather", 3, 240, CardKind.Lethal, false, new[] { DirectorTrigger.DeadDrop }, "breather", "He wins his roll at the hacker's next dead drop visit (bracing the door saves the hacker). His vague cue comes at that roll, not 3 s before: the roll is the moment he is sent."),
@@ -188,6 +188,7 @@ namespace WTTG2MP.Core.Director
                 case DirectorReason.KnockedOut: return "the rival is knocked out";
                 case DirectorReason.BadSpot: return "not a spawn spot of this card" + (d != null ? " (" + d + ")" : "");
                 case DirectorReason.SpotElsewhere: return "the spot is not in the hacker's room: arm it as a trap" + (d != null ? " (" + d + ")" : "");
+                case DirectorReason.OnRuleOfThree: return "the hacker is on The Rule Of Three";
                 default: return r.ToString();
             }
         }
@@ -234,6 +235,7 @@ namespace WTTG2MP.Core.Director
                 case DirectorReason.AutoMode: return "auto mode";
                 case DirectorReason.BadSpot: return "bad spot";
                 case DirectorReason.SpotElsewhere: return "spot elsewhere";
+                case DirectorReason.OnRuleOfThree: return "on Rule Of Three";
                 default: return r.ToString();
             }
         }

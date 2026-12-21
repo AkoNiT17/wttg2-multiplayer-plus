@@ -75,7 +75,8 @@ game's own threats, bought with points: knock, message, slow internet (browser p
 building. A card fires now or as a **trap** (at the PC, away from it, outside
 the apartment, in the bathroom, online...). Fair-play rules keep every night survivable: only scares in the first two
 minutes, one threat at a time, rest after a threat, Lucas only once the game armed him, a vague "You feel watched..." cue
-before a deadly card, no direct kill. The game's own random threats are paused, so every danger is the director's. A
+before a deadly card, no direct kill. Blackout cannot be played while the hacker's browser is open on the site "The Rule
+Of Three". The game's own random threats are paused, so every danger is the director's. A
 summary card names the winner. **AUTO**: a **robot director** plays the deck by the same rules when the director has to
 step away.
 

@@ -58,6 +58,8 @@ namespace WTTG2MP.Core.Director
         public bool LucasArmed;
         public bool PowerOn;
         public bool LockedOut;
+        /// <summary>The hacker's browser is open on the site "The Rule Of Three" (the Blackout card is refused then).</summary>
+        public bool OnRuleOfThree;
         public bool Online;
         public bool OpenForHacks;
         /// <summary>The hacker sits at the PC (PLAYER_STATE COMPUTER).</summary>
@@ -420,6 +422,7 @@ namespace WTTG2MP.Core.Director
                 case DirectorCard.Blackout:
                     if (!w.PowerOn) return DirectorVerdict.No(DirectorReason.PowerOff, null);
                     if (w.LockedOut) return DirectorVerdict.No(DirectorReason.LockedOut, null);
+                    if (w.OnRuleOfThree) return DirectorVerdict.No(DirectorReason.OnRuleOfThree, null);
                     break;
                 case DirectorCard.Hack:
                     if (!w.Online) return DirectorVerdict.No(DirectorReason.Offline, null);

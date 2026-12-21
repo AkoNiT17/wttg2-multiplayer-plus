@@ -243,6 +243,47 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
+        public void Blackout_is_refused_while_the_hacker_is_on_The_Rule_Of_Three()
+        {
+            double now;
+            DirectorRun run = Rich(out now);
+            var ev = new List<DirectorEvent>();
+            DirectorWorld on = Open();
+            on.OnRuleOfThree = true;
+            DirectorVerdict v = Play(run, DirectorCard.Blackout, DirectorTrigger.Now, on, now, ev);
+            Assert.Equal(DirectorReason.OnRuleOfThree, v.Reason);
+            Assert.Equal("the hacker is on The Rule Of Three", DirectorText.Status(v.Reason, v.Detail));
+            Assert.Equal("on Rule Of Three", DirectorText.Short(v.Reason, v.Detail));
+            Assert.Equal(DirectorReason.OnRuleOfThree, run.Status(DirectorCard.Blackout, on, now).Reason);
+            Assert.Equal(20, run.Whole); // a refusal costs nothing
+            // only Blackout is blocked: a nuisance that is not a threat still runs on the same world
+            var r = new Runner();
+            Assert.True(Play(run, DirectorCard.Virus, DirectorTrigger.Now, on, now, ev).Accepted);
+            run.Tick(now + 0.1, on, r.Run, ev);
+            Assert.Equal(new[] { DirectorCard.Virus }, r.Ran.ToArray());
+
+            // leaving the site lifts the refusal at once
+            DirectorWorld off = Open();
+            off.OnRuleOfThree = false;
+            DirectorRun run2 = Rich(out now);
+            Assert.True(Play(run2, DirectorCard.Blackout, DirectorTrigger.Now, off, now).Accepted);
+
+            // a trap may be armed while on the site (it waits and fires only when the site is left)
+            DirectorRun trapRun = Rich(out now);
+            byte id;
+            var ev2 = new List<DirectorEvent>();
+            Assert.True(trapRun.Play(DirectorCard.Blackout, DirectorTrigger.AtPc, null, on, now, ev2, out id).Accepted);
+            Assert.True(trapRun.HasTrap(DirectorCard.Blackout));
+            var tr = new Runner();
+            trapRun.Tick(now + 1.6, on, tr.Run, ev2); // the trigger has held 1 s, but the site still blocks it
+            trapRun.Tick(now + 2.0, on, tr.Run, ev2);
+            Assert.Empty(tr.Ran);
+            trapRun.Tick(now + 2.5, off, tr.Run, ev2);
+            trapRun.Tick(now + 2.6, off, tr.Run, ev2);
+            Assert.Equal(new[] { DirectorCard.Blackout }, tr.Ran.ToArray());
+        }
+
+        [Fact]
         public void Slow_internet_costs_2_cools_down_for_200_s_and_is_a_nuisance_for_online_at_the_pc()
         {
             CardDef d = DirectorDeck.Get(DirectorCard.SlowInternet);
@@ -421,6 +462,7 @@ namespace WTTG2MP.Core.Tests
         [InlineData(DirectorCard.FalseAlert, "OwnsScanner", DirectorReason.NoScanner)]
         [InlineData(DirectorCard.Blackout, "PowerOn", DirectorReason.PowerOff)]
         [InlineData(DirectorCard.Blackout, "LockedOut", DirectorReason.LockedOut)]
+        [InlineData(DirectorCard.Blackout, "OnRuleOfThree", DirectorReason.OnRuleOfThree)]
         [InlineData(DirectorCard.Hack, "Online", DirectorReason.Offline)]
         [InlineData(DirectorCard.Hack, "AtPc", DirectorReason.NotAtPc)]
         [InlineData(DirectorCard.Hack, "OpenForHacks", DirectorReason.HacksNotBegun)]
@@ -447,6 +489,7 @@ namespace WTTG2MP.Core.Tests
                 case "OwnsScanner": w.OwnsScanner = false; break;
                 case "PowerOn": w.PowerOn = false; break;
                 case "LockedOut": w.LockedOut = true; break;
+                case "OnRuleOfThree": w.OnRuleOfThree = true; break;
                 case "Online": w.Online = false; break;
                 case "AtPc": w.AtPc = false; break;
                 case "OpenForHacks": w.OpenForHacks = false; break;
@@ -1074,19 +1117,19 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
-        public void Mode_B_needs_a_guest_with_protocol_1_15_and_E_and_A_are_unchanged()
+        public void Mode_B_needs_a_guest_with_protocol_1_16_and_E_and_A_are_unchanged()
         {
-            Assert.True(ProtocolInfo.ProtoMinor >= 15); // 1.15 added the slow internet card to the deck
-            Assert.Equal(15, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false));
+            Assert.True(ProtocolInfo.ProtoMinor >= 16); // 1.16 added the Rule Of Three refusal reason
+            Assert.Equal(16, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false));
             Assert.Equal(8, ProtocolInfo.RequiredGuestMinor(ModeId.Guard, false));
             Assert.Equal(4, ProtocolInfo.RequiredGuestMinor(ModeId.Operator, false));
             Assert.Equal(5, ProtocolInfo.RequiredGuestMinor(ModeId.Operator, true));
             Assert.Equal("Director", ProtocolInfo.ModeName(ModeId.Director));
             var host = new HostHandshakeContext { GameBuildId = "b", PasswordHash = "", Mode = ModeId.Director };
-            HandshakeDecision d = Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 14 }, host);
+            HandshakeDecision d = Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 15 }, host);
             Assert.Equal(RejectReason.ProtocolMismatch, d.Reject);
-            Assert.Contains("1.15", d.Detail);
-            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 15 }, host).Accepted);
+            Assert.Contains("1.16", d.Detail);
+            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 16 }, host).Accepted);
             Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Guard, ProtoMinor = 8 },
                 new HostHandshakeContext { GameBuildId = "b", PasswordHash = "", Mode = ModeId.Guard }).Accepted);
         }
@@ -1107,7 +1150,7 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal("fast", c.DirectorBudget);
             LobbyCheck old = LobbyMetadata.Check(get, "0.12.1", "b", ModeId.Director, 8);
             Assert.False(old.Ok);
-            Assert.Contains("1.15", old.Error);
+            Assert.Contains("1.16", old.Error);
             // other modes carry no budget
             data.Clear();
             foreach (KeyValuePair<string, string> kv in LobbyMetadata.Make("0.13.0", "b", ModeId.Operator, "Host", null, false, new DirectorSettings()))
