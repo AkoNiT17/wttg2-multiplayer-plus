@@ -62,16 +62,16 @@ namespace WTTG2MP.Core.Ui
     }
 
     /// <summary>
-    /// The mod's colours, after the game's own computer OS: flat near-black surfaces, one green accent, thin green
-    /// window borders, no gradients; plus CRT/VHS whites and the alert colours. The panels are translucent over the
+    /// The mod's colours, after a hacker terminal: flat near-black, slightly green-tinted surfaces, one green accent,
+    /// thin green window borders, no gradients; plus CRT/VHS whites and the alert colours. The panels are translucent over the
     /// camera picture, so text colours are chosen (and unit-tested) to stay readable over both a black and a white scene
     /// behind them.
     /// </summary>
     public static class Palette
     {
-        public static readonly UiColor Glass = UiColor.Hex("#161616EB");       // panel body
-        public static readonly UiColor GlassDeep = UiColor.Hex("#0E0E0EF2");   // headers, inputs, the lobby window
-        public static readonly UiColor GlassLight = UiColor.Hex("#2C2C2C99");  // rows, hovered rows
+        public static readonly UiColor Glass = UiColor.Hex("#0A120EF0");       // panel body (near-black, faint green tint)
+        public static readonly UiColor GlassDeep = UiColor.Hex("#060D09F5");   // headers, inputs, inactive tabs, tooltips
+        public static readonly UiColor GlassLight = UiColor.Hex("#16231C99");  // rows, hovered rows
         public static readonly UiColor Edge = UiColor.Hex("#2FB35AB3");        // panel outline (the mod's green window border)
         public static readonly UiColor Hairline = UiColor.Hex("#FFFFFF26");    // button, field and meter outlines, header rules
         public static readonly UiColor Chrome = UiColor.Hex("#2FB35A");        // the OS window buttons (minimise, close)
@@ -89,15 +89,15 @@ namespace WTTG2MP.Core.Ui
         public static readonly UiColor Rec = UiColor.Hex("#FF2E2E");
         public static readonly UiColor Osd = UiColor.Hex("#F4F1E6");           // VHS on-screen text
         public static readonly UiColor Shadow = UiColor.Hex("#000000B3");
-        public static readonly UiColor ButtonFace = UiColor.Hex("#2A2A2AF2");
-        public static readonly UiColor ButtonDanger = UiColor.Hex("#5A1C16F2");
-        public static readonly UiColor Disabled = UiColor.Hex("#2E2E2EB3");
+        public static readonly UiColor ButtonFace = UiColor.Hex("#111C16F2");
+        public static readonly UiColor ButtonDanger = UiColor.Hex("#3D1410F2");
+        public static readonly UiColor Disabled = UiColor.Hex("#131C18B3");
         // An OS window (the lobby) is opaque: the game blends in linear colour space, where even 97 % of a dark colour lets
         // a bright scene show through as about 20 % grey (review ui M-2).
-        public static readonly UiColor Window = UiColor.Hex("#1A1A1AFF");      // an OS window body
-        public static readonly UiColor WindowTitle = UiColor.Hex("#151515FF"); // the OS window title bar
+        public static readonly UiColor Window = UiColor.Hex("#070D0AFF");      // an OS window body (near-black, faint green tint)
+        public static readonly UiColor WindowTitle = UiColor.Hex("#040806FF"); // the OS window title bar
         public static readonly UiColor Backdrop = UiColor.Hex("#000000A0");    // dims the console behind an open window
-        public static readonly UiColor Surround = UiColor.Hex("#0D0D0DF5");    // around the console's camera picture
+        public static readonly UiColor Surround = UiColor.Hex("#040806F5");    // around the console's camera picture
         public static readonly UiColor Selected = UiColor.Hex("#FFD84A");       // the camera on the big screen
 
         /// <summary>The trace countdown by urgency (PcCountdown.Level): calm, 60 s, 30 s, 10 s.</summary>

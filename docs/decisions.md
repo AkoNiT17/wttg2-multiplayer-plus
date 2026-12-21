@@ -2856,3 +2856,16 @@ every console, the Assistant, the director's summary and the rival panel read). 
   and `TextOnAccent` #140A04 -> #04140A (text on a solid accent face). A bright terminal "matrix" green, with the same
   contrast roles: the unit tests for text on glass (4.5:1) and text on the accent face (7:1) still pass.
 - The orange 30 s countdown stays orange: it is `Palette.Warn`, an alert colour, not the accent.
+
+## Darker hacker-terminal surfaces (21 Dec 2026)
+
+### R146. Near-black, slightly green-tinted menu backgrounds (owner request 21 Dec 2026)
+- The owner asked for the menu backgrounds to be darker, in a hacker style. The surface colours of `Ui.Palette` were
+  darkened with a faint green tint; the accent, alert colours, text colours and map markers are unchanged.
+- `Window` #1A1A1AFF -> #070D0AFF and `WindowTitle` #151515FF -> #040806FF (OS windows such as the lobby and the
+  Assistant), `Glass` #161616EB -> #0A120EF0 (translucent panel body), `GlassDeep` #0E0E0EF2 -> #060D09F5 (headers,
+  inputs, inactive tabs, tooltips), `GlassLight` #2C2C2C99 -> #16231C99 (rows), `ButtonFace` #2A2A2AF2 -> #111C16F2,
+  `ButtonDanger` #5A1C16F2 -> #3D1410F2, `Disabled` #2E2E2EB3 -> #131C18B3 and `Surround` #0D0D0DF5 -> #040806F5.
+- The translucent panels are a little more opaque (`Glass` 92 % -> 94 %, `GlassDeep` 95 % -> 96 %) so the picture
+  behind a panel cannot wash the dark body grey. Windows stay fully opaque. Contrast improves on the old palette: the
+  unit tests for text on glass (4.5:1) and text on the accent face (7:1) pass with larger margins.
