@@ -2872,25 +2872,3 @@ every console, the Assistant, the director's summary and the rival panel read). 
   entry, 200 s cooldown, no amount), `VersusTests` (protocol 1.15, versus default price through `VersusPrices`), `UiTests`
   (the new gauge icon draws and differs). `SmokeRunner.Cheats` checks the effect and resets it after the cheat so the
   smoke's own pages are not slowed. Built and unit-tested (972/972); not yet tried in the running game.
-
-### R154. Director: Blackout is refused while the hacker is on "The Rule Of Three" (owner request 21 Dec 2026, protocol 1.16)
-- The owner asked to make it impossible for the director to play Blackout while the hacker is on the site "The Rule Of
-  Three". The game's site is the wiki page `TheRuleOfThree` (title "The Rule Of Three", document root `thethree`).
-- Core: `DirectorWorld.OnRuleOfThree` (the host's world read); `DirectorReason.OnRuleOfThree` = 40 (appended) with the
-  long text "the hacker is on The Rule Of Three" and the short deck line "on Rule Of Three". The gate is in
-  `Situational` for `DirectorCard.Blackout` after the power and lock-out gates: a "Now" play and the status line are
-  refused (`OnRuleOfThree`, no points taken); a trap can still be armed, and its fire waits while the site is open, then
-  fires once the hacker leaves it. Every other card is unchanged. The Blackout card's help names the restriction.
-- Game: `DirectorEngine.OnRuleOfThreeSite()` reads the existing host-side members (`TheCloud.curWebsiteDef`, the browser
-  window's `Window` and `IAmMinned`, as the operator's PC intel already does). The site counts only while the browser window
-  is open; minimizing it does not lift the refusal (the owner's follow-up: the hacker is still on the site). Closing the
-  browser or navigating to another page lifts the refusal at once.
-  Mode B and mode D use the same `DirectorRun`, so the rival's Blackout in Rival.exe is refused too. No new hook target
-  (the fields are already in `HookTargets` for PC intel).
-- Wire: protocol 1.16 (the new reason value is sent in `DirectorState` card lines; an older director or versus guest
-  rejects an unknown reason). `RequiredGuestMinor(Director)` and `RequiredGuestMinor(Versus)` are 16; other modes are
-  unchanged.
-- Tests: `DirectorTests` (the gate in the gate table, refusal of Now with free refusal, the text and short line, another
-  card allowed on the same world, allowed again off the site, trap armed on the site and fired only after leaving; the
-  protocol 1.16 handshake and lobby check), `VersusTests` (protocol 1.16). Built and unit-tested (974/974); not yet tried
-  in the running game.

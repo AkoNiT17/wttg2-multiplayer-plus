@@ -70,9 +70,9 @@ lobby (the host can make a guard death end the run instead).
 ### B: Director
 
 The guest is the **antagonist**. They get the operator's console, but instead of helping buttons a **threat deck** of the
-game's own threats, bought with points: knock, message, false police alert, virus, blackout, hacker attack, police trace,
-breather, cult, Lucas, doll maker, wake the building, slow internet (browser page loads x2 slower for 30 s, cooldown
-200 s). A card fires now or as a **trap** (at the PC, away from it, outside
+game's own threats, bought with points: knock, message, slow internet (browser page loads 1.5x slower for 30 s, cooldown
+200 s), false police alert, virus, blackout, hacker attack, police trace, breather, cult, Lucas, doll maker, wake the
+building. A card fires now or as a **trap** (at the PC, away from it, outside
 the apartment, in the bathroom, online...). Fair-play rules keep every night survivable: only scares in the first two
 minutes, one threat at a time, rest after a threat, Lucas only once the game armed him, a vague "You feel watched..." cue
 before a deadly card, no direct kill. The game's own random threats are paused, so every danger is the director's. A

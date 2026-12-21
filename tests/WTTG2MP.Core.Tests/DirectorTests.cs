@@ -252,9 +252,13 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal(CardKind.Nuisance, d.Kind);
             Assert.False(d.OncePerRun);
             Assert.False(d.Threat);
-            Assert.Equal(2.0f, DirectorDeck.SlowInternetFactor);
+            Assert.Equal(1.5f, DirectorDeck.SlowInternetFactor);
             Assert.Equal(30.0, DirectorDeck.SlowInternetSeconds);
             Assert.Equal(new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Online }, d.Triggers);
+            // right after Message in the deck (and so the third card, key E)
+            Assert.Equal(DirectorCard.Message, DirectorDeck.All[1].Card);
+            Assert.Equal(DirectorCard.SlowInternet, DirectorDeck.All[2].Card);
+            Assert.Equal(DirectorCard.FalseAlert, DirectorDeck.All[3].Card);
             Assert.Equal(20, new WTTG2MP.Core.Versus.VersusPrices().Of(DirectorCard.SlowInternet)); // mode D: 2 x 10 coins
             Assert.Equal(0, DirectorRobot.Appetite(d, 0.05));
             Assert.True(DirectorRobot.Appetite(d, 0.5) > 0);
@@ -960,8 +964,10 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal(DirectorTrigger.Bathroom, b.Aim);
             b.Select(DirectorCard.Knock);
             Assert.Equal(DirectorTrigger.Now, b.Aim);
+            Assert.True(b.SelectKey(2));
+            Assert.Equal(DirectorCard.SlowInternet, b.Selected);
             Assert.True(b.SelectKey(9));
-            Assert.Equal(DirectorCard.Lucas, b.Selected);
+            Assert.Equal(DirectorCard.Cult, b.Selected);
             Assert.False(b.SelectKey(10));
         }
 

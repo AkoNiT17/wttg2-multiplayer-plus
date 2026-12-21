@@ -103,12 +103,12 @@ The mod contains no game files. It never writes or deletes your own single-playe
    - BUDGET (top): you start with 3 points and get 1 more every 30 s of your friend's play time, at most 10 saved (your
      friend can pick Slow or Fast). Points do not grow while your friend pauses, while a threat is running, or while you
      are disconnected.
-   - The cards: Knock 1, Message 0 (text on your friend's screen), False police alert 1 (needs their police scanner),
+   - The cards: Knock 1, Message 0 (text on your friend's screen), Slow internet 2 (their browser pages load 1.5x
+     slower for 30 s, cooldown 200 s; they must be online at the PC), False police alert 1 (needs their police scanner),
      Virus 2, Blackout 3, Hacker attack 3 (they must be online at the PC), Police trace 4 (the trace jumps to 60 s; going
      offline saves them), Breather 3 (waits for their next dead drop visit), Cult 5, Lucas 6 (only once the game itself has
      armed him, later in the night), Doll maker 8 (once, only after your friend visited his site: it brings him sooner;
-     since 0.13.3), Wake the building 4 (starts the night's threats now, once), Slow internet 2 (their browser pages load
-     twice as slow for 30 s, cooldown 200 s; they must be online at the PC).
+     since 0.13.3), Wake the building 4 (starts the night's threats now, once).
    - Click a card or press Q W E R T Y U I O P (cards 1-10), pick the AIM ("Now", or a trap: at the PC, away from the PC,
      outside the apartment, in the bathroom, in the main room, online), then SEND (or Enter). Deadly cards need a second
      click within 3 s. A trap fires when your friend does that thing; at most two traps, one of them deadly; a trap
@@ -131,8 +131,8 @@ The mod contains no game files. It never writes or deletes your own single-playe
    wait for each other, count 3-2-1 and start together; the first to reach the ending wins. A small panel at the top right
    shows how far your rival is (keys found, game clock, alive / knocked out / finished; F7 hides it). Esc pauses BOTH games;
    only the one who paused can go on. You see no cameras of the rival's apartment.
-   - Attacks: F5 opens "Rival.exe", a small deck of the game's own threats (knock, message, false police alert, virus,
-     blackout, hacker attack, police tip-off, breather, cult, Lucas, doll maker, wake the building, slow internet). An attack costs DOS coins
+   - Attacks: F5 opens "Rival.exe", a small deck of the game's own threats (knock, message, slow internet, false police
+     alert, virus, blackout, hacker attack, police tip-off, breather, cult, Lucas, doll maker, wake the building). An attack costs DOS coins
      (your game's money, the same coins that buy gear), and your rival's game plays it in their apartment. Pick a card, the
      aim ("Now" or a trap that waits until your rival does something), then SEND (Enter); deadly cards need a second click
      within 3 s. Each card says why it cannot be played now; a refused attack costs nothing. The window locks your own

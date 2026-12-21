@@ -20,7 +20,7 @@ namespace WTTG2MP.Core.Director
         Lucas = 10,
         DollMaker = 11,
         Wake = 12,
-        /// <summary>Protocol 1.15: the hacker's page loads are ×2 slower for 30 s (nuisance).</summary>
+        /// <summary>Protocol 1.15: the hacker's page loads are 1.5x slower for 30 s (nuisance).</summary>
         SlowInternet = 13,
     }
 

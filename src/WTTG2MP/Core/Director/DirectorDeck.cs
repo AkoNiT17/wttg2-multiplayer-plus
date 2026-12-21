@@ -39,7 +39,7 @@ namespace WTTG2MP.Core.Director
         /// <summary>No hacker attack while the trace has less than this left (fairness rule 5).</summary>
         public const double HackTraceMargin = 90.0;
         /// <summary>The slow internet card: every page load takes this many times longer, for this many seconds.</summary>
-        public const float SlowInternetFactor = 2.0f;
+        public const float SlowInternetFactor = 1.5f;
         public const double SlowInternetSeconds = 30.0;
 
         static readonly DirectorTrigger[] Now = { DirectorTrigger.Now };
@@ -48,6 +48,7 @@ namespace WTTG2MP.Core.Director
         {
             Def(DirectorCard.Knock, "Knock", 1, 20, CardKind.Scare, false, Now, "knock", "Three loud bangs on the hacker's main door."),
             Def(DirectorCard.Message, "Message", 0, 30, CardKind.Scare, false, Now, "message", "A message on the hacker's screen (80 characters)."),
+            Def(DirectorCard.SlowInternet, "Slow internet", 2, 200, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Online }, "slownet", "The hacker's internet slows down: every page load takes 1.5x longer for 30 s. Needs the hacker online at the PC."),
             Def(DirectorCard.FalseAlert, "False police alert", 1, 60, CardKind.Scare, false, Now, "scanner", "The police scanner's warning; the trace itself is unchanged. Needs the hacker's scanner."),
             Def(DirectorCard.Virus, "Virus", 2, 300, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc }, "virus", "A virus on the hacker's PC (VWIPE removes it)."),
             Def(DirectorCard.Blackout, "Blackout", 3, 120, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Outside }, "blackout", "The power goes off; the hacker must flip the breaker."),
@@ -58,7 +59,6 @@ namespace WTTG2MP.Core.Director
             Def(DirectorCard.Lucas, "Lucas", 6, 300, CardKind.Lethal, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Outside, DirectorTrigger.Bathroom }, "hitman", "Lucas comes for the hacker (hide, or wait him out outside)."),
             Def(DirectorCard.DollMaker, "Doll maker", 8, 0, CardKind.Lethal, true, Now, "dollmaker", "Once the hacker has visited the Doll Maker's site (the game then starts his quest and the night's threats), he comes to the door now instead of later, then his marker quest. Once per run."),
             Def(DirectorCard.Wake, "Wake the building", 4, 0, CardKind.Wake, true, Now, "wake", "Begins the night's threats now (as the first key would). Once per run."),
-            Def(DirectorCard.SlowInternet, "Slow internet", 2, 200, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Online }, "slownet", "The hacker's internet slows down: every page load takes x2 longer for 30 s. Needs the hacker online at the PC."),
         };
 
         static CardDef Def(DirectorCard c, string name, int cost, double cooldown, CardKind kind, bool once, DirectorTrigger[] triggers, string icon, string help)
