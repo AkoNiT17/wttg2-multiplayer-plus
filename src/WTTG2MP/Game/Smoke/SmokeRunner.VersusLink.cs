@@ -233,9 +233,9 @@ namespace WTTG2MP.Game.Smoke
         IEnumerator VsDollCame(float seconds, Action<string> done)
         {
             bool ok = false;
-            IEnumerator w = Wait(() => EnemyManager.State == ENEMY_STATE.DOLL_MAKER || Patches.Threats.DollMakerPatches.Deferred > 0, seconds, r => ok = r);
+            IEnumerator w = Wait(() => GameCompat.EnemyState == ENEMY_STATE.DOLL_MAKER || Patches.Threats.DollMakerPatches.Deferred > 0, seconds, r => ok = r);
             while (w.MoveNext()) yield return null;
-            done(ok + ": mutex " + EnemyManager.State + ", deferred for the PC " + Patches.Threats.DollMakerPatches.Deferred + "x (" + StateManager.PlayerState + ")");
+            done(ok + ": mutex " + GameCompat.EnemyState + ", deferred for the PC " + Patches.Threats.DollMakerPatches.Deferred + "x (" + StateManager.PlayerState + ")");
         }
 
         /// <summary>The end card's text (rows joined by '/'): keys, race time, game time and coins hold a number in both columns.</summary>

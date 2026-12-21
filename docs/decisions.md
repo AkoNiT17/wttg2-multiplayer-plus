@@ -2854,3 +2854,27 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - Checked by calculation on the owner's picture: the figure at D1 belongs at x 1214 and was drawn at about 1380; a 60 degree
   hacker's-eye lens gives 1384. Not yet run in the game.
 - The deck's SPOT row is one line, cut to fit, with the full text in its tooltip (it ran over the AIM and SEND rows).
+
+### R146. One build for the original game and WTTG2+ (owner answer 21 Dec 2026)
+- The mod stays standalone and also runs on top of WTTG2+ when a player has installed it. WTTG2+ is optional, is never shipped or
+  copied here, and replaces the game's `Assembly-CSharp`, so the plugin meets one of two games. The build id check of the handshake
+  already keeps an original game and a WTTG2+ game apart.
+- The plugin is built against the original game. `Game/GameCompat.cs` detects WTTG2+ once and resolves by name what it moved: the DOS
+  coins, the 1337 switch, the enemy state, the power lock-out, product counts, the title menu, and fields that became properties.
+- WTTG2+ can hold several enemies at once. Our single enemy state reads the first one, the original game's enemies first, and a write
+  replaces only that one. Its power locks carry the enemy's name, so ours do too, or its own code would never remove them.
+- Our fixes of the game: the browser fixes stay on. WTTG2+ 1.615 has the same page-load and key code, the page fix acts only
+  while a page is set up as not loaded, and the key fix only on a modifier that is stuck. The title part of the intro skip is off:
+  WTTG2+ presents the title after loading its assets. Hooks on code WTTG2+ removed (microphone, tutorial calls) are left out.
+- The threat watchdog judges only the doll maker's visit on WTTG2+: it does not know that mod's enemies and would have ended their visits.
+- Hacker vs Hacker's knock-out rule falls back to "a death loses" on WTTG2+, which removed the game's Continue.
+- Not done: WTTG2+'s own enemies, items and difficulty levels are neither mirrored to the guest nor held back on the guest's machine.
+- Checked outside the game against WTTG2+ 1.615: every hook and binding resolves on both games. First solo test in the game on
+  21 Dec 2026 (`playtests.md`); not yet run with two players. The smoke scenarios are for the original game only.
+
+### R147. The director and WTTG2+'s content (owner answers 21 Dec 2026; plan in `plus-plan.md`, not built yet)
+- The director sees the timers of the enemies. The host can switch that off; the Operator never sees them.
+- WTTG2+'s own killers follow the existing threat source setting: with "only the director sends threats" on they come only from
+  the director, with it off they also come by themselves.
+- The director cannot draw tarot cards for the hacker. The hacker's own draws are shown to the director.
+- The new director console replaces the old one in the original game too: one console for both.

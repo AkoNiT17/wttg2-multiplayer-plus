@@ -61,12 +61,12 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
         {
             var g = new ThreatGates();
             g.Live = GameBridge.Phase == Core.Protocol.GamePhase.Live;
-            g.MutexIdle = EnemyManager.State == ENEMY_STATE.IDLE;
-            g.Locked = EnemyManager.State == ENEMY_STATE.LOCKED;
+            g.MutexIdle = GameCompat.EnemyState == ENEMY_STATE.IDLE;
+            g.Locked = GameCompat.EnemyState == ENEMY_STATE.LOCKED;
             g.BeingHacked = StateManager.BeingHacked;
             g.ThreatsActivated = GameManager.StageManager != null && ThreatsOn(GameManager.StageManager);
             g.PowerOn = EnvironmentManager.PowerState == POWER_STATE.ON;
-            g.LockedOut = EnvironmentManager.PowerBehaviour != null && EnvironmentManager.PowerBehaviour.LockedOut;
+            g.LockedOut = GameCompat.PowerLockedOut;
             g.OpenForHacks = GameManager.HackerManager != null && GameManager.HackerManager.OpenForHacks;
             g.AtComputer = StateManager.PlayerState == PLAYER_STATE.COMPUTER;
             WifiManager wm = GameManager.ManagerSlinger != null ? GameManager.ManagerSlinger.WifiManager : null;
@@ -100,8 +100,8 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
                         bool armed = CultWindowOn(cm) || CultActivated(cm);
                         if (EnvironmentManager.PowerState == POWER_STATE.ON) AccessTools.Method(typeof(CultManager), "attemptSpawn").Invoke(cm, null);
                         else SpawnCultInTheDark(cm);
-                        detail = "mutex " + EnemyManager.State + " in " + StateManager.PlayerLocation + (EnvironmentManager.PowerState == POWER_STATE.ON ? "" : " (power off)");
-                        bool spawned = EnemyManager.State == ENEMY_STATE.CULT;
+                        detail = "mutex " + GameCompat.EnemyState + " in " + StateManager.PlayerLocation + (EnvironmentManager.PowerState == POWER_STATE.ON ? "" : " (power off)");
+                        bool spawned = GameCompat.EnemyState == ENEMY_STATE.CULT;
                         if (spawned) ourCultUnarmed = !armed;
                         return spawned;
                     }
@@ -183,19 +183,19 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
                 detail = "no cult spot " + label + " in this world";
                 return false;
             }
-            if (EnemyManager.State != ENEMY_STATE.IDLE)
+            if (GameCompat.EnemyState != ENEMY_STATE.IDLE)
             {
-                detail = "the enemy mutex is " + EnemyManager.State;
+                detail = "the enemy mutex is " + GameCompat.EnemyState;
                 return false;
             }
             try
             {
                 bool armed = CultWindowOn(cm) || CultActivated(cm);
-                EnemyManager.State = ENEMY_STATE.CULT;
-                EnvironmentManager.PowerBehaviour.LockedOut = true;
+                GameCompat.EnemyState = ENEMY_STATE.CULT;
+                GameCompat.SetPowerLockedOut(true, ENEMY_STATE.CULT);
                 DataManager.LockSave = true;
                 def.InvokeSpawnEvent();
-                bool spawned = EnemyManager.State == ENEMY_STATE.CULT;
+                bool spawned = GameCompat.EnemyState == ENEMY_STATE.CULT;
                 if (spawned) ourCultUnarmed = !armed;
                 detail = "spot " + label + " " + Rooms.Name(def.Location) + ", the hacker in " + Rooms.Name(StateManager.PlayerLocation)
                     + (EnvironmentManager.PowerState == POWER_STATE.ON ? "" : " (power off)");
@@ -220,9 +220,9 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
         {
             Dictionary<PLAYER_LOCATION, List<CultSpawnDefinition>> spawns = CultSpawns(cm);
             PLAYER_LOCATION loc = StateManager.PlayerLocation;
-            if (EnemyManager.State != ENEMY_STATE.IDLE || loc == PLAYER_LOCATION.UNKNOWN || !spawns.ContainsKey(loc)) return;
-            EnemyManager.State = ENEMY_STATE.CULT;
-            EnvironmentManager.PowerBehaviour.LockedOut = true;
+            if (GameCompat.EnemyState != ENEMY_STATE.IDLE || loc == PLAYER_LOCATION.UNKNOWN || !spawns.ContainsKey(loc)) return;
+            GameCompat.EnemyState = ENEMY_STATE.CULT;
+            GameCompat.SetPowerLockedOut(true, ENEMY_STATE.CULT);
             DataManager.LockSave = true;
             List<CultSpawnDefinition> list = spawns[loc];
             list[UnityEngine.Random.Range(0, list.Count)].InvokeSpawnEvent();
@@ -243,9 +243,9 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
             bool unarmed = !HitmanActivated(hm);
             HitmanArmedWindow(hm) = false; // as his Update does before it calls stageHitmanPatrol
             AccessTools.Method(typeof(HitManManager), "stageHitmanPatrol").Invoke(hm, null);
-            bool ok = EnemyManager.State == ENEMY_STATE.HITMAN;
+            bool ok = GameCompat.EnemyState == ENEMY_STATE.HITMAN;
             if (ok) ourHitmanUnarmed = unarmed;
-            detail = ok ? null : "the game held him back (" + EnemyManager.State + ")";
+            detail = ok ? null : "the game held him back (" + GameCompat.EnemyState + ")";
             return ok;
         }
 

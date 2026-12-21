@@ -22,7 +22,6 @@ namespace WTTG2MP.Game.Modes.Operator
         static readonly AccessTools.FieldRef<TheCloud, List<WebSiteDefinition>> Websites = AccessTools.FieldRefAccess<TheCloud, List<WebSiteDefinition>>("Websites");
         static readonly AccessTools.FieldRef<TimeKeeper, float> SecondsToMin = AccessTools.FieldRefAccess<TimeKeeper, float>("secondsToMin");
         static readonly AccessTools.FieldRef<TimeKeeper, float> MinuteStamp = AccessTools.FieldRefAccess<TimeKeeper, float>("curTimeStamp");
-        static readonly AccessTools.FieldRef<PoliceManager, bool> ThreatsActive = AccessTools.FieldRefAccess<PoliceManager, bool>("threatsActive");
         static readonly AccessTools.FieldRef<PoliceManager, bool> TriggerActive = AccessTools.FieldRefAccess<PoliceManager, bool>("triggerActive");
         static readonly AccessTools.FieldRef<PoliceManager, float> TriggerWindow = AccessTools.FieldRefAccess<PoliceManager, float>("triggerTimeWindow");
         static readonly AccessTools.FieldRef<PoliceManager, float> TriggerStamp = AccessTools.FieldRefAccess<PoliceManager, float>("triggerTimeStamp");
@@ -89,7 +88,7 @@ namespace WTTG2MP.Game.Modes.Operator
             if (!keysSeeded) keysSeeded = KeyWatch.TrySeed();
             state.KeysFound = (byte)KeyWatch.Tally.Found;
             state.KeySites = (byte)KeyWatch.Tally.SitesVisited;
-            state.Coins = CurrencyManager.CurrentCurrency;
+            state.Coins = GameCompat.Coins;
         }
 
         void ReadClock()
@@ -175,7 +174,7 @@ namespace WTTG2MP.Game.Modes.Operator
             WifiNetworkDefinition net = null;
             state.Online = wm != null && wm.GetCurrentConnectedNetwork(out net) && net != null;
             state.Network = state.Online ? net.networkName ?? "" : "";
-            state.Bars = (byte)(state.Online ? Mathf.Clamp(net.networkStrength + InventoryManager.GetWifiBoostLevel(), 0, 3) : 0);
+            state.Bars = (byte)(state.Online ? Mathf.Clamp(net.networkStrength + GameCompat.WifiBoost, 0, 3) : 0);
             state.HotNetwork = "";
             state.HotSecondsLeft = 0;
             state.HotExpiresIn = 0;
@@ -189,11 +188,11 @@ namespace WTTG2MP.Game.Modes.Operator
             WifiNetworkDefinition rated = state.Online ? net : traced;
             if (rated != null)
             {
-                float full = rated.networkTrackRate * (DataManager.LeetMode ? 0.7f : 1f);
+                float full = rated.networkTrackRate * (GameCompat.LeetMode ? 0.7f : 1f);
                 state.TraceFullSeconds = Mathf.Max(0, Mathf.CeilToInt(full));
                 state.TraceChance = (byte)Mathf.Clamp(Mathf.RoundToInt(rated.networkTrackProbability * 100f), 0, 100);
             }
-            if (EnemyManager.State == ENEMY_STATE.POILCE)
+            if (GameCompat.EnemyState == ENEMY_STATE.POILCE)
             {
                 state.Trace = TraceStatus.Raid;
                 state.TraceSecondsLeft = 0;
@@ -214,7 +213,7 @@ namespace WTTG2MP.Game.Modes.Operator
                 return;
             }
             float window = TriggerWindow(pm);
-            if (!ThreatsActive(pm))
+            if (!GameCompat.PoliceTraceRuns(pm))
             {
                 // The game's timer stands still until the threats begin, then it restarts with the whole window.
                 state.Trace = TraceStatus.Waiting;
@@ -229,7 +228,7 @@ namespace WTTG2MP.Game.Modes.Operator
         void ReadThreats(PoliceManager pm)
         {
             // The police's own flag (it is what holds the trace; 1337 mode sets it without StageManager's field).
-            state.ThreatsBegun = pm != null ? ThreatsActive(pm) : GameBridge.ThreatsActivatedInWorld;
+            state.ThreatsBegun = pm != null ? GameCompat.PoliceThreatsBegun(pm) : GameBridge.ThreatsActivatedInWorld;
             state.ThreatsInSeconds = 0;
             StageManager sm = GameManager.StageManager;
             if (!state.ThreatsBegun && sm != null && StageTimerOn(sm))

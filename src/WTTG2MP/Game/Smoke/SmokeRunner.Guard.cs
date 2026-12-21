@@ -150,7 +150,7 @@ namespace WTTG2MP.Game.Smoke
 
         static string DoorText(DoorTrigger d)
         {
-            return "open=" + (Traverse.Create(d).Field<bool>("amOpend").Value ? 1 : 0) + " locked=" + (d.Locked ? 1 : 0) + " busy=" + (WorldObjects.IsBusy(d) ? 1 : 0);
+            return "open=" + (Traverse.Create(d).Field<bool>(GameCompat.DoorOpenField).Value ? 1 : 0) + " locked=" + (d.Locked ? 1 : 0) + " busy=" + (WorldObjects.IsBusy(d) ? 1 : 0);
         }
 
         string GuardCommand(string cmd)
@@ -229,7 +229,7 @@ namespace WTTG2MP.Game.Smoke
                     for (int i = 1; i < p.Length; i++)
                     {
                         ShadowMarketProductDefinition def = ShopProduct(p[i]);
-                        parts.Add((def.productIsShipped ? "1" : "0") + "/" + InventoryManager.GetProductCount(def.productID));
+                        parts.Add((def.productIsShipped ? "1" : "0") + "/" + GameCompat.ProductCount(def.productID));
                     }
                     return string.Join(",", parts.ToArray());
                 }
@@ -238,7 +238,7 @@ namespace WTTG2MP.Game.Smoke
                 case "inv":
                 {
                     List<MotionSensorObject> owned = GuardObjects.OwnedSensors();
-                    return InventoryManager.GetProductCount(HARDWARE_PRODUCTS.MOTION_SENSOR) + "|" + (owned != null ? owned.Count : 0);
+                    return GameCompat.ProductCount(HARDWARE_PRODUCTS.MOTION_SENSOR) + "|" + (owned != null ? owned.Count : 0);
                 }
                 case "sensor":
                 {
@@ -264,7 +264,7 @@ namespace WTTG2MP.Game.Smoke
                     GameManager.ManagerSlinger.AppManager.LaunchApp(SOFTWARE_PRODUCTS.ANN);
                     string url = GameManager.TheCloud.GetWikiURL(0);
                     GameManager.BehaviourManager.AnnBehaviour.GotoURL(url);
-                    CurrencyManager.AddCurrency(25f);
+                    GameCompat.AddCoins(25f);
                     return url;
                 }
                 case "stand":
@@ -544,7 +544,7 @@ namespace WTTG2MP.Game.Smoke
             string hostDoor = null;
             IEnumerator u = HostUntil("door:MainDoor", a => a.StartsWith("open=1", StringComparison.Ordinal), 8f, (o, a) => { hostOpen = o; hostDoor = a; });
             while (u.MoveNext()) yield return null;
-            w = Wait(() => Traverse.Create(main).Field<bool>("amOpend").Value, 8f, r => ok = r);
+            w = Wait(() => Traverse.Create(main).Field<bool>(GameCompat.DoorOpenField).Value, 8f, r => ok = r);
             while (w.MoveNext()) yield return null;
             report.Add("guard_opens_the_main_door", res != null && res.Accepted && hostOpen && ok,
                 "answer " + Answer(res) + " after " + (gg.LastResultSeconds * 1000).ToString("0") + " ms; host " + hostDoor + "; the guard's world open after " + ((Time.realtimeSinceStartup - t0) * 1000).ToString("0") + " ms (RTT " + (int)s.RttMs + " ms)");
@@ -558,7 +558,7 @@ namespace WTTG2MP.Game.Smoke
             GuardTo(away, YawTo(away, doorPos));
             u = HostUntil("door:MainDoor", a => a.StartsWith("open=0", StringComparison.Ordinal), 8f, (o, a) => { hostOpen = !o; hostDoor = a; });
             while (u.MoveNext()) yield return null;
-            w = Wait(() => !Traverse.Create(main).Field<bool>("amOpend").Value, 8f, r => ok = r);
+            w = Wait(() => !Traverse.Create(main).Field<bool>(GameCompat.DoorOpenField).Value, 8f, r => ok = r);
             while (w.MoveNext()) yield return null;
             report.Add("host_door_closes_once_the_guard_walks_away", !hostOpen && ok, "host " + hostDoor + ", the guard's world closed: " + ok);
             w = Wait(() => !WorldObjects.IsBusy(main), 6f, r => ok = r);

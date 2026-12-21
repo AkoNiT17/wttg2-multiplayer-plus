@@ -69,7 +69,7 @@ namespace WTTG2MP.Game.Assistant
         {
             get
             {
-                try { return live && DataManager.LeetMode; }
+                try { return live && GameCompat.LeetMode; }
                 catch (Exception) { return false; }
             }
         }
@@ -211,8 +211,8 @@ namespace WTTG2MP.Game.Assistant
             WifiManager wm = GameManager.ManagerSlinger != null ? GameManager.ManagerSlinger.WifiManager : null;
             List<WifiHotspotObject> spots = wm != null ? HotSpots(wm) : null;
             if (spots == null) return;
-            w.Leet = DataManager.LeetMode;
-            w.Boost = InventoryManager.GetWifiBoostLevel();
+            w.Leet = GameCompat.LeetMode;
+            w.Boost = GameCompat.WifiBoost;
             if (roomVolumes == null) roomVolumes = Rooms.ReadVolumes();
             var rooms = new List<string>();
             foreach (WifiHotspotObject hs in spots)

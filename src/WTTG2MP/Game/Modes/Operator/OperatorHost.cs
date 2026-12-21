@@ -164,7 +164,7 @@ namespace WTTG2MP.Game.Modes.Operator
         void Watch(MpSession s, HostWorldSync sync, bool send)
         {
             byte enemy = sync.Current.EnemyState;
-            bool lockedOut = EnvironmentManager.PowerBehaviour != null && EnvironmentManager.PowerBehaviour.LockedOut;
+            bool lockedOut = GameCompat.PowerLockedOut;
             if ((enemy == ThreatBoard.EnemyIdle || enemy == ThreatBoard.EnemyLocked) && !lockedOut)
             {
                 watchdog.Reset();
@@ -173,7 +173,7 @@ namespace WTTG2MP.Game.Modes.Operator
             // The probes (FindObjectsOfType per figure type) run only once a hold has lasted a while (review camfix L-7): until
             // then the timer runs as for a hold with nothing behind it, and a probe that finds something restarts it.
             bool probe = watchdog.StaleFor(MpSession.Now) >= Math.Min(60.0, watchdog.Limit * 0.5);
-            if (probe) LastBacking = ThreatHold.Backing(EnemyManager.State) ?? "nothing";
+            if (probe) LastBacking = ThreatHold.Backing(GameCompat.EnemyState) ?? "nothing";
             bool backed = probe && LastBacking != "nothing";
             if (!watchdog.Stale(enemy, lockedOut, backed, false, MpSession.Now)) return;
             string what = ThreatHold.Release();
@@ -225,7 +225,7 @@ namespace WTTG2MP.Game.Modes.Operator
         {
             state.RemoteActionsEnabled = remoteAllowed() && Plugin.Instance.Session.Mode != ModeId.Director;
             state.BeingHacked = StateManager.BeingHacked;
-            state.OwnsPoliceScanner = InventoryManager.GetProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER) > 0;
+            state.OwnsPoliceScanner = GameCompat.ProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER) > 0;
             state.PoliceWarning = Time.realtimeSinceStartup - policeWarningAt < PoliceWarningSeconds;
             state.Sensors.Clear();
             MotionSensorManager msm = GameManager.ManagerSlinger != null ? GameManager.ManagerSlinger.MotionSensorManager : null;

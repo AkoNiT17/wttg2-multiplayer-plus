@@ -438,7 +438,7 @@ namespace WTTG2MP.Game.Modes.Guard
             callingGame = true;
             try
             {
-                EnemyManager.State = ENEMY_STATE.IDLE; // the game rolls only from idle; the mirror holds the host's BREATHER again next frame
+                GameCompat.EnemyState = ENEMY_STATE.IDLE; // the game rolls only from idle; the mirror holds the host's BREATHER again next frame
                 UnityEngine.Random.InitState(Cheats.CheatPatches.BreatherWinSeed);
                 bm.PlayerSpawnedToDeadDrop();
             }
@@ -447,7 +447,7 @@ namespace WTTG2MP.Game.Modes.Guard
                 callingGame = false;
                 UnityEngine.Random.state = saved;
             }
-            if (EnemyManager.State != ENEMY_STATE.BREATHER) throw new InvalidOperationException("the breather's roll did not take");
+            if (GameCompat.EnemyState != ENEMY_STATE.BREATHER) throw new InvalidOperationException("the breather's roll did not take");
         }
 
         bool DoorOpen(string id)

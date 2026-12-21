@@ -125,13 +125,13 @@ namespace WTTG2MP.Game.Smoke
 
         static void LockForThreat(ENEMY_STATE st)
         {
-            EnemyManager.State = st;
+            GameCompat.EnemyState = st;
             EnvironmentManager.PowerBehaviour.LockedOut = true;
         }
 
         static void Idle()
         {
-            EnemyManager.State = ENEMY_STATE.IDLE;
+            GameCompat.EnemyState = ENEMY_STATE.IDLE;
             EnvironmentManager.PowerBehaviour.LockedOut = false;
         }
 
@@ -203,9 +203,9 @@ namespace WTTG2MP.Game.Smoke
                         HitmanPatrolBehaviour.Ins.Patrol(); // the search of the apartment, as when the hacker hides
                         return StateManager.PlayerLocation.ToString();
                     case "hitmanstate":
-                        return EnemyManager.State + "," + Pos(HitmanBehaviour.Ins.transform.position);
+                        return GameCompat.EnemyState + "," + Pos(HitmanBehaviour.Ins.transform.position);
                     case "hitmanend":
-                        if (EnemyManager.State == ENEMY_STATE.HITMAN)
+                        if (GameCompat.EnemyState == ENEMY_STATE.HITMAN)
                         {
                             StopHitmanProxy();
                             HitmanBehaviour.Ins.KillPatrol();
@@ -214,7 +214,7 @@ namespace WTTG2MP.Game.Smoke
                             EnemyManager.HitManManager.DeSpawn();
                         }
                         Disarm();
-                        return EnemyManager.State.ToString();
+                        return GameCompat.EnemyState.ToString();
                     case "hitmanproxy":
                         return HitmanProxyWalking() ? "walking" : "parked";
                     case "cult":
@@ -234,12 +234,12 @@ namespace WTTG2MP.Game.Smoke
                         StateManager.PlayerLocation = PLAYER_LOCATION.HALL_WAY8;
                         int deferred = DollMakerPatches.Deferred;
                         AccessTools.Method(typeof(DollMakerManager), "triggerDollMakerSpawn").Invoke(EnemyManager.DollMakerManager, null);
-                        return EnemyManager.State + ",lock-out " + EnvironmentManager.PowerBehaviour.LockedOut + ",deferred " + (DollMakerPatches.Deferred - deferred)
+                        return GameCompat.EnemyState + ",lock-out " + GameCompat.PowerLockedOut + ",deferred " + (DollMakerPatches.Deferred - deferred)
                             + ",retry armed " + Traverse.Create(EnemyManager.DollMakerManager).Field("delayActive").GetValue<bool>();
                     case "dollstuck":
                         // The state 0.9.3 was left in: the game's own branch for a hacker away from the PC (mutex, lock-out,
                         // save lock, the visit hooked on the PC), without our prefix; the watchdog's limit made short.
-                        EnemyManager.State = ENEMY_STATE.DOLL_MAKER;
+                        GameCompat.EnemyState = ENEMY_STATE.DOLL_MAKER;
                         // The forced trip earlier armed his trigger in the apartment (the game then waits for the hacker); off.
                         Traverse.Create(EnemyManager.DollMakerManager).Field("warningTrigger").GetValue<EnemyHotZoneTrigger>().SetInActive();
                         DataManager.LockSave = true;
@@ -247,15 +247,15 @@ namespace WTTG2MP.Game.Smoke
                         hookedBefore = computerController.Ins.EnterEvents.Count;
                         stuckVisit = (Action)Delegate.CreateDelegate(typeof(Action), EnemyManager.DollMakerManager, "stageDoorSpawn");
                         computerController.Ins.EnterEvents.Event += stuckVisit;
-                        return EnemyManager.State + ",lock-out " + EnvironmentManager.PowerBehaviour.LockedOut + ",releases " + plugin.OperatorHost.WatchdogReleases;
+                        return GameCompat.EnemyState + ",lock-out " + GameCompat.PowerLockedOut + ",releases " + plugin.OperatorHost.WatchdogReleases;
                     case "dollnet":
                         plugin.OperatorHost.Watchdog.Limit = 8; // instead of 5 minutes
                         return "limit " + plugin.OperatorHost.Watchdog.Limit;
                     case "dollwatch":
-                        return "releases " + plugin.OperatorHost.WatchdogReleases + ",state " + EnemyManager.State + ",last probe " + plugin.OperatorHost.LastBacking;
+                        return "releases " + plugin.OperatorHost.WatchdogReleases + ",state " + GameCompat.EnemyState + ",last probe " + plugin.OperatorHost.LastBacking;
                     case "dollback":
                         plugin.OperatorHost.Watchdog.Limit = 300;
-                        string back = "releases " + plugin.OperatorHost.WatchdogReleases + ",state " + EnemyManager.State + ",lock-out " + EnvironmentManager.PowerBehaviour.LockedOut
+                        string back = "releases " + plugin.OperatorHost.WatchdogReleases + ",state " + GameCompat.EnemyState + ",lock-out " + GameCompat.PowerLockedOut
                             + ",save lock " + DataManager.LockSave + ",retry armed " + Traverse.Create(EnemyManager.DollMakerManager).Field("delayActive").GetValue<bool>()
                             + ",hooked on the PC " + (computerController.Ins.EnterEvents.Count - hookedBefore);
                         Traverse.Create(EnemyManager.DollMakerManager).Field("delayActive").SetValue(false); // no visit later in the run
@@ -282,12 +282,12 @@ namespace WTTG2MP.Game.Smoke
                         EnemyManager.BreatherManager.TriggerSafeDeSpawn();
                         breatherGuardUntil = Time.realtimeSinceStartup + 4f;
                         Idle();
-                        return EnemyManager.State.ToString();
+                        return GameCompat.EnemyState.ToString();
                     case "police":
                         Disarm();
                         Idle();
                         AccessTools.Method(typeof(PoliceManager), "processAttack").Invoke(EnemyManager.PoliceManager, null);
-                        return EnemyManager.State + "," + StateManager.PlayerLocation + "," + EnvironmentManager.PowerState;
+                        return GameCompat.EnemyState + "," + StateManager.PlayerLocation + "," + EnvironmentManager.PowerState;
                     case "raid":
                         if (plugin.OperatorHost.Threats.StepOf(ThreatKind.Police) == ThreatStep.PoliceBreach) return "already breaking in";
                         AccessTools.Method(typeof(PoliceManager), "TriggerRaidRoomRoam").Invoke(EnemyManager.PoliceManager, null);
@@ -348,9 +348,9 @@ namespace WTTG2MP.Game.Smoke
                 else AccessTools.Method(typeof(CultSpawner), "DeSpawn").Invoke(sp, null);
                 which = sp.name;
             }
-            if (EnemyManager.State == ENEMY_STATE.CULT) EnemyManager.CultManager.DeSpawn();
+            if (GameCompat.EnemyState == ENEMY_STATE.CULT) EnemyManager.CultManager.DeSpawn();
             Disarm();
-            return which + ", " + EnemyManager.State;
+            return which + ", " + GameCompat.EnemyState;
         }
 
         // ---------------------------------------------------------------- guest

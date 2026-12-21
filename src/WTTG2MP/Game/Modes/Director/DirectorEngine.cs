@@ -294,7 +294,7 @@ namespace WTTG2MP.Game.Modes.Director
             try
             {
                 run.Stats.KeysFound = Patches.KeyWatch.Tally.Found; // keys really shown, not the game's first-visit counter (0.13.3)
-                run.Stats.Coins = CurrencyManager.CurrentCurrency;
+                run.Stats.Coins = GameCompat.Coins;
             }
             catch (Exception e)
             {
@@ -375,7 +375,7 @@ namespace WTTG2MP.Game.Modes.Director
                 Online = g.Online,
                 OpenForHacks = g.OpenForHacks,
                 AtPc = ForceAtPc ?? g.AtComputer,
-                OwnsScanner = InventoryManager.GetProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER) > 0,
+                OwnsScanner = GameCompat.ProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER) > 0,
                 FirstDelivery = CheatActions.BreatherFirstDelivery(),
                 DollMakerAvailable = CheatActions.DollMakerAvailable(),
                 DollMakerReleased = CheatActions.DollMakerReleased(),

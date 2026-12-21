@@ -142,7 +142,7 @@ namespace WTTG2MP.Game
             }
         }
 
-        public static bool LeetMode { get { return DataManager.LeetMode; } }
+        public static bool LeetMode { get { return GameCompat.LeetMode; } }
 
         /// <summary>The title screen is up and can start a game.</summary>
         public static bool TitleReady
@@ -151,7 +151,8 @@ namespace WTTG2MP.Game
             {
                 if (phase != GamePhase.Title || startRequested || TitleManager.Ins == null) return false;
                 float since = Time.realtimeSinceStartup - titleLoadedAt;
-                return (titlePresented && since > 1f) || since > 8f;
+                // WTTG2+ presents the title only once its assets are loaded, however long that takes: no shortcut there
+                return (titlePresented && since > 1f) || (since > 8f && !GameCompat.Plus);
             }
         }
 
@@ -183,9 +184,9 @@ namespace WTTG2MP.Game
         {
             if (!TitleReady) return false;
             ApplyIsolation(reason);
-            DataManager.LeetMode = leet;
+            GameCompat.LeetMode = leet;
             startRequested = true;
-            if (TitleMainMenuHook.Ins != null) TitleMainMenuHook.Ins.Dismiss(); // menu stops taking clicks
+            GameCompat.DismissTitleMenu(); // menu stops taking clicks
             TitleManager.Ins.DismissTitle();
             MpLog.Info("auto New Game (" + (leet ? "1337" : "normal") + "): " + reason);
             return true;
@@ -201,10 +202,10 @@ namespace WTTG2MP.Game
             PendingLookUp = world;
             PendingContinue = true;
             ApplyIsolation(reason);
-            DataManager.LeetMode = leet;
+            GameCompat.LeetMode = leet;
             DataManager.LockSave = false;
             startRequested = true;
-            if (TitleMainMenuHook.Ins != null) TitleMainMenuHook.Ins.Dismiss();
+            GameCompat.DismissTitleMenu();
             TitleManager.Ins.DismissTitle();
             MpLog.Info("auto Continue of an isolated copy (" + (leet ? "1337" : "normal") + "): " + reason);
             return true;
@@ -238,8 +239,8 @@ namespace WTTG2MP.Game
             }
         }
 
-        /// <summary>The game's save file (DataManager writes Application.persistentDataPath + "/WTTG2.gd").</summary>
-        public static string SaveFilePath { get { return Path.Combine(Application.persistentDataPath, "WTTG2.gd"); } }
+        /// <summary>The game's save file, as DataManager names it (WTTG2+ has a file of its own).</summary>
+        public static string SaveFilePath { get { return (string)AccessTools.Field(typeof(DataManager), "_gameFileName").GetValue(null); } }
 
         public static SaveFileState ProbeSaveFile()
         {

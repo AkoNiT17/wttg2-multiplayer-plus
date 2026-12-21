@@ -193,13 +193,13 @@ namespace WTTG2MP.Game.Smoke
                 switch (cmd)
                 {
                     case "locked":
-                        EnemyManager.State = ENEMY_STATE.LOCKED;
+                        GameCompat.EnemyState = ENEMY_STATE.LOCKED;
                         return null;
                     case "idle":
-                        EnemyManager.State = ENEMY_STATE.IDLE;
+                        GameCompat.EnemyState = ENEMY_STATE.IDLE;
                         return null;
                     case "cult":
-                        EnemyManager.State = ENEMY_STATE.CULT;
+                        GameCompat.EnemyState = ENEMY_STATE.CULT;
                         return null;
                     case "opendoor":
                         sync.Objects.Doors["MainDoor"].ForceOpenDoor();

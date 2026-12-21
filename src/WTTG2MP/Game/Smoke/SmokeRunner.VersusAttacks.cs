@@ -572,7 +572,7 @@ namespace WTTG2MP.Game.Smoke
 
         static string Coins1()
         {
-            return CurrencyManager.CurrentCurrency.ToString("0", CultureInfo.InvariantCulture);
+            return GameCompat.Coins.ToString("0", CultureInfo.InvariantCulture);
         }
 
         /// <summary>The symmetric command set of part 2 (both sides run it on their own world and deck).</summary>
@@ -678,7 +678,7 @@ namespace WTTG2MP.Game.Smoke
                     DirectorEngine e = vs.Engine;
                     done("fired=" + e.Fired + ";plays=" + e.Plays + ";refused=" + e.Refused + ";signs=" + (VersusSigns.Sounds + VersusSigns.Flickers) + ";lastsign=" + VersusSigns.Last
                         + ";cuetoasts=" + CueToasts() + ";power=" + EnvironmentManager.PowerState + ";hacked=" + StateManager.BeingHacked + ";trace=" + (tr ? left : 0).ToString("0.0", CultureInfo.InvariantCulture)
-                        + ";ping=" + (plugin.Toasts.LastPing ?? "").Replace(';', ',') + ";mutex=" + EnemyManager.State
+                        + ";ping=" + (plugin.Toasts.LastPing ?? "").Replace(';', ',') + ";mutex=" + GameCompat.EnemyState
                         + ";tipoff=" + PoliceTipOff.Active + ";tipchance=" + PoliceTipOff.Preview());
                     yield break;
                 }
@@ -693,21 +693,21 @@ namespace WTTG2MP.Game.Smoke
                 {
                     var want = (ENEMY_STATE)Enum.Parse(typeof(ENEMY_STATE), p[1]);
                     bool ok = false;
-                    IEnumerator w = Wait(() => EnemyManager.State == want, float.Parse(p[2], CultureInfo.InvariantCulture), x => ok = x);
+                    IEnumerator w = Wait(() => GameCompat.EnemyState == want, float.Parse(p[2], CultureInfo.InvariantCulture), x => ok = x);
                     while (w.MoveNext()) yield return null;
                     done(ok.ToString());
                     yield break;
                 }
                 case "scanner":
                     InventoryDict()[HARDWARE_PRODUCTS.POLICE_SCANNER] = 1; // what picking the delivery up would do
-                    done("scanner " + InventoryManager.GetProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER));
+                    done("scanner " + GameCompat.ProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER));
                     yield break;
                 case "gamehitman":
                 {
                     string detail;
                     bool ok = CheatActions.Run(Core.Cheats.CheatId.Hitman, 0, out detail);
                     bool came = false;
-                    IEnumerator w = Wait(() => EnemyManager.State == ENEMY_STATE.HITMAN, 8f, x => came = x);
+                    IEnumerator w = Wait(() => GameCompat.EnemyState == ENEMY_STATE.HITMAN, 8f, x => came = x);
                     while (w.MoveNext()) yield return null;
                     done(ok + "," + came + "," + detail);
                     yield break;

@@ -60,16 +60,16 @@ namespace WTTG2MP.Game.Mirror.Threats
                 wasLive = true;
                 liveSince = Time.realtimeSinceStartup;
                 rescanned = false;
-                lastEnemy = EnemyManager.State;
+                lastEnemy = GameCompat.EnemyState;
                 registry.Scan();
                 MpLog.Info("enemy actors: " + registry.Count + " (" + registry.Describe() + ")");
             }
-            else if ((!rescanned && Time.realtimeSinceStartup - liveSince > RescanAfter) || EnemyManager.State != lastEnemy)
+            else if ((!rescanned && Time.realtimeSinceStartup - liveSince > RescanAfter) || GameCompat.EnemyState != lastEnemy)
             {
                 // late additive loads once, and on every change of the enemy mutex (a pool may create an actor)
                 int before = registry.Count;
                 rescanned = true;
-                lastEnemy = EnemyManager.State;
+                lastEnemy = GameCompat.EnemyState;
                 registry.Scan();
                 if (registry.Count != before) MpLog.Info("enemy actors after rescan: " + registry.Count);
             }

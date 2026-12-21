@@ -139,7 +139,7 @@ namespace WTTG2MP.Game.UI
         {
             try
             {
-                return (int)EnemyManager.State * 2 + (StateManager.BeingHacked ? 1 : 0);
+                return (int)GameCompat.EnemyState * 2 + (StateManager.BeingHacked ? 1 : 0);
             }
             catch (System.Exception)
             {
@@ -308,7 +308,7 @@ namespace WTTG2MP.Game.UI
             float coins = 0f;
             try
             {
-                coins = CurrencyManager.CurrentCurrency;
+                coins = GameCompat.Coins;
             }
             catch (System.Exception)
             {
