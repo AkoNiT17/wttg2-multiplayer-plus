@@ -374,7 +374,7 @@ namespace WTTG2MP.Game.Modes.Director
                 LucasArmed = Escalation.HitmanArmedByGame,
                 PowerOn = g.PowerOn,
                 LockedOut = g.LockedOut,
-                OnRuleOfThree = OnRuleOfThreeSite(),
+                RuleOfThreeSite = RuleOfThreeSiteOpen(),
                 Online = g.Online,
                 OpenForHacks = g.OpenForHacks,
                 AtPc = ForceAtPc ?? g.AtComputer,
@@ -389,6 +389,7 @@ namespace WTTG2MP.Game.Modes.Director
             w.Location = (byte)loc;
             w.CultSpotRooms = cultSpotRooms;
             w.PlaceName = loc.ToString();
+            w.OnRuleOfThree = w.RuleOfThreeSite != null;
             w.CultSpawnHere = ForceLocation.HasValue ? Escalation.CultSpawnAt(loc) : g.CultSpawnHere;
             double left;
             w.TraceRunning = CheatActions.TraceLeft(out left);
@@ -401,20 +402,16 @@ namespace WTTG2MP.Game.Modes.Director
         /// counts too, the game keeps the page loaded (owner follow-up) — and the game's current site is that wiki page
         /// (<c>TheCloud.curWebsiteDef</c>, matched by title or document root, including WTTG2+'s "Claffis" and "ChosenAwake"
         /// puzzle variants). The core gate refuses Blackout only while the hacker is also at the PC; closing the browser,
-        /// leaving the site or leaving the PC lifts the refusal.
+        /// leaving the site or leaving the PC lifts the refusal. Returns the site's name for the refusal text, null when not on it.
         /// </summary>
-        static bool OnRuleOfThreeSite()
+        static string RuleOfThreeSiteOpen()
         {
             TheCloud cloud = GameManager.TheCloud;
             AnnBehaviour ann = GameManager.BehaviourManager != null ? GameManager.BehaviourManager.AnnBehaviour : null;
-            if (cloud == null || ann == null || ann.Window == null || !ann.Window.activeSelf) return false;
-            return IsRuleOfThree(CurrentSite(cloud));
-        }
-
-        internal static bool IsRuleOfThree(WebSiteDefinition site)
-        {
-            if (site == null) return false;
-            return DirectorDeck.IsRuleOfThreeSite(site.PageTitle, site.DocumentRoot, GameCompat.Plus);
+            if (cloud == null || ann == null || ann.Window == null || !ann.Window.activeSelf) return null;
+            WebSiteDefinition site = CurrentSite(cloud);
+            if (site == null) return null;
+            return DirectorDeck.RuleOfThreeSiteName(site.PageTitle, site.DocumentRoot, GameCompat.Plus);
         }
 
         /// <summary>A card's game call (the cheats' entry points, R72); false with the game's reason when it refused.</summary>

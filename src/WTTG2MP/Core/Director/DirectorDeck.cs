@@ -90,11 +90,23 @@ namespace WTTG2MP.Core.Director
         /// </summary>
         public static bool IsRuleOfThreeSite(string title, string root, bool plus)
         {
-            if (SiteNameIs(title, "The Rule Of Three") || SiteNameIs(root, "thethree")) return true;
-            if (!plus) return false;
-            return SiteNameIs(title, "Claffis") || SiteNameIs(root, "Claffis")
-                || SiteNameIs(title, "ChosenAwake") || SiteNameIs(root, "ChosenAwake");
+            return RuleOfThreeSiteName(title, root, plus) != null;
         }
+
+        /// <summary>
+        /// The name the director sees for that site: "The Rule Of Three", or on WTTG2+ the puzzle variant actually open
+        /// ("Claffis", "Chosen Awake"); null when the website is none of them.
+        /// </summary>
+        public static string RuleOfThreeSiteName(string title, string root, bool plus)
+        {
+            if (SiteNameIs(title, "The Rule Of Three") || SiteNameIs(root, "thethree")) return RuleOfThreeName;
+            if (!plus) return null;
+            if (SiteNameIs(title, "Claffis") || SiteNameIs(root, "Claffis")) return "Claffis";
+            if (SiteNameIs(title, "ChosenAwake") || SiteNameIs(root, "ChosenAwake")) return "Chosen Awake";
+            return null;
+        }
+
+        public const string RuleOfThreeName = "The Rule Of Three";
 
         /// <summary>Names compared without case or spaces: "Chosen Awake" and "ChosenAwake" are the same page.</summary>
         static bool SiteNameIs(string value, string want)
@@ -217,7 +229,7 @@ namespace WTTG2MP.Core.Director
                 case DirectorReason.KnockedOut: return "the rival is knocked out";
                 case DirectorReason.BadSpot: return "not a spawn spot of this card" + (d != null ? " (" + d + ")" : "");
                 case DirectorReason.SpotElsewhere: return "the spot is not in the hacker's room: arm it as a trap" + (d != null ? " (" + d + ")" : "");
-                case DirectorReason.OnRuleOfThree: return "the hacker is on The Rule Of Three";
+                case DirectorReason.OnRuleOfThree: return "the hacker is on " + (d ?? DirectorDeck.RuleOfThreeName);
                 default: return r.ToString();
             }
         }
@@ -264,7 +276,7 @@ namespace WTTG2MP.Core.Director
                 case DirectorReason.AutoMode: return "auto mode";
                 case DirectorReason.BadSpot: return "bad spot";
                 case DirectorReason.SpotElsewhere: return "spot elsewhere";
-                case DirectorReason.OnRuleOfThree: return "on Rule Of Three";
+                case DirectorReason.OnRuleOfThree: return d == "" || d == DirectorDeck.RuleOfThreeName ? "on Rule Of Three" : "on " + d;
                 default: return r.ToString();
             }
         }

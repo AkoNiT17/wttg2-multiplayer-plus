@@ -2942,7 +2942,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
   background does not block it, so an "Outside" trap fires when the hacker is outside instead of expiring for half the
   points. A trap can still be armed, and its fire waits while the hacker is at the PC on the site, then fires once he
   leaves the site or the PC. Every other card is unchanged. The Blackout card's help names the restriction.
-- Game: `DirectorEngine.OnRuleOfThreeSite()` reads the existing host-side members `TheCloud.curWebsiteDef` and the browser
+- Game: `DirectorEngine.RuleOfThreeSiteOpen()` reads the existing host-side members `TheCloud.curWebsiteDef` and the browser
   window (`AnnBehaviour.Window.activeSelf`); it does not read `IAmMinned`, so a minimized browser keeps `activeSelf` true
   and still counts as open. The site is matched through `DirectorDeck.IsRuleOfThreeSite(title, root, GameCompat.Plus)`:
   "The Rule Of Three" / document root "thethree", and on WTTG2+ also its puzzle variants "Claffis" and "Chosen Awake" /
@@ -2958,3 +2958,8 @@ every console, the Assistant, the director's summary and the rival panel read). 
   leaving, the "Claffis"/"Chosen Awake" name aliases on WTTG2+ only; the protocol 1.16 handshake and lobby check),
   `VersusTests` (protocol 1.16 and a WTTG2+ host requiring 1.16 in modes B and D). Built and unit-tested (974/974); not yet
   tried in the running game.
+- Follow-up (owner, 22 Dec 2026): on a WTTG2+ puzzle variant the refusal named The Rule Of Three although the hacker was on
+  another site. `DirectorDeck.RuleOfThreeSiteName` gives the open site's name ("The Rule Of Three", "Claffis", "Chosen
+  Awake"); the engine puts it in `DirectorWorld.RuleOfThreeSite` and the gate sends it as the verdict's detail, so the texts
+  read "the hacker is on Claffis" / "on Claffis" (The Rule Of Three keeps "on Rule Of Three"). No wire change: the card
+  line's detail string already exists; a guest on the previous 1.16 build still shows the fixed Rule Of Three text.

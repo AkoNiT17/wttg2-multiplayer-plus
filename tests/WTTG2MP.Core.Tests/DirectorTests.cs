@@ -314,6 +314,29 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
+        public void Blackout_refusal_names_the_puzzle_site_that_is_open()
+        {
+            Assert.Equal("The Rule Of Three", DirectorDeck.RuleOfThreeSiteName(null, "thethree", true));
+            Assert.Equal("Claffis", DirectorDeck.RuleOfThreeSiteName("Claffis", "Claffis", true));
+            Assert.Equal("Chosen Awake", DirectorDeck.RuleOfThreeSiteName("ChosenAwake", "ChosenAwake", true));
+            Assert.Null(DirectorDeck.RuleOfThreeSiteName("Claffis", "Claffis", false));
+
+            double now;
+            DirectorRun run = Rich(out now);
+            DirectorWorld on = Open();
+            on.OnRuleOfThree = true;
+            on.RuleOfThreeSite = "Claffis";
+            CardStatus v = run.Status(DirectorCard.Blackout, on, now);
+            Assert.Equal(DirectorReason.OnRuleOfThree, v.Reason);
+            Assert.Equal("the hacker is on Claffis", DirectorText.Status(v.Reason, v.Detail));
+            Assert.Equal("on Claffis", DirectorText.Short(v.Reason, v.Detail));
+            on.RuleOfThreeSite = "The Rule Of Three";
+            v = run.Status(DirectorCard.Blackout, on, now);
+            Assert.Equal("the hacker is on The Rule Of Three", DirectorText.Status(v.Reason, v.Detail));
+            Assert.Equal("on Rule Of Three", DirectorText.Short(v.Reason, v.Detail));
+        }
+
+        [Fact]
         public void Slow_internet_costs_2_cools_down_for_200_s_and_is_a_nuisance_for_online_at_the_pc()
         {
             CardDef d = DirectorDeck.Get(DirectorCard.SlowInternet);
