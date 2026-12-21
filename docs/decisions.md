@@ -2844,3 +2844,13 @@ every console, the Assistant, the director's summary and the rival panel read). 
   looked like 50 fps at 160. `Patches/SmoothWalk.cs` draws the main camera between the last two steps, in every mode.
 - Raising the physics rate was not chosen: it changes every other `FixedUpdate` and still beats against the frame rate. The camera is
   shifted only from LateUpdate to the end of the frame, so game logic sees its own positions. Cost: the picture is up to 20 ms behind.
+
+### R145. The client's big view draws everything with one projection (owner report 21 Dec 2026)
+- On a client the big view is the game's main camera. The game's `PostProcessLayer` sets that camera's `nonJitteredProjectionMatrix` by hand
+  every frame, and its TAA makes forward-drawn materials use it. The console switches the layer off, which froze that matrix at the
+  hacker's eye. The cult figures' shader is forward-only, so they were drawn with the old lens over rooms drawn with the CCTV lens: in the
+  wrong place, floating, and cut by the rooms' depth. The thumbnails and the solo test use cameras of our own and were right.
+- `OperatorGuest.OneProjection` sets the matrix to the current lens after every camera move; leaving the console resets it.
+- Checked by calculation on the owner's picture: the figure at D1 belongs at x 1214 and was drawn at about 1380; a 60 degree
+  hacker's-eye lens gives 1384. Not yet run in the game.
+- The deck's SPOT row is one line, cut to fit, with the full text in its tooltip (it ran over the AIM and SEND rows).

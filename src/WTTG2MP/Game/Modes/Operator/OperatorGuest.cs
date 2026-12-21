@@ -82,6 +82,7 @@ namespace WTTG2MP.Game.Modes.Operator
         public Rect? Picture { get; set; }
         float fovBefore = 60f;
         bool occlusionBefore = true;
+        bool jitteredForwardBefore = true;
         readonly ViewLods viewLods = new ViewLods();
         /// <summary>The hacker's-eye post-processing of the main camera, off while the console shows a CCTV picture.</summary>
         readonly List<Behaviour> postFx = new List<Behaviour>();
@@ -562,6 +563,20 @@ namespace WTTG2MP.Game.Modes.Operator
             main.fieldOfView = a.Fov;
             viewLods.StandAt(t.position);
             ApplyPicture(a.Fov);
+            OneProjection();
+        }
+
+        /// <summary>
+        /// Everything in the big view is drawn with one projection (decisions R145). The game's PostProcessLayer sets the main
+        /// camera's non-jittered matrix by hand before every render and its TAA makes forward-drawn materials use that one.
+        /// With the layer off (<see cref="GameEffectsOff"/>) both stay as they were at the hacker's eye: the rooms (deferred)
+        /// got the CCTV lens, the cult figures (a forward-only shader) the old one, so they stood in the wrong place and were
+        /// cut by the rooms' depth.
+        /// </summary>
+        void OneProjection()
+        {
+            main.nonJitteredProjectionMatrix = main.projectionMatrix;
+            main.useJitteredProjectionMatrixForTransparentRendering = true;
         }
 
         /// <summary>
@@ -641,6 +656,8 @@ namespace WTTG2MP.Game.Modes.Operator
             }
             if (!solo) LeavePc();
             fovBefore = main.fieldOfView;
+            jitteredForwardBefore = main.useJitteredProjectionMatrixForTransparentRendering;
+            main.ResetProjectionMatrix(); // no matrix left over from the game's post-processing
             // The game's baked occlusion data is made for the hacker's eye height inside the rooms; from a CCTV spot (in a
             // ceiling corner, over the stairwell) it culls dynamic renderers wrongly: a cult figure the hacker sees was missing
             // from the big view or drawn against the wrong walls. The feed camera has it off for the same reason (FeedRig).
@@ -747,6 +764,8 @@ namespace WTTG2MP.Game.Modes.Operator
             if (main != null)
             {
                 PlainLens(fovBefore);
+                main.ResetProjectionMatrix(); // also drops the matrix OneProjection set
+                main.useJitteredProjectionMatrixForTransparentRendering = jitteredForwardBefore;
                 main.useOcclusionCulling = occlusionBefore;
             }
             viewLods.Release();
