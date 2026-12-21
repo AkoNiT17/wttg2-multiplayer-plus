@@ -69,14 +69,14 @@ namespace WTTG2MP.Core.Ui
     /// </summary>
     public static class Palette
     {
-        public static readonly UiColor Glass = UiColor.Hex("#0A120EF0");       // panel body (near-black, faint green tint)
-        public static readonly UiColor GlassDeep = UiColor.Hex("#060D09F5");   // headers, inputs, inactive tabs, tooltips
-        public static readonly UiColor GlassLight = UiColor.Hex("#16231C99");  // rows, hovered rows
-        public static readonly UiColor Edge = UiColor.Hex("#2FB35AB3");        // panel outline (the mod's green window border)
+        public static readonly UiColor Glass = UiColor.Hex("#040906F5");       // panel body (near-black, faint green tint)
+        public static readonly UiColor GlassDeep = UiColor.Hex("#020503FA");   // headers, inputs, inactive tabs, tooltips
+        public static readonly UiColor GlassLight = UiColor.Hex("#0E191399");  // rows, hovered rows
+        public static readonly UiColor Edge = UiColor.Hex("#3BD873B3");        // panel outline (the mod's green window border)
         public static readonly UiColor Hairline = UiColor.Hex("#FFFFFF26");    // button, field and meter outlines, header rules
-        public static readonly UiColor Chrome = UiColor.Hex("#2FB35A");        // the OS window buttons (minimise, close)
-        public static readonly UiColor Accent = UiColor.Hex("#3FE07A");        // green, a little lighter than Chrome to read as text
-        public static readonly UiColor AccentDim = UiColor.Hex("#1F6B3A");
+        public static readonly UiColor Chrome = UiColor.Hex("#3BD873");        // the OS window buttons (minimise, close)
+        public static readonly UiColor Accent = UiColor.Hex("#4DFF88");        // bright green, a little lighter than Chrome to read as text
+        public static readonly UiColor AccentDim = UiColor.Hex("#1D7440");
         public static readonly UiColor Text = UiColor.Hex("#EDEDED");
         public static readonly UiColor TextDim = UiColor.Hex("#B8B8B8");
         public static readonly UiColor TextFaint = UiColor.Hex("#8E8E8E");
@@ -89,15 +89,15 @@ namespace WTTG2MP.Core.Ui
         public static readonly UiColor Rec = UiColor.Hex("#FF2E2E");
         public static readonly UiColor Osd = UiColor.Hex("#F4F1E6");           // VHS on-screen text
         public static readonly UiColor Shadow = UiColor.Hex("#000000B3");
-        public static readonly UiColor ButtonFace = UiColor.Hex("#111C16F2");
-        public static readonly UiColor ButtonDanger = UiColor.Hex("#3D1410F2");
-        public static readonly UiColor Disabled = UiColor.Hex("#131C18B3");
+        public static readonly UiColor ButtonFace = UiColor.Hex("#0A1410F5");
+        public static readonly UiColor ButtonDanger = UiColor.Hex("#2C0D0AF2");
+        public static readonly UiColor Disabled = UiColor.Hex("#0A1310B3");
         // An OS window (the lobby) is opaque: the game blends in linear colour space, where even 97 % of a dark colour lets
         // a bright scene show through as about 20 % grey (review ui M-2).
-        public static readonly UiColor Window = UiColor.Hex("#070D0AFF");      // an OS window body (near-black, faint green tint)
-        public static readonly UiColor WindowTitle = UiColor.Hex("#040806FF"); // the OS window title bar
+        public static readonly UiColor Window = UiColor.Hex("#020604FF");      // an OS window body (near-black, faint green tint)
+        public static readonly UiColor WindowTitle = UiColor.Hex("#010302FF"); // the OS window title bar
         public static readonly UiColor Backdrop = UiColor.Hex("#000000A0");    // dims the console behind an open window
-        public static readonly UiColor Surround = UiColor.Hex("#040806F5");    // around the console's camera picture
+        public static readonly UiColor Surround = UiColor.Hex("#010302FA");    // around the console's camera picture
         public static readonly UiColor Selected = UiColor.Hex("#FFD84A");       // the camera on the big screen
 
         /// <summary>The trace countdown by urgency (PcCountdown.Level): calm, 60 s, 30 s, 10 s.</summary>

@@ -2869,3 +2869,13 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - The translucent panels are a little more opaque (`Glass` 92 % -> 94 %, `GlassDeep` 95 % -> 96 %) so the picture
   behind a panel cannot wash the dark body grey. Windows stay fully opaque. Contrast improves on the old palette: the
   unit tests for text on glass (4.5:1) and text on the accent face (7:1) pass with larger margins.
+
+### R148. Brighter green and even darker surfaces (owner request 21 Dec 2026)
+- The owner asked for the background to be darker still and the green brighter. `Accent` #3FE07A -> #4DFF88,
+  `Edge` #2FB35AB3 -> #3BD873B3, `Chrome` #2FB35A -> #3BD873, `AccentDim` #1F6B3A -> #1D7440.
+- Surfaces darkened again: `Window` #070D0AFF -> #020604FF, `WindowTitle` #040806FF -> #010302FF, `Glass`
+  #0A120EF0 -> #040906F5 (96 % opaque), `GlassDeep` #060D09F5 -> #020503FA (98 %), `GlassLight` #16231C99 ->
+  #0E191399, `ButtonFace` #111C16F2 -> #0A1410F5, `ButtonDanger` #3D1410F2 -> #2C0D0AF2, `Disabled` #131C18B3 ->
+  #0A1310B3, `Surround` #040806F5 -> #010302FA.
+- Contrast tests still pass with wide margins (text on glass over a bright scene 5.7:1 at the faintest, accent on glass
+  14.3:1, dark text on the accent face 14.4:1).
