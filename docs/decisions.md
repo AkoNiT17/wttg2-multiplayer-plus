@@ -1,4 +1,4 @@
-# Decisions and open questions
+﻿# Decisions and open questions
 
 Key technical decisions for the WTTG2 multiplayer mod, with the reasons, and the questions the owner should
 answer. Details are in `docs/plan.md`; game facts are in `docs/code-map.md`.
@@ -2966,7 +2966,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
 
 ## Camera icons no longer cover each other on the map (21 Dec 2026)
 
-### R147. Map camera icons are spread sideways instead of overlapping (owner report 21 Dec 2026)
+### R150. Map camera icons are spread sideways instead of overlapping (owner report 21 Dec 2026)
 - Several cameras of one floor share a map lane (the apartment's Desk and Bathroom are both in floor 8's Rooms band, the
   lobby cameras in floor 1's Rooms band), and a corridor camera at the stairwell end meets the stairwell camera of the
   same floor. All of them projected to nearly the same point, so their 16-unit icons covered each other.
