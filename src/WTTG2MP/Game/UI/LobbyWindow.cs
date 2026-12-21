@@ -395,7 +395,7 @@ namespace WTTG2MP.Game.UI
             flow.Manage(closeButton.Rt);
             assistantButton = Ui.Button(b, "Web Assistant (fan tool; " + cfg.AssistantKey.Value + ")", cfg.OpenAssistant, UiIcon.Globe);
             flow.Manage(assistantButton.Rt);
-            settingsButton = Ui.Button(b, "Settings: colours", themeWin.Toggle, UiIcon.Gear);
+            settingsButton = Ui.Button(b, "Interface Colours", themeWin.Toggle, UiIcon.Gear);
             settingsButton.Tip("Interface colours: change every colour of the mod (accents, backgrounds, borders, text, alerts, map) and see the change at once. Saved in wttg2mp.cfg [Theme].");
             flow.Manage(settingsButton.Rt);
             if (tab < 0) tab = SteamLobby != null && SteamLobby.Available ? TabSteam : TabDirect;

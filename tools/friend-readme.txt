@@ -55,7 +55,7 @@ The mod contains no game files. It never writes or deletes your own single-playe
 
    As the operator (mode Operator): you have no body. Your screen is a security console: the big picture is the
    selected camera's whole frame (the same picture as its small feed), the small ones along the bottom are one page of cameras (click one or press 1-9). There are
-   24 cameras on three pages ("Main", "Floors", "Lobby & street"; since 0.9.4 there is no street camera, the
+   26 cameras on four pages ("Main", "Floors", "Lobby & street", "Stairs"; since 0.9.4 there is no street camera, the
    dead drop alley cameras moved up by one number): the tabs above the strip, or PageUp/PageDown,
    switch pages. On the right: where your friend is, the light switches, lock/unlock or close the main door, cut the
    power / breaker on, knock on the main door, ping your friend (a warning on their screen), the motion sensors they

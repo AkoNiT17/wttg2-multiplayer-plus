@@ -2883,7 +2883,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
 ## Interface colours in the F8 menu (21 Dec 2026)
 
 ### R149. A settings button in the F8 menu to change every interface colour (owner request 21 Dec 2026)
-- The F8 lobby has a new button "Settings: colours" (next to "Web Assistant"); it opens a separate OS window, "Settings.exe",
+- The F8 lobby has a new button "Interface Colours" (next to "Web Assistant"); it opens a separate OS window, "Settings.exe",
   beside the lobby, shown while the lobby is visible. It lists every colour of `Palette` in three columns with a
   swatch and a "#RRGGBB" field, grouped as ACCENT & LINES, SURFACES, BUTTONS & OVERLAYS, TEXT, ALERTS, MAP MARKERS and
   MAP AREAS. The map marker and area colours are now slots too (`Palette.Marker` and `Palette.Area` read them), so all
@@ -2902,3 +2902,17 @@ every console, the Assistant, the director's summary and the rival panel read). 
   another slot already uses, so a colour has one owner. Screens built later read the current Palette.
 - Tests: `ThemeTests` (40 unique keys and distinct built-in colours, none pure white or black, set/reset keeping alpha,
   hex parsing, markers and areas follow their slots). Built and unit-tested; not yet run in the game.
+### R150. A stairwell camera on every built floor and a Stairs page (owner request 21 Dec 2026)
+- The owner asked for stairwell cameras like the existing Stairs top / middle / bottom on every stairwell landing. The
+  built floors are 1, 3, 5, 6, 8 and 10; default cameras already covered 10 (Stairs top), 8 (Stairwell, on Main), 6
+  (Stairs middle) and 1 (Stairs bottom). Two cameras are added in the same spot on their floor as the others (x 26.0,
+  z -10.5, floor + 3.4 up, pitch 25, yaw 37, fov 85, building power): "Stairs floor 5" (y 26.02) and "Stairs floor 3"
+  (y 14.71). That makes 26 default cameras.
+- The stairwell cameras moved from the Floors page to a page of their own, "Stairs" (Stairs top, middle, floor 5, floor 3,
+  bottom), so no page is over nine: Main 9, Floors 6 corridors, Lobby & street 6, Stairs 5. The old nine cameras stay first
+  and unchanged; their names are kept, so existing anomaly and smoke references still match.
+- A camera file still holding exactly the 24 defaults of 0.15.2 (`CameraTable.PreviousDefaults()`) is replaced by the
+  new defaults on load; an edited or picked file is kept as always.
+- Also the F8 button of R149 is called "Interface Colours" (owner request). Tests: defaults count 26, four pages, every
+  built floor has exactly one stairwell camera, the 24-camera file is recognised for the upgrade. Built and unit-tested;
+  the two new camera views have not yet been looked at in the game.

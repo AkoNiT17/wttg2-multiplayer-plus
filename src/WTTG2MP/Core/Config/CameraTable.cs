@@ -12,6 +12,7 @@ namespace WTTG2MP.Core.Config
         public const string PageMain = "Main";
         public const string PageFloors = "Floors";
         public const string PageGround = "Lobby & street";
+        public const string PageStairs = "Stairs";
 
         /// <summary>Written at the top of the camera file; marks the format with floors, power and pages.</summary>
         public const string FormatMark = "format 2";
@@ -32,8 +33,54 @@ namespace WTTG2MP.Core.Config
                 new AnchorSpec("Dead drop room", 22.4f, 3.3f, 195.3f, 35f, 28f, 95f, 0, O, PageMain),
                 new AnchorSpec("Dead drop alley", 16f, 4.0f, 200.5f, 18f, 106f, 75f, 0, O, PageMain),
 
-                // Floors: every modelled corridor from its stairwell end (the elevator doors at the far end), the corridor
-                // of floor 8 from the elevator end, and the stairwell at the top, the middle and the bottom.
+                // Floors: every modelled corridor from its stairwell end (the elevator doors at the far end) and the corridor
+                // of floor 8 from the elevator end. The stairwell cameras have their own page (R150).
+                new AnchorSpec("Hall 10", 24.1f, 53.35f, -5.5f, 12f, -86f, 80f, 10, O, PageFloors),
+                new AnchorSpec("Hall 8 (elevator end)", -25.9f, 42.05f, -5.5f, 12f, 94f, 80f, 8, B, PageFloors),
+                new AnchorSpec("Hall 6", 24.1f, 30.7f, -5.5f, 12f, -86f, 80f, 6, O, PageFloors),
+                new AnchorSpec("Hall 5", 24.1f, 25.05f, -5.5f, 12f, -86f, 80f, 5, O, PageFloors),
+                new AnchorSpec("Hall 3", 24.1f, 13.75f, -5.5f, 12f, -86f, 80f, 3, O, PageFloors),
+                new AnchorSpec("Hall 1", 24.1f, 2.45f, -5.5f, 12f, -86f, 80f, 1, O, PageFloors),
+
+                // Lobby & street: the lobby from the game's own ceiling domes, the balcony and the maintenance room on
+                // floor 8, and the dead drop alley the lobby door leads to (camera fixes of 11 Oct 2026: the balcony and the
+                // maintenance room moved into their space, the street camera dropped; docs/decisions.md R80).
+                new AnchorSpec("Lobby wide", 6.1f, 2.95f, -26.5f, 15f, -45f, 85f, 1, O, PageGround),
+                new AnchorSpec("Lobby entrance", 2.9f, 2.95f, -15.8f, 10f, -162f, 80f, 1, O, PageGround),
+                new AnchorSpec("Balcony", 3.0f, 42.7f, 6.3f, 25f, -110f, 90f, 8, O, PageGround),
+                new AnchorSpec("Maintenance room", 26.0f, 41.85f, -4.6f, 25f, 25f, 90f, 8, O, PageGround),
+                new AnchorSpec("Alley (from the street)", 4.0f, 4.0f, 200.5f, 15f, 95f, 80f, 0, O, PageGround),
+                new AnchorSpec("Alley east end", 37.1f, 5.2f, 200.0f, 15f, -90f, 80f, 0, O, PageGround),
+
+                // Stairs: the stairwell shaft seen from the landing of every built floor (R150): top on floor 10,
+                // middle on floor 6, and the new ones on floors 5 and 3, all like the others at the west wall looking
+                // across the flights; bottom on floor 1 (floor 8's stairwell camera is "Stairwell" on Main).
+                new AnchorSpec("Stairs top", 26.0f, 54.3f, -10.5f, 25f, 37f, 85f, 10, O, PageStairs),
+                new AnchorSpec("Stairs middle", 26.0f, 31.7f, -10.5f, 25f, 37f, 85f, 6, O, PageStairs),
+                new AnchorSpec("Stairs floor 5", 26.0f, 26.02f, -10.5f, 25f, 37f, 85f, 5, O, PageStairs),
+                new AnchorSpec("Stairs floor 3", 26.0f, 14.71f, -10.5f, 25f, 37f, 85f, 3, O, PageStairs),
+                new AnchorSpec("Stairs bottom", 26.0f, 3.4f, -10.5f, 25f, 37f, 85f, 1, O, PageStairs),
+            };
+        }
+
+        /// <summary>
+        /// The 24 defaults before the stairwell cameras of 21 Dec 2026 (R150), in their old order and pages: a camera file
+        /// that still holds exactly them is replaced by <see cref="Defaults"/>.
+        /// </summary>
+        public static List<AnchorSpec> PreviousDefaults()
+        {
+            const CameraPower B = CameraPower.Breaker, O = CameraPower.Building;
+            return new List<AnchorSpec>
+            {
+                new AnchorSpec("Main room", -8.6f, 41.8f, 3.0f, 12f, 125f, 80f, 8, B, PageMain),
+                new AnchorSpec("Desk", 4.0f, 41.9f, -4.8f, 18f, -55f, 80f, 8, B, PageMain),
+                new AnchorSpec("Bathroom", 6.35f, 41.95f, 3.2f, 23f, -149f, 95f, 8, B, PageMain),
+                new AnchorSpec("Main door (outside)", -2.5f, 42.0f, -7.1f, 20f, 0f, 90f, 8, B, PageMain),
+                new AnchorSpec("Hallway", -6.0f, 42.1f, -6.4f, 12f, 80f, 80f, 8, B, PageMain),
+                new AnchorSpec("Stairwell", 26.0f, 43.0f, -10.5f, 25f, 37f, 85f, 8, O, PageMain),
+                new AnchorSpec("Lobby", -4.2f, 2.3f, -27.3f, 8f, 40f, 75f, 1, O, PageMain),
+                new AnchorSpec("Dead drop room", 22.4f, 3.3f, 195.3f, 35f, 28f, 95f, 0, O, PageMain),
+                new AnchorSpec("Dead drop alley", 16f, 4.0f, 200.5f, 18f, 106f, 75f, 0, O, PageMain),
                 new AnchorSpec("Hall 10", 24.1f, 53.35f, -5.5f, 12f, -86f, 80f, 10, O, PageFloors),
                 new AnchorSpec("Hall 8 (elevator end)", -25.9f, 42.05f, -5.5f, 12f, 94f, 80f, 8, B, PageFloors),
                 new AnchorSpec("Hall 6", 24.1f, 30.7f, -5.5f, 12f, -86f, 80f, 6, O, PageFloors),
@@ -43,10 +90,6 @@ namespace WTTG2MP.Core.Config
                 new AnchorSpec("Stairs top", 26.0f, 54.3f, -10.5f, 25f, 37f, 85f, 10, O, PageFloors),
                 new AnchorSpec("Stairs middle", 26.0f, 31.7f, -10.5f, 25f, 37f, 85f, 6, O, PageFloors),
                 new AnchorSpec("Stairs bottom", 26.0f, 3.4f, -10.5f, 25f, 37f, 85f, 1, O, PageFloors),
-
-                // Lobby & street: the lobby from the game's own ceiling domes, the balcony and the maintenance room on
-                // floor 8, and the dead drop alley the lobby door leads to (camera fixes of 11 Oct 2026: the balcony and the
-                // maintenance room moved into their space, the street camera dropped; docs/decisions.md R80).
                 new AnchorSpec("Lobby wide", 6.1f, 2.95f, -26.5f, 15f, -45f, 85f, 1, O, PageGround),
                 new AnchorSpec("Lobby entrance", 2.9f, 2.95f, -15.8f, 10f, -162f, 80f, 1, O, PageGround),
                 new AnchorSpec("Balcony", 3.0f, 42.7f, 6.3f, 25f, -110f, 90f, 8, O, PageGround),
