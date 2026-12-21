@@ -1015,6 +1015,8 @@ namespace WTTG2MP.Core.Tests
             var settingsLen = new MemoryStream();
             new DirectorSettings().Write(new BinaryWriter(settingsLen));
             new Versus.VersusSettings().Write(new BinaryWriter(settingsLen)); // the 1.12 tail after it
+            settingsLen.Write(new byte[2], 0, 2); // the 1.15 difficulty and date events
+            new GameCapabilities().Write(new BinaryWriter(settingsLen));
             byte[] old = new byte[all.Length - settingsLen.ToArray().Length];
             Array.Copy(all, old, old.Length);
             MsgType t;

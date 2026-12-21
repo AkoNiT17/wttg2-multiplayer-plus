@@ -1134,7 +1134,7 @@ namespace WTTG2MP.Core.Tests
         [Fact]
         public void Mode_D_needs_a_guest_with_protocol_1_13_and_the_other_modes_keep_their_minimums()
         {
-            Assert.Equal(14, ProtocolInfo.ProtoMinor); // 1.14: the director's cult spot (mode B keeps its minimum below)
+            Assert.Equal(15, ProtocolInfo.ProtoMinor); // 1.15: two players on WTTG2+ (the original game keeps its minimums below)
             Assert.Equal(13, ProtocolInfo.RequiredGuestMinor(ModeId.Versus, false));
             Assert.Equal(11, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false));
             Assert.Equal(8, ProtocolInfo.RequiredGuestMinor(ModeId.Guard, false));

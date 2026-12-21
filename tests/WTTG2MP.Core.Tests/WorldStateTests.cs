@@ -67,7 +67,7 @@ namespace WTTG2MP.Core.Tests
         public void Truncated_snapshot_is_a_protocol_error()
         {
             byte[] full = Codec.Encode(new FullSnapshotMsg { World = Sample() });
-            var cut = new byte[full.Length - 4];
+            var cut = new byte[full.Length - 5]; // without the last 4 it is an older host's (PlusSessionTests)
             Array.Copy(full, cut, cut.Length);
             MsgType t;
             Assert.Throws<ProtocolException>(() => Codec.Decode(cut, out t));
@@ -86,7 +86,7 @@ namespace WTTG2MP.Core.Tests
         [InlineData(24, 0, 0)]
         [InlineData(255, 0, 0)]
         [InlineData(10, 60, 0)]
-        [InlineData(10, 0, 7)]
+        [InlineData(10, 0, 32)]
         [InlineData(10, 0, 255)]
         public void Snapshot_with_an_out_of_range_clock_or_enemy_state_is_a_protocol_error(byte hour, byte minute, byte enemy)
         {
@@ -105,7 +105,7 @@ namespace WTTG2MP.Core.Tests
             MsgType t;
             Assert.Throws<ProtocolException>(() => Codec.Decode(Codec.Encode(new ClockMsg { Hour = 24, Minute = 0 }), out t));
             Assert.Throws<ProtocolException>(() => Codec.Decode(Codec.Encode(new ClockMsg { Hour = 10, Minute = 60 }), out t));
-            Assert.Throws<ProtocolException>(() => Codec.Decode(Codec.Encode(new EnemyMutexMsg { State = 7 }), out t));
+            Assert.Throws<ProtocolException>(() => Codec.Decode(Codec.Encode(new EnemyMutexMsg { State = 32 }), out t));
             Assert.Equal(23, RoundTrip(new ClockMsg { Hour = 23, Minute = 59 }).Hour);
             Assert.Equal(WorldState.MaxEnemyState, RoundTrip(new EnemyMutexMsg { State = WorldState.MaxEnemyState }).State);
         }

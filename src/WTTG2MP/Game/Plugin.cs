@@ -177,7 +177,8 @@ namespace WTTG2MP.Game
             GuestSchedulers.Lifted = Modes.Guard.CoopGuest.IsLifted;
             ActorsGuest.Taken = Modes.Guard.CoopGuest.FigureTaken;
 
-            MpLog.Info("game: " + (GameCompat.Plus ? "with WTTG2+ (its new enemies and difficulties are not shared with the other player yet)" : "original"));
+            MpLog.Info("game: " + (GameCompat.Plus ? "with WTTG2+" : "original")
+                + " (" + GameCompat.Capabilities() + ")");
             AuditFailures = HookTargets.Audit();
             var harmony = new Harmony(Guid);
             HookTargets.ApplyPatches(harmony);

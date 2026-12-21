@@ -8,7 +8,7 @@ namespace WTTG2MP.Game.Patches.Threats
         // CultSpawner.Spawn(Vector3, Vector3): the spawn definition fired earlier (Start); this is when he appears.
         public static void SpawnPostfix()
         {
-            if (GameCompat.EnemyState == ENEMY_STATE.CULT) OperatorFeed.Step(ThreatKind.Cult, ThreatStep.CultAppeared);
+            if (GameCompat.HasEnemy(ENEMY_STATE.CULT)) OperatorFeed.Step(ThreatKind.Cult, ThreatStep.CultAppeared);
         }
     }
 }

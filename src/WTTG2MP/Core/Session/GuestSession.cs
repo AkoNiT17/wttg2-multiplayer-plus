@@ -44,7 +44,10 @@ namespace WTTG2MP.Core.Session
         public GuestState State { get; private set; }
         public WelcomeMsg Welcome { get; private set; }
         public GamePhase HostPhase { get; private set; }
-        public bool HostLeetMode { get; private set; }
+        public GameDifficulty HostDifficulty { get; private set; }
+        /// <summary>The host's date events (null: an older host did not say).</summary>
+        public DateEvents? HostEvents { get; private set; }
+        public bool HostLeetMode { get { return HostDifficulty == GameDifficulty.Leet; } }
         public bool HostPaused { get; private set; }
         public string ResumeToken { get { return token; } }
         public double RttMs { get { return heartbeat.RttMs; } }
@@ -252,7 +255,8 @@ namespace WTTG2MP.Core.Session
                     Welcome = w;
                     token = w.ResumeToken;
                     HostPhase = w.HostPhase;
-                    HostLeetMode = w.LeetMode;
+                    HostDifficulty = w.Difficulty;
+                    HostEvents = w.Events;
                     HostPaused = false;
                     everWelcomed = true;
                     State = GuestState.Connected;
@@ -282,7 +286,8 @@ namespace WTTG2MP.Core.Session
                 case MsgType.PhaseChanged:
                     var p = (PhaseChangedMsg)msg;
                     HostPhase = p.Phase;
-                    HostLeetMode = p.LeetMode;
+                    HostDifficulty = p.Difficulty;
+                    HostEvents = p.Events;
                     HostPaused = p.Paused;
                     if (HostPhaseChanged != null) HostPhaseChanged(p);
                     break;

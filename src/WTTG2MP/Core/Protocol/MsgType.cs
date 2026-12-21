@@ -163,9 +163,11 @@ namespace WTTG2MP.Core.Protocol
         /// "knocked out" director reason); 13 = mode D's coin guard (the coins taken back in VersusState and in the summary) and the
         /// police tip-off (its share at the end of the versus settings); 14 = the director's cult spawn spot (the spot list message, the spot
         /// appended to the play and to the state's traps, the "bad spot" and "spot elsewhere" reasons) and the hacker's PC screen (the
-        /// watch request and the picture's tiles); mode B needs no newer guest: an older one never picks a spot or asks for the screen.
+        /// watch request and the picture's tiles); mode B needs no newer guest: an older one never picks a spot or asks for the screen;
+        /// 15 = WTTG2+ with two players: its enemy states and every active enemy (at the end of the enemy state and the snapshot), the
+        /// difficulty and the date events (at the end of Welcome and of the phase), the list of what the host's game can do (Welcome).
         /// </summary>
-        public const ushort ProtoMinor = 14;
+        public const ushort ProtoMinor = 15;
         public const int DefaultPort = 26950;
         /// <summary>Largest accepted frame payload; larger is a protocol error.</summary>
         public const int MaxFrameBytes = 1024 * 1024;
@@ -197,6 +199,15 @@ namespace WTTG2MP.Core.Protocol
             if (mode == ModeId.Versus) return 13;
             if (mode != ModeId.Operator) return 1;
             return anomalies ? (ushort)5 : (ushort)4;
+        }
+
+        /// <summary>
+        /// The same for a host on WTTG2+: every mode needs 1.15 there. An older guest drops the connection at the first new enemy and
+        /// runs that mod's killers in its own world (plus-plan section 1).
+        /// </summary>
+        public static ushort RequiredGuestMinor(ModeId mode, bool anomalies, bool plus)
+        {
+            return plus ? (ushort)15 : RequiredGuestMinor(mode, anomalies);
         }
 
         public static string ModeName(ModeId mode, bool anomalies)

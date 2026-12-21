@@ -138,11 +138,18 @@ namespace WTTG2MP.Core.State
         /// </summary>
         public void Reconcile(byte enemyState, double now, List<ThreatEvent> events)
         {
+            Reconcile(enemyState, 0, now, events);
+        }
+
+        /// <summary>The same with the enemies active besides the first one (WTTG2+).</summary>
+        public void Reconcile(byte enemyState, uint moreEnemies, double now, List<ThreatEvent> events)
+        {
+            uint all = EnemySet.Of(enemyState) | moreEnemies;
             if (enemyState == ThreatBoard.EnemyLocked) return; // the ending: nothing runs any more, keep the last picture
             for (int i = 1; i <= 5; i++)
             {
                 var kind = (ThreatKind)i;
-                bool mutex = enemyState == ThreatBoard.EnemyStateOf(kind);
+                bool mutex = EnemySet.Has(all, ThreatBoard.EnemyStateOf(kind));
                 bool disagree = mutex ? !active[i] : active[i] && kind != ThreatKind.DollMaker;
                 if (!disagree)
                 {

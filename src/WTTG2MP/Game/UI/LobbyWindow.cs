@@ -760,7 +760,7 @@ namespace WTTG2MP.Game.UI
             flow.Row((RectTransform)statusHeader.transform.parent, 20f, 4f);
             Ui.Set(status, session.StatusText);
             flow.Row(status, Mathf.Max(18f, status.preferredHeight), 2f);
-            Ui.Set(phase, "Game: " + GameBridge.Phase + (GameBridge.Phase == GamePhase.Live ? (GameBridge.LeetMode ? " (1337)" : " (normal)") : ""));
+            Ui.Set(phase, "Game: " + GameBridge.Phase + (GameBridge.Phase == GamePhase.Live ? " (" + Difficulties.Name(GameCompat.Difficulty) + ")" : ""));
             flow.Row(phase, 18f, 2f);
             if (session.PeerConnected)
             {

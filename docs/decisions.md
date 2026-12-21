@@ -2878,3 +2878,22 @@ every console, the Assistant, the director's summary and the rival panel read). 
   the director, with it off they also come by themselves.
 - The director cannot draw tarot cards for the hacker. The hacker's own draws are shown to the director.
 - The new director console replaces the old one in the original game too: one console for both.
+
+### R148. Two players on WTTG2+, first step: P0 of `plus-plan.md` (21 Dec 2026, protocol 1.15)
+- **Enemies.** The enemy state may be any value up to 31, and the other active enemies follow as a bit set at the end of `EnemyMutex` and
+  `FullSnapshot`. The mirror holds exactly the host's set. The board and the threat tracker look at the whole set, so an enemy behind
+  another one is not missed.
+- **Difficulty and date events** go at the end of Welcome and of the phase message, which the guest has before its world loads. The guest's
+  own date events come back at the title screen.
+- **Capabilities** (Welcome): which enemies and parts the host's game has. Nothing depends on them yet; P1 and P4 will.
+- **An older guest** is refused by a WTTG2+ host in every mode. With the original game the required versions stay as they were.
+- **Hacker Mode** is refused: its button does nothing while a session is on, hosting is refused from within it, and a guest does not follow a
+  host that is in it. The lobby window says why.
+- **The guest's kill-switch** covers WTTG2+'s managers, phone, laser, keypad timer, Swan, forced hacks and Twitch. A mirrored night counts in
+  no statistics, trophies or achievements there. The Halloween event's own start is skipped on the guest too, because its blackout
+  locks the light switches the mirror uses; so the guest does not see its pumpkin.
+- **The guard's dead drop roll** (mode A) always brings the Breather himself. WTTG2+'s rotation could bring the new Noir or Delfalco, who
+  would wait for the hacker, not for the guard.
+- **Banner:** WTTG2+'s enemies are named ("Tanner is here"). LOCKED is not "the night is over" there, because a tarot card also locks the
+  enemies for a while.
+- Not run in the game yet. Smoke scenario: `plus` (sets the enemy states, not the real visits). Core tests: `PlusSessionTests`.

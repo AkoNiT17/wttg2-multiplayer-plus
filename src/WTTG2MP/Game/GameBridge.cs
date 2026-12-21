@@ -65,6 +65,7 @@ namespace WTTG2MP.Game
             {
                 case SceneTitle:
                     // GameManagerHook.OnDestroy has re-read the real save (DataManager.Reset) by now.
+                    GameCompat.RestoreEvents();
                     if (SaveGuard.IsolatedWorld) MpLog.Info("isolated world ended; saves are normal again");
                     SaveGuard.IsolatedWorld = false;
                     startRequested = false;
@@ -182,13 +183,18 @@ namespace WTTG2MP.Game
         /// <summary>Starts a fresh game from the title without the "are you sure" dialog (which deletes the save).</summary>
         public static bool StartIsolatedNewGame(bool leet, string reason)
         {
+            return StartIsolatedNewGame(leet ? GameDifficulty.Leet : GameDifficulty.Normal, reason);
+        }
+
+        public static bool StartIsolatedNewGame(GameDifficulty difficulty, string reason)
+        {
             if (!TitleReady) return false;
             ApplyIsolation(reason);
-            GameCompat.LeetMode = leet;
+            GameCompat.Difficulty = difficulty;
             startRequested = true;
             GameCompat.DismissTitleMenu(); // menu stops taking clicks
             TitleManager.Ins.DismissTitle();
-            MpLog.Info("auto New Game (" + (leet ? "1337" : "normal") + "): " + reason);
+            MpLog.Info("auto New Game (" + Difficulties.Name(difficulty) + "): " + reason);
             return true;
         }
 
@@ -202,7 +208,7 @@ namespace WTTG2MP.Game
             PendingLookUp = world;
             PendingContinue = true;
             ApplyIsolation(reason);
-            GameCompat.LeetMode = leet;
+            GameCompat.Difficulty = leet ? GameDifficulty.Leet : GameDifficulty.Normal;
             DataManager.LockSave = false;
             startRequested = true;
             GameCompat.DismissTitleMenu();

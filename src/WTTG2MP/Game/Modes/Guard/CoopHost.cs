@@ -462,7 +462,7 @@ namespace WTTG2MP.Game.Modes.Guard
             try
             {
                 // the game's own roll (keys found, the first delivery, the night's threats; the cheats' armed roll works too)
-                EnemyManager.BreatherManager.PlayerSpawnedToDeadDrop();
+                GameCompat.RollBreather(EnemyManager.BreatherManager);
             }
             catch (Exception e)
             {

@@ -128,7 +128,7 @@ namespace WTTG2MP.Game.Patches.Threats
         static string WaitingOnHacker()
         {
             if (EnvironmentManager.PowerState != POWER_STATE.ON) return "the power is off";
-            if (GameCompat.EnemyState == ENEMY_STATE.DOLL_MAKER
+            if (GameCompat.HasEnemy(ENEMY_STATE.DOLL_MAKER)
                 && (StateManager.PlayerLocation == PLAYER_LOCATION.DEAD_DROP || StateManager.PlayerLocation == PLAYER_LOCATION.DEAD_DROP_ROOM)) return "the doll maker's marker visit at the dead drop";
             DollMakerManager dm = EnemyManager.DollMakerManager;
             EnemyHotZoneTrigger trigger = dm != null ? WarningTrigger(dm) : null;
@@ -144,7 +144,7 @@ namespace WTTG2MP.Game.Patches.Threats
             ENEMY_STATE held = GameCompat.EnemyState;
             string what = "enemy state " + held + ", lock-out " + GameCompat.PowerLockedOut + ", save lock " + DataManager.LockSave;
             DollMakerManager dm = EnemyManager.DollMakerManager;
-            if (dm != null && GameCompat.EnemyState == ENEMY_STATE.DOLL_MAKER && computerController.Ins != null)
+            if (dm != null && GameCompat.HasEnemy(ENEMY_STATE.DOLL_MAKER) && computerController.Ins != null)
             {
                 CustomEvent enter = computerController.Ins.EnterEvents;
                 int before = enter.Count;
