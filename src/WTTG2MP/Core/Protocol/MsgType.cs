@@ -164,8 +164,10 @@ namespace WTTG2MP.Core.Protocol
         /// police tip-off (its share at the end of the versus settings); 14 = the director's cult spawn spot (the spot list message, the spot
         /// appended to the play and to the state's traps, the "bad spot" and "spot elsewhere" reasons) and the hacker's PC screen (the
         /// watch request and the picture's tiles); mode B needs no newer guest: an older one never picks a spot or asks for the screen.
+        /// 15 = the director's "Slow internet" card (DirectorCard value 13, shown in every DirectorState's card list and playable
+        /// in mode D's attack window too; an older director or versus guest would reject the unknown card, so both minimums are 15).
         /// </summary>
-        public const ushort ProtoMinor = 14;
+        public const ushort ProtoMinor = 15;
         public const int DefaultPort = 26950;
         /// <summary>Largest accepted frame payload; larger is a protocol error.</summary>
         public const int MaxFrameBytes = 1024 * 1024;
@@ -190,11 +192,13 @@ namespace WTTG2MP.Core.Protocol
             // a threat sent at the guard would hold the host's enemy mutex until its timeout
             if (mode == ModeId.Guard) return 8;
             // the director's deck, budget and summary are the 1.9 messages (M7), his auto switch and the robot's marks are 1.10,
-            // the doll maker's "site not visited" reason is 1.11 (an older director would drop the state as a protocol error)
-            if (mode == ModeId.Director) return 11;
+            // the doll maker's "site not visited" reason is 1.11 (an older director would drop the state as a protocol error);
+            // the slow internet card (1.15) is in every state's card list, which an older guest rejects as an unknown card
+            if (mode == ModeId.Director) return 15;
             // mode D: the versus messages and settings (1.12); an older guest would mirror the host's world instead of racing; 1.13:
-            // both worlds must run the coin guard and the police tip-off (a 1.12 world would cut the trace and keep a trainer's coins)
-            if (mode == ModeId.Versus) return 13;
+            // both worlds must run the coin guard and the police tip-off (a 1.12 world would cut the trace and keep a trainer's coins);
+            // 1.15: the same deck as mode B (the slow internet card in the attack window and in each world's state)
+            if (mode == ModeId.Versus) return 15;
             if (mode != ModeId.Operator) return 1;
             return anomalies ? (ushort)5 : (ushort)4;
         }

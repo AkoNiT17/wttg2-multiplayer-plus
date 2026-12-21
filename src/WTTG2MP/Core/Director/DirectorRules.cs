@@ -452,6 +452,10 @@ namespace WTTG2MP.Core.Director
                 case DirectorCard.DollMaker:
                     if (!w.PowerOn) return DirectorVerdict.No(DirectorReason.PowerOff, null);
                     break;
+                case DirectorCard.SlowInternet:
+                    if (!w.Online) return DirectorVerdict.No(DirectorReason.Offline, null);
+                    if (!w.AtPc) return DirectorVerdict.No(DirectorReason.NotAtPc, null);
+                    break;
             }
             return new DirectorVerdict();
         }

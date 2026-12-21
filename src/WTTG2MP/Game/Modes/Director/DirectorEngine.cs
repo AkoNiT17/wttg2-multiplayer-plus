@@ -418,6 +418,7 @@ namespace WTTG2MP.Game.Modes.Director
                 case DirectorCard.Virus: return CheatActions.Run(CheatId.Virus, 0, out detail);
                 case DirectorCard.Blackout: return CheatActions.Run(CheatId.Blackout, 0, out detail);
                 case DirectorCard.Hack: return CheatActions.Run(CheatId.HackAttack, 0, out detail);
+                case DirectorCard.SlowInternet: return CheatActions.Run(CheatId.SlowInternet, 0, out detail);
                 case DirectorCard.Trace: return opts.PoliceTipOff ? CheatActions.PoliceTipOffCheck(out detail) : CheatActions.Run(CheatId.PoliceTrace, 0, out detail);
                 case DirectorCard.Cult:
                     // a chosen spot (protocol 1.14): that definition, wherever the hacker is (the rules checked "now" against his room)

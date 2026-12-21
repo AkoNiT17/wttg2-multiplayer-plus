@@ -20,6 +20,8 @@ namespace WTTG2MP.Core.Director
         Lucas = 10,
         DollMaker = 11,
         Wake = 12,
+        /// <summary>Protocol 1.15: the hacker's page loads are ×2 slower for 30 s (nuisance).</summary>
+        SlowInternet = 13,
     }
 
     /// <summary>What a card is: scares are always allowed, nuisances and lethal threats wait for grace and respites.</summary>

@@ -192,6 +192,26 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
+        public void Slow_internet_is_a_200_s_threat_group_cheat_with_no_amount()
+        {
+            CheatDef d = CheatTable.Get(CheatId.SlowInternet);
+            Assert.NotNull(d);
+            Assert.Equal(CheatGroup.Threats, d.Group);
+            Assert.Equal(200, d.Cooldown);
+            Assert.Equal(0, d.MinAmount);
+            Assert.Equal(0, d.MaxAmount);
+            Assert.Equal(CheatGate.None, d.Gates);
+            Assert.Contains("page load", d.Help, StringComparison.OrdinalIgnoreCase);
+            var v = new CheatValidator();
+            Assert.True(v.Validate(CheatId.SlowInternet, 0, Open(), 100).Accepted);
+            v.Commit(CheatId.SlowInternet, 100);
+            Assert.Equal(CheatReason.Cooldown, v.Validate(CheatId.SlowInternet, 0, Open(), 299.9).Reason);
+            Assert.True(v.Validate(CheatId.SlowInternet, 0, Open(), 300.1).Accepted);
+            Assert.Equal(CheatReason.BadAmount, v.Validate(CheatId.SlowInternet, 1, Open(), 0).Reason);
+            Assert.Contains("slow internet", CheatText.What(CheatId.SlowInternet, 0), StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
         public void Free_items_are_a_fixed_list()
         {
             Assert.NotEmpty(CheatTable.Items);

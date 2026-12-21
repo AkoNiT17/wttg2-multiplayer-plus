@@ -243,6 +243,48 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
+        public void Slow_internet_costs_2_cools_down_for_200_s_and_is_a_nuisance_for_online_at_the_pc()
+        {
+            CardDef d = DirectorDeck.Get(DirectorCard.SlowInternet);
+            Assert.NotNull(d);
+            Assert.Equal(2, d.Cost);
+            Assert.Equal(200, d.Cooldown);
+            Assert.Equal(CardKind.Nuisance, d.Kind);
+            Assert.False(d.OncePerRun);
+            Assert.False(d.Threat);
+            Assert.Equal(2.0f, DirectorDeck.SlowInternetFactor);
+            Assert.Equal(30.0, DirectorDeck.SlowInternetSeconds);
+            Assert.Equal(new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Online }, d.Triggers);
+            Assert.Equal(20, new WTTG2MP.Core.Versus.VersusPrices().Of(DirectorCard.SlowInternet)); // mode D: 2 x 10 coins
+            Assert.Equal(0, DirectorRobot.Appetite(d, 0.05));
+            Assert.True(DirectorRobot.Appetite(d, 0.5) > 0);
+
+            // it is a nuisance like the virus: not in the opening grace, refused when offline or away from the PC
+            var early = new DirectorRun(new DirectorSettings { StartPoints = 20 });
+            early.Tick(0, Open(), new Runner().Run, new List<DirectorEvent>());
+            Assert.Equal(DirectorReason.OpeningGrace, Play(early, DirectorCard.SlowInternet, DirectorTrigger.Now, Open(), 30).Reason);
+
+            double now;
+            DirectorRun run = Rich(out now);
+            var r = new Runner();
+            var ev = new List<DirectorEvent>();
+            Assert.True(Play(run, DirectorCard.SlowInternet, DirectorTrigger.Now, Open(), now, ev).Accepted);
+            Assert.Equal(18, run.Whole);
+            run.Tick(now + 0.1, Open(), r.Run, ev);
+            Assert.Equal(new[] { DirectorCard.SlowInternet }, r.Ran.ToArray());
+            DirectorVerdict cool = Play(run, DirectorCard.SlowInternet, DirectorTrigger.Now, Open(), now + 199);
+            Assert.Equal(DirectorReason.Cooldown, cool.Reason);
+            Assert.True(Play(run, DirectorCard.SlowInternet, DirectorTrigger.Now, Open(), now + 200.2).Accepted);
+
+            // a trap is armed (no cooldown until it fires)
+            DirectorRun trapRun = Rich(out now);
+            byte id;
+            DirectorVerdict arm = trapRun.Play(DirectorCard.SlowInternet, DirectorTrigger.AtPc, null, Open(), now, new List<DirectorEvent>(), out id);
+            Assert.True(arm.Accepted);
+            Assert.True(trapRun.HasTrap(DirectorCard.SlowInternet));
+        }
+
+        [Fact]
         public void Wake_the_building_opens_the_lethal_cards()
         {
             double now;
@@ -378,6 +420,8 @@ namespace WTTG2MP.Core.Tests
         [InlineData(DirectorCard.Hack, "Online", DirectorReason.Offline)]
         [InlineData(DirectorCard.Hack, "AtPc", DirectorReason.NotAtPc)]
         [InlineData(DirectorCard.Hack, "OpenForHacks", DirectorReason.HacksNotBegun)]
+        [InlineData(DirectorCard.SlowInternet, "Online", DirectorReason.Offline)]
+        [InlineData(DirectorCard.SlowInternet, "AtPc", DirectorReason.NotAtPc)]
         [InlineData(DirectorCard.Trace, "Online", DirectorReason.Offline)]
         [InlineData(DirectorCard.Trace, "TraceRunning", DirectorReason.NoTrace)]
         [InlineData(DirectorCard.Trace, "TraceShort", DirectorReason.NoTrace)]
@@ -1024,19 +1068,19 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
-        public void Mode_B_needs_a_guest_with_protocol_1_11_and_E_and_A_are_unchanged()
+        public void Mode_B_needs_a_guest_with_protocol_1_15_and_E_and_A_are_unchanged()
         {
-            Assert.True(ProtocolInfo.ProtoMinor >= 11); // 1.12 added mode D; mode B still needs 1.11
-            Assert.Equal(11, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false));
+            Assert.True(ProtocolInfo.ProtoMinor >= 15); // 1.15 added the slow internet card to the deck
+            Assert.Equal(15, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false));
             Assert.Equal(8, ProtocolInfo.RequiredGuestMinor(ModeId.Guard, false));
             Assert.Equal(4, ProtocolInfo.RequiredGuestMinor(ModeId.Operator, false));
             Assert.Equal(5, ProtocolInfo.RequiredGuestMinor(ModeId.Operator, true));
             Assert.Equal("Director", ProtocolInfo.ModeName(ModeId.Director));
             var host = new HostHandshakeContext { GameBuildId = "b", PasswordHash = "", Mode = ModeId.Director };
-            HandshakeDecision d = Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 10 }, host);
+            HandshakeDecision d = Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 14 }, host);
             Assert.Equal(RejectReason.ProtocolMismatch, d.Reject);
-            Assert.Contains("1.11", d.Detail);
-            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 11 }, host).Accepted);
+            Assert.Contains("1.15", d.Detail);
+            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 15 }, host).Accepted);
             Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Guard, ProtoMinor = 8 },
                 new HostHandshakeContext { GameBuildId = "b", PasswordHash = "", Mode = ModeId.Guard }).Accepted);
         }
@@ -1057,7 +1101,7 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal("fast", c.DirectorBudget);
             LobbyCheck old = LobbyMetadata.Check(get, "0.12.1", "b", ModeId.Director, 8);
             Assert.False(old.Ok);
-            Assert.Contains("1.11", old.Error);
+            Assert.Contains("1.15", old.Error);
             // other modes carry no budget
             data.Clear();
             foreach (KeyValuePair<string, string> kv in LobbyMetadata.Make("0.13.0", "b", ModeId.Operator, "Host", null, false, new DirectorSettings()))

@@ -333,6 +333,8 @@ namespace WTTG2MP.Game
             l.Add(Field(typeof(WebSiteDefinition), "WindowTime", "host: which part of the hour"));
             l.Add(Field(typeof(ComputerPowerHook), "Ins", "host: the PC is on"));
             l.Add(Method(typeof(WifiManager), "GetCurrentConnectedNetwork", "host: the hacker's wifi network"));
+            l.Add(Patch(typeof(WifiManager), "GenereatePageLoadingTime", "director: slow internet multiplies the browser's page loading time",
+                typeof(NetThrottle), "PageLoadingPostfix", "postfix"));
             l.Add(Field(typeof(PoliceManager), "threatsActive", "host: the police trace runs only once the threats began"));
             l.Add(Field(typeof(StageManager), "threatTimerActive", "host: the game's timer to the threats runs"));
             l.Add(Field(typeof(StageManager), "threatTimeStamp", "host: the game's timer to the threats"));

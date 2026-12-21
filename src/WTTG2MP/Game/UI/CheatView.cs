@@ -87,7 +87,7 @@ namespace WTTG2MP.Game.UI
 
             g = NewGroup(CheatGroup.Threats, "Threats now", UiIcon.Warning);
             foreach (CheatId id in new[] { CheatId.Hitman, CheatId.Cult, CheatId.PoliceTrace, CheatId.PoliceWarning, CheatId.Blackout,
-                CheatId.BreakerOn, CheatId.DollMaker, CheatId.Breather, CheatId.HackAttack, CheatId.Virus })
+                CheatId.BreakerOn, CheatId.DollMaker, CheatId.Breather, CheatId.HackAttack, CheatId.Virus, CheatId.SlowInternet })
                 Add(g, id, 0, CheatTable.Get(id).Label, id == CheatId.BreakerOn ? (UiColor?)null : Palette.ButtonDanger);
 
             g = NewGroup(CheatGroup.Time, "Time", UiIcon.Clock);

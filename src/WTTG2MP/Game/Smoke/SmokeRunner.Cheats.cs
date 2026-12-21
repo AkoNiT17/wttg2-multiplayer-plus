@@ -6,6 +6,7 @@ using System.Text;
 using HarmonyLib;
 using UnityEngine;
 using WTTG2MP.Core.Cheats;
+using WTTG2MP.Core.Director;
 using WTTG2MP.Core.Protocol;
 using WTTG2MP.Core.Session;
 using WTTG2MP.Core.State;
@@ -644,6 +645,10 @@ namespace WTTG2MP.Game.Smoke
                     Gate(now == b.Virus + 1, "virus count " + b.Virus + " -> " + now, ref p);
                     break;
                 }
+                case CheatId.SlowInternet:
+                    Gate(NetThrottle.Active, "the slow internet is not active", ref p);
+                    Gate(Mathf.Abs(NetThrottle.Factor - DirectorDeck.SlowInternetFactor) < 0.001f, "the slow internet factor is " + Fl(NetThrottle.Factor), ref p);
+                    break;
                 case CheatId.SkipTime:
                 {
                     int d = ClockMinutes() - b.Minutes;
@@ -734,6 +739,9 @@ namespace WTTG2MP.Game.Smoke
                     OperatorHost.FireWindowActive(EnvironmentManager.PowerBehaviour) = false; // the breaker armed the next random blackout
                     w = CheatSitAtPc();
                     while (w.MoveNext()) yield return null;
+                    break;
+                case CheatId.SlowInternet:
+                    NetThrottle.Reset(); // do not slow the smoke's own page loads
                     break;
             }
             result(p);
