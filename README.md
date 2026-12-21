@@ -114,8 +114,10 @@ Both players walk around and see each other. Mainly a connection test.
   - **Notes**, saved per run in the mod's own folder, never in the game's save.
   - A button that opens the fan web tool WTTG2 Assistant in your browser (see [Credits](#credits)).
 - **Interface colours (F8 menu, Settings: colours)**: change every colour of the mod yourself — the accent, backgrounds,
-  borders, buttons, text, alerts, map markers and map areas — with a "#RRGGBB" field per colour. Changes apply to every
-  open screen at once and are saved in `wttg2mp.cfg` under `[Theme]`; a button restores the defaults.
+  borders, buttons, text, alerts, map markers and map areas — with an interactive colour wheel (drag the ring for hue,
+  the square for saturation and brightness) or a "#RRGGBB" field per colour. Click a colour to pick it for the wheel; it
+  has a preview, its hex and RGB values and a "Use default" button. Changes apply to every open screen at once and are
+  saved in `wttg2mp.cfg` under `[Theme]`; a button restores all the defaults.
 - **Cheats (F9)**, optional: the host switches them on for both players before a game, or you switch them on for single
   player. DOS coins, threats on demand, skip time, free deliveries, reveal the next key, "no threats", and with anomalies
   spawn or clear them. Every cheat goes through the game's own systems and both players see it in the log. There is no god

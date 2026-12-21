@@ -341,6 +341,14 @@ namespace WTTG2MP.Game.UI.Kit
         }
     }
 
+    /// <summary>Calls an action on pointer down (the click still reaches the graphic under the pointer, e.g. an InputField).</summary>
+    internal sealed class UPointerDown : MonoBehaviour, IPointerDownHandler
+    {
+        public Action Down;
+
+        public void OnPointerDown(PointerEventData e) { if (Down != null) Down(); }
+    }
+
     /// <summary>Hover text of an element (shown by the root's tooltip after a short delay).</summary>
     internal sealed class UTip : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {

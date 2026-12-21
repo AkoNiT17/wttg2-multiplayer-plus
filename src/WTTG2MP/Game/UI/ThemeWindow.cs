@@ -7,14 +7,18 @@ using WTTG2MP.Game.UI.Kit;
 namespace WTTG2MP.Game.UI
 {
     /// <summary>
-    /// The interface colour settings, opened by the F8 menu's "Settings: interface colours" button: every
-    /// <see cref="Palette"/> colour in three columns, each with a swatch and a "#RRGGBB" field. A valid colour is applied
-    /// to every open mod screen at once (see <see cref="ThemeRuntime"/>) and saved to wttg2mp.cfg [Theme]; an empty field
-    /// or "Reset all colours" restores the built-in colours. Shown only while the F8 lobby is visible.
+    /// The interface colour settings, opened by the F8 menu's "Settings: interface colours" button (R150, R154). At the
+    /// top is an interactive colour picker: a hue/saturation/brightness wheel (see <see cref="UColorWheel"/>) that edits
+    /// the picked colour live, with a preview, its hex and RGB values and a "Use default" button. Below it every
+    /// <see cref="Palette"/> colour is listed in three columns, each with a swatch and an editable "#RRGGBB" field;
+    /// clicking a row's swatch or field picks that colour for the wheel. A valid colour (from the wheel or a field) is
+    /// applied to every open mod screen at once (see <see cref="ThemeRuntime"/>) and saved to wttg2mp.cfg [Theme]; an
+    /// empty field or "Reset all colours" restores the built-in colours. Shown only while the F8 lobby is visible.
     /// </summary>
     internal sealed class ThemeWindow
     {
-        const float WinW = 900f, RowH = 24f, RowGap = 2f, HeadH = 24f, ColGap = 12f, FieldW = 88f, IntroH = 30f;
+        const float WinW = 900f, RowH = 24f, RowGap = 2f, HeadH = 24f, ColGap = 12f, FieldW = 88f, IntroH = 34f;
+        const float PickerH = 198f, WheelSize = 164f, WheelPad = 14f, PickerGap = 18f;
         const float WinX = 512f, WinY = 16f;
 
         static readonly string[][] Columns =
@@ -27,6 +31,7 @@ namespace WTTG2MP.Game.UI
         sealed class Row
         {
             public PaletteSlot Slot;
+            public Image Bg;
             public Image Swatch;
             public InputField Field;
         }
@@ -41,6 +46,10 @@ namespace WTTG2MP.Game.UI
         string note;
         bool noteError;
         bool syncing;
+        UColorWheel wheel;
+        PaletteSlot activeSlot;
+        Image preview;
+        Text picking, pickingHint, previewHex, previewRgb;
 
         public ThemeWindow(MpConfig cfg) { this.cfg = cfg; }
 
@@ -99,13 +108,15 @@ namespace WTTG2MP.Game.UI
             float colW = (w - 2f * ColGap) / 3f;
             float maxCol = 0f;
             foreach (string[] col in Columns) maxCol = Mathf.Max(maxCol, ColHeight(col));
-            float winH = UWindow.TitleHeight + 8f + IntroH + 6f + maxCol + 8f + 26f + 10f;
+            float winH = UWindow.TitleHeight + 8f + IntroH + 6f + PickerH + 10f + maxCol + 8f + 26f + 10f;
             win = new UWindow(layer, "Settings.exe", UiIcon.Gear, WinX, WinY, WinW, winH, Hide);
             RectTransform b = win.Body;
 
-            Text intro = Ui.Text(b, "Intro", "Interface colours: click a field, type #RRGGBB and press Enter. A valid colour applies to every open screen at once and is saved to wttg2mp.cfg [Theme].", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+            Text intro = Ui.Text(b, "Intro", "Pick a colour: click its swatch below, drag on the wheel (ring = hue, square = saturation and brightness), or type #RRGGBB and press Enter. Changes apply to every open screen and are saved to wttg2mp.cfg [Theme].", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
             Ui.Place(intro.rectTransform, 0f, 0f, w, IntroH);
-            float top = IntroH + 6f;
+            float pickerY = IntroH + 6f;
+            BuildPicker(b, w, pickerY);
+            float top = pickerY + PickerH + 10f;
             for (int c = 0; c < Columns.Length; c++)
             {
                 float x = c * (colW + ColGap);
@@ -134,23 +145,80 @@ namespace WTTG2MP.Game.UI
             Sync(true);
         }
 
+        void BuildPicker(RectTransform b, float w, float y)
+        {
+            RectTransform panel = Ui.Glass(b, "Picker", 4, false, Palette.GlassDeep);
+            Ui.Place(panel, 0f, y, w, PickerH);
+            wheel = UColorWheel.Create(panel, "Wheel", WheelPad, (PickerH - WheelSize) * 0.5f, WheelSize, WheelChanged, WheelReleased);
+            float rx = WheelPad + WheelSize + PickerGap;
+            float rw = w - rx - WheelPad;
+
+            picking = Ui.Text(panel, "Picking", "", 13, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Os);
+            picking.fontStyle = FontStyle.Bold;
+            picking.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Ui.Place(picking.rectTransform, rx, 8f, rw, 20f);
+
+            pickingHint = Ui.Text(panel, "Hint", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+            Ui.Place(pickingHint.rectTransform, rx, 30f, rw, 34f);
+
+            preview = Ui.Image(panel, "Preview", UiTheme.Panel(3), UiTheme.C(Palette.Accent), false);
+            Ui.Place(preview.rectTransform, rx, 74f, 72f, 28f);
+            Image edge = Ui.Image(preview.rectTransform, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.Hairline));
+            Ui.Fill(edge.rectTransform);
+            previewHex = Ui.Text(panel, "PreviewHex", "", 16, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
+            Ui.Place(previewHex.rectTransform, rx + 82f, 74f, 100f, 28f);
+            previewRgb = Ui.Text(panel, "PreviewRgb", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+            previewRgb.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Ui.Place(previewRgb.rectTransform, rx + 186f, 74f, 260f, 28f);
+            Ui.Button(panel, "Use default", ResetActive, null, null, 12).At(rx + rw - 140f, 75f, 140f, 26f)
+                .Tip("Restore the picked colour to its built-in default.");
+            Text help = Ui.Text(panel, "Help", "Ring: drag for hue. Square: drag left/right for saturation, up/down for brightness.\nClick a colour's swatch or field below to pick it; the #RRGGBB fields stay editable.", 12, UiTheme.C(Palette.TextFaint), TextAnchor.UpperLeft);
+            Ui.Place(help.rectTransform, rx, 114f, rw, 44f);
+
+            activeSlot = Palette.Slots[0];
+            wheel.Load(activeSlot.Value);
+        }
+
         void BuildRow(RectTransform b, PaletteSlot slot, float x, float y, float colW)
         {
             RectTransform rt = Ui.Place(Ui.Rect(b, "Row_" + slot.Key), x, y, colW, RowH);
-            Image sw = Ui.Image(rt, "Swatch", UiTheme.Panel(3), UiTheme.C(slot.Value.WithAlpha(1f)), true);
+            Image bg = Ui.Image(rt, "Bg", UiTheme.Panel(3), new Color(0f, 0f, 0f, 0f), true);
+            Ui.Fill(bg.rectTransform);
+            PaletteSlot s = slot;
+            UPointerDown down = rt.gameObject.AddComponent<UPointerDown>();
+            down.Down = () => SelectSlot(s);
+            UTip.On(bg.gameObject, slot.Hint + " Click to pick this colour on the wheel.");
+
+            Image sw = Ui.Image(rt, "Swatch", UiTheme.Panel(3), UiTheme.C(slot.Value.WithAlpha(1f)), false);
             Ui.Place(sw.rectTransform, 0f, 2f, 22f, RowH - 4f);
             Image edge = Ui.Image(sw.rectTransform, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.Hairline));
             Ui.Fill(edge.rectTransform);
-            UTip.On(sw.gameObject, slot.Hint + " Default " + slot.DefaultHex + ".");
             Text label = Ui.Text(rt, "Name", slot.Name, 12, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(label.rectTransform, 28f, 0f, colW - 28f - FieldW - 4f, RowH);
             InputField f = Ui.Input(rt, "Hex_" + slot.Key, "#" + slot.Hex, 7, false, "#RRGGBB");
             Ui.Place((RectTransform)f.transform, colW - FieldW, 1f, FieldW, RowH - 2f);
-            PaletteSlot s = slot;
+            // The field handles pointer-down itself, so the row's handler above it is not reached on a click inside the field.
+            UPointerDown fieldDown = f.gameObject.AddComponent<UPointerDown>();
+            fieldDown.Down = () => SelectSlot(s);
             f.onValueChanged.AddListener(text => Typed(s, text));
             f.onEndEdit.AddListener(text => Finished(s, text));
-            rows.Add(new Row { Slot = slot, Swatch = sw, Field = f });
+            rows.Add(new Row { Slot = slot, Bg = bg, Swatch = sw, Field = f });
+        }
+
+        /// <summary>Makes a colour the one the wheel edits (without touching the fields or the status).</summary>
+        void MakeActive(PaletteSlot slot)
+        {
+            if (slot == null || slot == activeSlot) return;
+            activeSlot = slot;
+            if (wheel != null) wheel.Load(slot.Value);
+        }
+
+        void SelectSlot(PaletteSlot slot)
+        {
+            if (slot == null || slot == activeSlot) return;
+            MakeActive(slot);
+            Sync(true);
         }
 
         /// <summary>Live preview while a valid colour is typed (the caller saves; nothing happens for a partial value).</summary>
@@ -161,6 +229,7 @@ namespace WTTG2MP.Game.UI
             if (trimmed.Length < 6) return;
             string error;
             if (!ThemeRuntime.ApplyHex(slot, trimmed, out error)) return;
+            MakeActive(slot);
             Save(slot);
             note = slot.Name + " set to " + slot.Hex + ".";
             noteError = false;
@@ -171,6 +240,7 @@ namespace WTTG2MP.Game.UI
         void Finished(PaletteSlot slot, string text)
         {
             if (syncing) return;
+            MakeActive(slot);
             text = (text ?? "").Trim();
             if (text.Length == 0)
             {
@@ -195,10 +265,54 @@ namespace WTTG2MP.Game.UI
             Sync(true);
         }
 
+        /// <summary>Every move of the wheel: apply the picked colour to the active slot at once (saved when the drag ends).</summary>
+        void WheelChanged()
+        {
+            if (syncing || activeSlot == null || wheel == null) return;
+            string error;
+            if (!ThemeRuntime.ApplyHex(activeSlot, wheel.PickedColor.RgbHex(), out error))
+            {
+                note = activeSlot.Name + ": " + error;
+                noteError = true;
+                RefreshStatus();
+                return;
+            }
+            note = activeSlot.Name + " set to " + activeSlot.Hex + ".";
+            noteError = false;
+            Sync(false);
+        }
+
+        /// <summary>The click or drag on the wheel ended: save the colour, or put the wheel back if the last move was refused.</summary>
+        void WheelReleased()
+        {
+            if (syncing || activeSlot == null || wheel == null) return;
+            if (wheel.PickedColor.RgbHex() != activeSlot.Hex)
+            {
+                wheel.Load(activeSlot.Value);
+                Sync(false);
+                return;
+            }
+            Save(activeSlot);
+            note = activeSlot.Name + " set to " + activeSlot.Hex + ".";
+            noteError = false;
+            Sync(false);
+        }
+
         void Save(PaletteSlot slot)
         {
             // A colour equal to the built-in default is stored as empty, so future changes of the defaults still reach it.
             cfg.SaveTheme(slot.Key, slot.Hex == slot.DefaultHex ? "" : "#" + slot.Hex);
+        }
+
+        void ResetActive()
+        {
+            if (activeSlot == null) return;
+            ThemeRuntime.Reset(activeSlot);
+            cfg.SaveTheme(activeSlot.Key, "");
+            if (wheel != null) wheel.Load(activeSlot.Value);
+            note = activeSlot.Name + " restored to " + activeSlot.DefaultHex + ".";
+            noteError = false;
+            Sync(true);
         }
 
         void ResetAll()
@@ -208,23 +322,42 @@ namespace WTTG2MP.Game.UI
                 ThemeRuntime.Reset(slot);
                 cfg.SaveTheme(slot.Key, "");
             }
+            if (wheel != null && activeSlot != null) wheel.Load(activeSlot.Value);
             note = "All colours restored to their built-in defaults.";
             noteError = false;
             Sync(true);
         }
 
-        /// <summary>Updates swatches and (unless focused) the hex fields from the current palette; with force also the focused field.</summary>
+        /// <summary>
+        /// Updates swatches, the active row, the preview and (unless focused) the hex fields from the current palette.
+        /// The wheel follows the active colour when it was changed elsewhere (a field, Reset); when the wheel itself set
+        /// the colour its hue and saturation are kept, so dragging down to black and back up returns the same colour.
+        /// </summary>
         void Sync(bool force)
         {
             syncing = true;
             foreach (Row r in rows)
             {
                 Ui.Tint(r.Swatch, UiTheme.C(r.Slot.Value.WithAlpha(1f)));
+                bool on = r.Slot == activeSlot;
+                Ui.Tint(r.Bg, on ? UiTheme.C(Palette.Accent, 0.20f) : new Color(0f, 0f, 0f, 0f));
                 if (force || !r.Field.isFocused)
                 {
                     string want = "#" + r.Slot.Hex;
                     if (r.Field.text != want) r.Field.text = want;
                 }
+            }
+            if (wheel != null && activeSlot != null)
+            {
+                if (wheel.PickedColor.RgbHex() != activeSlot.Hex) wheel.Load(activeSlot.Value);
+                UiColor c = activeSlot.Value;
+                Ui.Tint(preview, UiTheme.C(c.WithAlpha(1f)));
+                Ui.Set(previewHex, activeSlot.Hex);
+                Ui.Set(previewRgb, "RGB  " + Mathf.RoundToInt(Mathf.Clamp01(c.R) * 255f)
+                    + "  " + Mathf.RoundToInt(Mathf.Clamp01(c.G) * 255f)
+                    + "  " + Mathf.RoundToInt(Mathf.Clamp01(c.B) * 255f));
+                Ui.Set(picking, "NOW PICKING: " + activeSlot.Name.ToUpperInvariant());
+                Ui.Set(pickingHint, activeSlot.Hint);
             }
             RefreshStatus();
             syncing = false;

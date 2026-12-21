@@ -2955,3 +2955,33 @@ every console, the Assistant, the director's summary and the rival panel read). 
   always return to its own default even when another default shares its colour.
 - Tests: `ThemeTests` assert every slot's RGBA default is unique, the default values above are main's, and the contrast
   tests still pass with main's palette. Built and unit-tested; deployed for the owner.
+
+### R154. The interface colour picker: a colour wheel on top of the manual #RRGGBB codes (owner request 21 Dec 2026)
+- The owner asked for an interactive colour selection in the form of a wheel on top of the manual RGB codes. The
+  Settings.exe window (R150) keeps every "#RRGGBB" field and gains a picker panel at the top: an HSV colour wheel with a
+  hue ring (hue 0, red, at the right; the hue rises counter-clockwise) and a saturation/brightness square inside it
+  (saturation left to right, brightness bottom to top). Dragging on the ring sets the hue, dragging in the square sets
+  saturation and brightness; the two markers follow the picked colour.
+- Clicking a row's swatch or "#RRGGBB" field (anywhere on the row) makes that colour the active one for the wheel, shown
+  by an accent-tinted row and a "NOW PICKING" line with the slot's description and default. Beside the wheel are a large
+  preview swatch, the current hex, its RGB values and a "Use default" button; two help lines explain the ring, the square
+  and that the fields stay editable. The window grows by the picker panel (win height 820 units at the 1600x900
+  reference; still fits).
+- The wheel edits the active colour live through the same `ThemeRuntime.ApplyHex` as the fields, so the duplicate-colour
+  rule and the instant recolour of every open screen are unchanged. The colour is written to wttg2mp.cfg [Theme] once
+  when the click or drag ends (a field is saved as before). A refused colour (already used by another slot) is reported in
+  the status line; the wheel keeps following the pointer and snaps back to the slot's colour on release if no valid
+  colour was reached. When the wheel itself set the colour its hue and saturation are kept even at brightness zero (so
+  dragging down to black and back up returns the same colour); a field edit or Reset loads the slot's RGB back into the
+  wheel.
+- Core: `Core/Ui/ColorWheel` holds the pure maths and textures (HSV <-> RGB with hue wrapping, the wheel constants
+  `OuterRadius` 0.49, `InnerRadius` 0.375, `SquareHalf` 0.25, `ZoneAt`, `HueAt`/`HuePoint`, `SquareAt`/`SquarePoint`,
+  `RingRgba` hue-ring pixels and `SquareRgba` saturation/brightness pixels). Game: `Kit/UColorWheel`
+  (`Game/UI/Kit/ColorWheelView.cs`) draws those buffers as RawImages (64x64 square texture regenerated when the hue
+  changes), places the markers and handles pointer down/drag/up on its own RectTransform; `Kit/UPointerDown` on a row
+  (and on its InputField, which handles pointer-down itself) selects the active slot; `Game/UI/ThemeWindow` lays out the
+  picker panel and keeps the wheel, preview and fields in sync. No new hook target, protocol or config entry.
+- Tests: `ColorWheelTests` (HSV conversion, wrapping and clamping, RGB round trips, hue order, ring/square/none hit
+  zones, square mapping and clamping, ring texture alpha and hues around it, square texture white/hue/black). Built
+  (0 warnings, 0 errors) and unit-tested (973/973); checked in the running game (Settings.exe with the wheel picking the
+  active colour).
