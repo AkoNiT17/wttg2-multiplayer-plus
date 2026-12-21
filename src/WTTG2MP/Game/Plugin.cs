@@ -201,6 +201,7 @@ namespace WTTG2MP.Game
             try
             {
                 GameBridge.Update();
+                IntroSkip.Update();
                 MicCheck.Update();
                 AutoStart();
                 Session.Tick();

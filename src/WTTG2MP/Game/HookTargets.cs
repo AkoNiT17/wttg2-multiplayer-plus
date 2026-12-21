@@ -96,6 +96,13 @@ namespace WTTG2MP.Game
             l.Add(Method(typeof(TitleManager), "DismissTitle", "auto start of New Game"));
             l.Add(Field(typeof(TitleManager), "Ins", "title screen singleton"));
 
+            // Esc skips the intro (IntroSkip).
+            l.Add(Field(typeof(SplashManager), "startActive", "splash logo not started yet (intro skip)"));
+            l.Add(Field(typeof(TitleManager), "stageTimeActive", "title still waiting to present (intro skip)"));
+            l.Add(Method(typeof(TitleManager), "presentTitle", "start the title camera move now (intro skip)"));
+            l.Add(Field(typeof(TitleHelpMeHook), "videoReadyToPlay", "the 'Help me' video about to play (intro skip)"));
+            l.Add(Field(typeof(TitleHelpMeHook), "helpMeRawImage", "the 'Help me' video's picture (intro skip)"));
+
             // Avatar sources (no patch).
             l.Add(Field(typeof(roamController), "Ins", "local player root"));
             l.Add(Method(typeof(CameraManager), "Get", "main camera"));
