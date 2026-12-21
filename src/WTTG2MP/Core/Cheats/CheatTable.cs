@@ -20,6 +20,8 @@ namespace WTTG2MP.Core.Cheats
         Breather = 17,
         HackAttack = 18,
         Virus = 19,
+        /// <summary>Protocol 1.16: page loads are 1.5x slower for 30 s (the director's "Slow internet" card).</summary>
+        SlowInternet = 20,
         SkipTime = 30,
         FreeItem = 40,
         RevealKey = 50,
@@ -153,6 +155,7 @@ namespace WTTG2MP.Core.Cheats
             Add(l, CheatId.Breather, CheatGroup.Threats, "Breather", "The breather wins his roll on the hacker's next visit to the dead drop (needs the night's threats and the first delivery picked up)", CheatGate.ThreatsActive, 20, 0, 0);
             Add(l, CheatId.HackAttack, CheatGroup.Threats, "Hacker attack", "A hacker attack on the PC now (the VPN still rolls; needs the night's threats and the hacker online)", CheatGate.MutexIdle | CheatGate.NotHacked, 20, 0, 0);
             Add(l, CheatId.Virus, CheatGroup.Threats, "Virus", "Puts a virus on the hacker's PC (VWIPE removes it, as in the game)", CheatGate.None, 10, 0, 0);
+            Add(l, CheatId.SlowInternet, CheatGroup.Threats, "Slow internet", "Slows the hacker's internet: every page load takes 1.5x longer for 30 s. Needs the hacker online", CheatGate.None, 200, 0, 0);
 
             Add(l, CheatId.SkipTime, CheatGroup.Time, "Skip time", "Moves the game clock forward (never past 3:59 AM: 4 AM ends the night). Timed sites follow the new time", CheatGate.None, 2, 1, MaxSkipMinutes);
             Add(l, CheatId.FreeItem, CheatGroup.Items, "Free delivery", "The drone delivers a shadow-market item for free, as after a purchase (one at a time per item; the shop's stock and requirements still count)", CheatGate.None, 1, 0, 255);
@@ -216,6 +219,7 @@ namespace WTTG2MP.Core.Cheats
                 case CheatId.Breather: return "the breather waits for the next dead drop visit";
                 case CheatId.HackAttack: return "a hacker attack";
                 case CheatId.Virus: return "a virus on the PC";
+                case CheatId.SlowInternet: return "slow internet (page loads 1.5x for 30 s)";
                 case CheatId.SkipTime: return "the clock skipped " + Minutes(amount);
                 case CheatId.FreeItem: return "a free " + CheatTable.ItemName(amount);
                 case CheatId.RevealKey: return "a key file on the PC";

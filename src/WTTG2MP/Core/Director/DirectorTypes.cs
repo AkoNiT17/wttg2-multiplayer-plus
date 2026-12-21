@@ -20,6 +20,8 @@ namespace WTTG2MP.Core.Director
         Lucas = 10,
         DollMaker = 11,
         Wake = 12,
+        /// <summary>Protocol 1.16: the hacker's page loads are 1.5x slower for 30 s (nuisance).</summary>
+        SlowInternet = 13,
     }
 
     /// <summary>What a card is: scares are always allowed, nuisances and lethal threats wait for grace and respites.</summary>
@@ -94,6 +96,8 @@ namespace WTTG2MP.Core.Director
         BadSpot = 38,
         /// <summary>A cult card sent now with a spot outside the hacker's room (a trap may use any spot; protocol 1.14).</summary>
         SpotElsewhere = 39,
+        /// <summary>Blackout is not allowed while the hacker is on the site "The Rule Of Three" (protocol 1.16).</summary>
+        OnRuleOfThree = 40,
     }
 
     /// <summary>Budget presets (owner question 1).</summary>

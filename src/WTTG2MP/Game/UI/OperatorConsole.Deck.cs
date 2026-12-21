@@ -183,6 +183,7 @@ namespace WTTG2MP.Game.UI
                 case DirectorCard.Lucas: return UiIcon.Skull;
                 case DirectorCard.DollMaker: return UiIcon.Person;
                 case DirectorCard.Wake: return UiIcon.Clock;
+                case DirectorCard.SlowInternet: return UiIcon.SlowNet;
                 default: return UiIcon.Warning;
             }
         }
