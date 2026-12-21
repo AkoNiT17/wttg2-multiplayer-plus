@@ -59,7 +59,7 @@ namespace WTTG2MP.Game.Smoke
             float offSince = -1f;
             int blackouts = 0, breakerFlips = 0, compares = 0;
             var enemyStates = new List<string>();
-            byte lastEnemy = (byte)EnemyManager.State;
+            byte lastEnemy = (byte)GameCompat.EnemyState;
             bool worldEnded = false;
             while (Time.realtimeSinceStartup < end)
             {
@@ -70,11 +70,11 @@ namespace WTTG2MP.Game.Smoke
                 }
                 if (!s.PeerConnected) break;
                 float now = Time.realtimeSinceStartup;
-                if ((byte)EnemyManager.State != lastEnemy)
+                if ((byte)GameCompat.EnemyState != lastEnemy)
                 {
-                    lastEnemy = (byte)EnemyManager.State;
-                    enemyStates.Add(EnemyManager.State + "@" + (now - start).ToString("0") + "s");
-                    MpLog.Info("soak: host enemy mutex " + EnemyManager.State);
+                    lastEnemy = (byte)GameCompat.EnemyState;
+                    enemyStates.Add(GameCompat.EnemyState + "@" + (now - start).ToString("0") + "s");
+                    MpLog.Info("soak: host enemy mutex " + GameCompat.EnemyState);
                 }
                 if (EnvironmentManager.PowerState == POWER_STATE.OFF)
                 {
@@ -155,7 +155,7 @@ namespace WTTG2MP.Game.Smoke
                 if (GameBridge.Phase == GamePhase.Live && gm.Mirror.HasSnapshot)
                 {
                     // The mirror runs before this check in the frame: a difference that lasts is a local change.
-                    if ((byte)EnemyManager.State != gm.Mirror.Target.EnemyState)
+                    if ((byte)GameCompat.EnemyState != gm.Mirror.Target.EnemyState)
                     {
                         mismatchFrames++;
                         run++;

@@ -147,14 +147,14 @@ namespace WTTG2MP.Game.Smoke
         CheatSnap CheatRead()
         {
             var c = new CheatSnap();
-            Try(() => c.Coins = CurrencyManager.CurrentCurrency);
-            Try(() => c.Mutex = EnemyManager.State);
+            Try(() => c.Coins = GameCompat.Coins);
+            Try(() => c.Mutex = GameCompat.EnemyState);
             Try(() => c.PowerOn = EnvironmentManager.PowerState == POWER_STATE.ON);
-            Try(() => c.LockedOut = EnvironmentManager.PowerBehaviour != null && EnvironmentManager.PowerBehaviour.LockedOut);
+            Try(() => c.LockedOut = GameCompat.PowerLockedOut);
             Try(() => c.Hacked = StateManager.BeingHacked);
             c.NoThreats = CheatCenter.NoThreats;
             Try(() => c.Minutes = ClockMinutes());
-            Try(() => c.Virus = VirusManager.Ins != null ? Traverse.Create(VirusManager.Ins).Field<int>("virusCount").Value : -1);
+            Try(() => c.Virus = UnityEngine.Object.FindObjectOfType<VirusManager>() != null ? Traverse.Create(UnityEngine.Object.FindObjectOfType<VirusManager>()).Field<int>("virusCount").Value : -1);
             Try(() => c.Shipped = ShippedCount());
             c.Warnings = cheatWarnings;
             Try(() => c.Anomalies = AnomalyCount());
@@ -348,10 +348,10 @@ namespace WTTG2MP.Game.Smoke
                     Traverse.Create(GameManager.PauseManager).Field("paused").SetValue(cmd == "pause:on");
                     return cmd;
                 case "night:locked":
-                    EnemyManager.State = ENEMY_STATE.LOCKED;
+                    GameCompat.EnemyState = ENEMY_STATE.LOCKED;
                     return cmd;
                 case "night:idle":
-                    EnemyManager.State = ENEMY_STATE.IDLE;
+                    GameCompat.EnemyState = ENEMY_STATE.IDLE;
                     return cmd;
                 case "lockout:on":
                 case "lockout:off":
@@ -359,10 +359,10 @@ namespace WTTG2MP.Game.Smoke
                     return cmd;
                 case "scanner:on":
                     InventoryDict()[HARDWARE_PRODUCTS.POLICE_SCANNER] = 1; // what picking the delivery up would do
-                    return "scanner " + InventoryManager.GetProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER);
+                    return "scanner " + GameCompat.ProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER);
                 case "scanner:off":
                     InventoryDict().Remove(HARDWARE_PRODUCTS.POLICE_SCANNER);
-                    return "scanner " + InventoryManager.GetProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER);
+                    return "scanner " + GameCompat.ProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER);
                 case "firstproduct:on":
                     Traverse.Create(EnemyManager.BreatherManager).Field("firstProductWasPickedUp").SetValue(true);
                     return cmd;
@@ -373,7 +373,7 @@ namespace WTTG2MP.Game.Smoke
                     // his release window has fired once: put him back as he was before the cheat (the threats stay begun)
                     DollMakerManager dm = EnemyManager.DollMakerManager;
                     Traverse t = Traverse.Create(dm);
-                    t.Field("dollMakerReleased").SetValue(false);
+                    t.Field(GameCompat.DollReleasedField).SetValue(false);
                     t.Field("dollMakerActivated").SetValue(false);
                     t.Field("delayActive").SetValue(false);
                     DollMakerData data = t.Field<DollMakerData>("myDollMakerData").Value;
@@ -451,7 +451,7 @@ namespace WTTG2MP.Game.Smoke
             EnemyManager.PoliceManager.FireWarning += () => cheatWarnings++;
             report.Fact("host_location", StateManager.PlayerLocation + ", " + StateManager.PlayerState);
             report.Fact("host_start_clock", GameManager.TimeKeeper.GetCurrentTimeString());
-            report.Fact("host_start_coins", Fl(CurrencyManager.CurrentCurrency));
+            report.Fact("host_start_coins", Fl(GameCompat.Coins));
             done(ok ? "live" : "failed");
         }
 
@@ -570,14 +570,14 @@ namespace WTTG2MP.Game.Smoke
             switch (id)
             {
                 case CheatId.AddCoins:
-                    Gate(Near(CurrencyManager.CurrentCurrency, b.Coins + amount, 0.6f), "coins " + Fl(b.Coins) + " -> " + Fl(CurrencyManager.CurrentCurrency) + ", expected +" + amount, ref p);
+                    Gate(Near(GameCompat.Coins, b.Coins + amount, 0.6f), "coins " + Fl(b.Coins) + " -> " + Fl(GameCompat.Coins) + ", expected +" + amount, ref p);
                     break;
                 case CheatId.RemoveCoins:
-                    Gate(Near(CurrencyManager.CurrentCurrency, Mathf.Max(0f, b.Coins - amount), 0.6f), "coins " + Fl(b.Coins) + " -> " + Fl(CurrencyManager.CurrentCurrency) + ", expected -" + amount + " (not below 0)", ref p);
+                    Gate(Near(GameCompat.Coins, Mathf.Max(0f, b.Coins - amount), 0.6f), "coins " + Fl(b.Coins) + " -> " + Fl(GameCompat.Coins) + ", expected -" + amount + " (not below 0)", ref p);
                     break;
                 case CheatId.Hitman:
-                    Gate(EnemyManager.State == ENEMY_STATE.HITMAN, "mutex " + EnemyManager.State + ", expected HITMAN", ref p);
-                    Gate(EnvironmentManager.PowerBehaviour.LockedOut, "the power is not locked out", ref p);
+                    Gate(GameCompat.EnemyState == ENEMY_STATE.HITMAN, "mutex " + GameCompat.EnemyState + ", expected HITMAN", ref p);
+                    Gate(GameCompat.PowerLockedOut, "the power is not locked out", ref p);
                     Gate(DataManager.LockSave, "the save is not locked", ref p);
                     // He comes the way his fire window sends him: his invisible proxy walks the building first and its
                     // spawn trigger sends him in about 30 s later (the threats smoke shows his visible chain).
@@ -586,15 +586,15 @@ namespace WTTG2MP.Game.Smoke
                     Gate(shown, "the hitman's proxy is not on its path within 3 s", ref p);
                     break;
                 case CheatId.Cult:
-                    Gate(EnemyManager.State == ENEMY_STATE.CULT, "mutex " + EnemyManager.State + ", expected CULT", ref p);
-                    Gate(EnvironmentManager.PowerBehaviour.LockedOut, "the power is not locked out", ref p);
+                    Gate(GameCompat.EnemyState == ENEMY_STATE.CULT, "mutex " + GameCompat.EnemyState + ", expected CULT", ref p);
+                    Gate(GameCompat.PowerLockedOut, "the power is not locked out", ref p);
                     w = Wait(() => HostShown("Cult"), 3f, r => shown = r);
                     while (w.MoveNext()) yield return null;
                     Gate(shown, "no cult actor shown within 3 s", ref p);
                     break;
                 case CheatId.DollMaker:
-                    Gate(EnemyManager.State == ENEMY_STATE.DOLL_MAKER, "mutex " + EnemyManager.State + ", expected DOLL_MAKER", ref p);
-                    Gate(EnvironmentManager.PowerBehaviour.LockedOut, "the power is not locked out", ref p);
+                    Gate(GameCompat.EnemyState == ENEMY_STATE.DOLL_MAKER, "mutex " + GameCompat.EnemyState + ", expected DOLL_MAKER", ref p);
+                    Gate(GameCompat.PowerLockedOut, "the power is not locked out", ref p);
                     Gate(GameManager.StageManager != null && Traverse.Create(GameManager.StageManager).Field<bool>("threatsActivated").Value, "the night's threats did not begin", ref p);
                     if (StateManager.PlayerState == PLAYER_STATE.COMPUTER)
                     {
@@ -632,7 +632,7 @@ namespace WTTG2MP.Game.Smoke
                     bool armed = CheatPatches.BreatherArmed;
                     Gate(armed, "the breather is not armed", ref p);
                     EnemyManager.BreatherManager.PlayerSpawnedToDeadDrop();
-                    Gate(EnemyManager.State == ENEMY_STATE.BREATHER, "the roll was not won (mutex " + EnemyManager.State + ")", ref p);
+                    Gate(GameCompat.EnemyState == ENEMY_STATE.BREATHER, "the roll was not won (mutex " + GameCompat.EnemyState + ")", ref p);
                     Gate(!CheatPatches.BreatherArmed, "the armed flag was not used up by the roll", ref p);
                     break;
                 }
@@ -641,7 +641,7 @@ namespace WTTG2MP.Game.Smoke
                     break;
                 case CheatId.Virus:
                 {
-                    int now = VirusManager.Ins != null ? Traverse.Create(VirusManager.Ins).Field<int>("virusCount").Value : -1;
+                    int now = UnityEngine.Object.FindObjectOfType<VirusManager>() != null ? Traverse.Create(UnityEngine.Object.FindObjectOfType<VirusManager>()).Field<int>("virusCount").Value : -1;
                     Gate(now == b.Virus + 1, "virus count " + b.Virus + " -> " + now, ref p);
                     break;
                 }
@@ -693,24 +693,24 @@ namespace WTTG2MP.Game.Smoke
                     ThreatCommand("hitmanend");
                     yield return null;
                     yield return null;
-                    Gate(EnemyManager.State == ENEMY_STATE.IDLE && !EnvironmentManager.PowerBehaviour.LockedOut && !DataManager.LockSave, "after the hitman: mutex " + EnemyManager.State + ", lock-out " + EnvironmentManager.PowerBehaviour.LockedOut + ", save lock " + DataManager.LockSave, ref p);
+                    Gate(GameCompat.EnemyState == ENEMY_STATE.IDLE && !GameCompat.PowerLockedOut && !DataManager.LockSave, "after the hitman: mutex " + GameCompat.EnemyState + ", lock-out " + GameCompat.PowerLockedOut + ", save lock " + DataManager.LockSave, ref p);
                     Gate(!HitmanProxyWalking(), "after the hitman: his proxy is still on its path", ref p);
                     break;
                 case CheatId.Cult:
                     EndCult();
                     yield return null;
                     yield return null;
-                    Gate(EnemyManager.State == ENEMY_STATE.IDLE && !EnvironmentManager.PowerBehaviour.LockedOut && !DataManager.LockSave, "after the cult: mutex " + EnemyManager.State + ", lock-out " + EnvironmentManager.PowerBehaviour.LockedOut + ", save lock " + DataManager.LockSave, ref p);
+                    Gate(GameCompat.EnemyState == ENEMY_STATE.IDLE && !GameCompat.PowerLockedOut && !DataManager.LockSave, "after the cult: mutex " + GameCompat.EnemyState + ", lock-out " + GameCompat.PowerLockedOut + ", save lock " + DataManager.LockSave, ref p);
                     break;
                 case CheatId.DollMaker:
                     w = CheatDollCleanup();
                     while (w.MoveNext()) yield return null;
-                    Gate(EnemyManager.State == ENEMY_STATE.IDLE && !EnvironmentManager.PowerBehaviour.LockedOut && !DataManager.LockSave && EnvironmentManager.PowerState == POWER_STATE.ON, "after the doll maker: mutex " + EnemyManager.State + ", lock-out " + EnvironmentManager.PowerBehaviour.LockedOut + ", save lock " + DataManager.LockSave + ", power " + EnvironmentManager.PowerState, ref p);
+                    Gate(GameCompat.EnemyState == ENEMY_STATE.IDLE && !GameCompat.PowerLockedOut && !DataManager.LockSave && EnvironmentManager.PowerState == POWER_STATE.ON, "after the doll maker: mutex " + GameCompat.EnemyState + ", lock-out " + GameCompat.PowerLockedOut + ", save lock " + DataManager.LockSave + ", power " + EnvironmentManager.PowerState, ref p);
                     break;
                 case CheatId.Breather:
                     EnemyManager.BreatherManager.PlayerLeftDeadDrop(); // the dead drop trigger's own call when the hacker leaves
                     yield return null;
-                    Gate(EnemyManager.State == ENEMY_STATE.IDLE && !DataManager.LockSave, "after the breather: mutex " + EnemyManager.State + ", save lock " + DataManager.LockSave, ref p);
+                    Gate(GameCompat.EnemyState == ENEMY_STATE.IDLE && !DataManager.LockSave, "after the breather: mutex " + GameCompat.EnemyState + ", save lock " + DataManager.LockSave, ref p);
                     break;
                 case CheatId.HackAttack:
                     w = CheatHackCleanup(pr => p = pr);
@@ -724,7 +724,7 @@ namespace WTTG2MP.Game.Smoke
                 case CheatId.Virus:
                 {
                     // a virus ticks every 30 s (coins, a PC shutdown): the smoke has seen enough of it
-                    Traverse t = Traverse.Create(VirusManager.Ins);
+                    Traverse t = Traverse.Create(UnityEngine.Object.FindObjectOfType<VirusManager>());
                     t.Field("virusCount").SetValue(0);
                     t.Field("hasVirus").SetValue(false);
                     VirusManagerData d = t.Field<VirusManagerData>("myData").Value;
@@ -760,7 +760,7 @@ namespace WTTG2MP.Game.Smoke
             yield return null;
             yield return null;
             EnvironmentManager.PowerBehaviour.SwitchPowerOn();
-            EnemyManager.State = ENEMY_STATE.IDLE;
+            GameCompat.EnemyState = ENEMY_STATE.IDLE;
             EnvironmentManager.PowerBehaviour.LockedOut = false;
             DataManager.LockSave = false;
             OperatorHost.FireWindowActive(EnvironmentManager.PowerBehaviour) = false;
@@ -853,12 +853,12 @@ namespace WTTG2MP.Game.Smoke
             long mark = LogLength();
             bool armedBefore = CheatPatches.BreatherArmed;
             EnemyManager.BreatherManager.PlayerSpawnedToDeadDrop();
-            ENEMY_STATE after = EnemyManager.State;
+            ENEMY_STATE after = GameCompat.EnemyState;
             EnemyManager.BreatherManager.PlayerLeftDeadDrop();
             yield return null;
             string log = LogFrom(mark);
             report.Add("no_threats_makes_the_breather_lose_his_roll", CheatCenter.NoThreats && !armedBefore && after == ENEMY_STATE.IDLE && log.Contains("the breather's roll is lost (no threats)"),
-                "no threats " + CheatCenter.NoThreats + ", mutex after the visit " + after + ", log line " + log.Contains("the breather's roll is lost (no threats)") + ", mutex now " + EnemyManager.State);
+                "no threats " + CheatCenter.NoThreats + ", mutex after the visit " + after + ", log line " + log.Contains("the breather's roll is lost (no threats)") + ", mutex now " + GameCompat.EnemyState);
             done(after.ToString());
         }
 

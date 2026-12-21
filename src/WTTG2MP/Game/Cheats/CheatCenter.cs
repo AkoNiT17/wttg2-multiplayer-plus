@@ -330,10 +330,10 @@ namespace WTTG2MP.Game.Cheats
             try
             {
                 c.Paused = GameManager.PauseManager != null && GameManager.PauseManager.Paused;
-                c.NightOver = EnemyManager.State == ENEMY_STATE.LOCKED;
-                c.MutexIdle = EnemyManager.State == ENEMY_STATE.IDLE;
+                c.NightOver = GameCompat.EnemyState == ENEMY_STATE.LOCKED;
+                c.MutexIdle = GameCompat.EnemyState == ENEMY_STATE.IDLE;
                 c.PowerOn = EnvironmentManager.PowerState == POWER_STATE.ON;
-                c.LockedOut = EnvironmentManager.PowerBehaviour != null && EnvironmentManager.PowerBehaviour.LockedOut;
+                c.LockedOut = GameCompat.PowerLockedOut;
                 c.BeingHacked = StateManager.BeingHacked;
                 c.ThreatsActive = CheatActions.ThreatsActive();
                 c.AnomaliesOn = AnomaliesOn;

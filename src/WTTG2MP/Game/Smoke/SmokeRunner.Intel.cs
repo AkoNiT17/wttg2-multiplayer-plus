@@ -81,7 +81,7 @@ namespace WTTG2MP.Game.Smoke
             PcIntelHost pc = plugin.OperatorHost.Pc;
             report.Fact("pc_states_sent", pc.Sent);
             report.Fact("pc_state_at_the_end", pc.State.Summary());
-            report.Add("host_never_raided", EnemyManager.State != ENEMY_STATE.POILCE && !safetyDisconnect, "enemy mutex " + EnemyManager.State + (safetyDisconnect ? ", the safety disconnect had to stop the trace" : ""));
+            report.Add("host_never_raided", GameCompat.EnemyState != ENEMY_STATE.POILCE && !safetyDisconnect, "enemy mutex " + GameCompat.EnemyState + (safetyDisconnect ? ", the safety disconnect had to stop the trace" : ""));
             report.Add("host_kill_switch_inert", GuestSchedulers.TotalBlocked == 0, GuestSchedulers.TotalBlocked + " calls skipped on the host");
             report.Add("no_exceptions_in_host", Dev.LogWatch.Exceptions == 0, Dev.LogWatch.Exceptions + " exceptions logged");
             for (int i = 0; i < Dev.LogWatch.First.Count; i++) report.Fact("host_exception_" + i, Dev.LogWatch.First[i]);
@@ -241,8 +241,8 @@ namespace WTTG2MP.Game.Smoke
                         return (page.HashIndex + 1) + "," + (KeyWatch.Tally.Found - before);
                     }
                     case "coins":
-                        CurrencyManager.AddCurrency(25f);
-                        return CurrencyManager.CurrentCurrency.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                        GameCompat.AddCoins(25f);
+                        return GameCompat.Coins.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
                     default:
                         report.Add("host_command_known", false, cmd);
                         return null;

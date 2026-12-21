@@ -357,7 +357,7 @@ namespace WTTG2MP.Game.Smoke
                 if (b != null && b.gameObject.scene.IsValid()) { wep = b; break; }
             string wepRange = wep != null ? (Mathf.Abs(wep.minCrackTime - wep.maxCrackTime) < 0.05f ? WifiGuide.Secs(wep.minCrackTime) : WifiGuide.Secs(wep.minCrackTime) + "-" + WifiGuide.Secs(wep.maxCrackTime)) : "?";
             report.Add("wifi_helper_crack_times_are_the_games_own", wep != null && panel.WifiList.Contains("takes " + wepRange + " s"), "WEP crack " + wepRange + " s");
-            bool leet = DataManager.LeetMode;
+            bool leet = GameCompat.LeetMode;
             report.Add("wifi_helper_names_the_difficulty", panel.WifiList.Contains(leet ? "1337 mode" : "Normal mode"), leet ? "1337" : "normal");
             panel.WifiFilterButton.Button.onClick.Invoke();
             w = Wait(() => WifiNetworkTitles(panel, false) == inRange.Count, 6f, r => ok = r);

@@ -199,7 +199,7 @@ namespace WTTG2MP.Game.Smoke
                     yield break;
                 }
                 case "state":
-                    done(EnemyManager.State + "," + EnvironmentManager.PowerState + "," + CheatActions.ThreatsActive() + "," + StateManager.BeingHacked + "," + CheatCenter.DirectorHold + "," + dh.HoldLifted);
+                    done(GameCompat.EnemyState + "," + EnvironmentManager.PowerState + "," + CheatActions.ThreatsActive() + "," + StateManager.BeingHacked + "," + CheatCenter.DirectorHold + "," + dh.HoldLifted);
                     yield break;
                 case "points":
                     done(run != null ? run.Points.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "-");
@@ -241,7 +241,7 @@ namespace WTTG2MP.Game.Smoke
                     yield break;
                 }
                 case "cultend":
-                    done(EndCult() + "," + EnemyManager.State);
+                    done(EndCult() + "," + GameCompat.EnemyState);
                     Disarm();
                     yield break;
                 case "hitmanend":
@@ -315,7 +315,7 @@ namespace WTTG2MP.Game.Smoke
                     // the hacker arrives at the dead drop: the game's own roll (the hold loses it, the director's armed breather wins it)
                     int wins = CheatPatches.BreatherWins;
                     EnemyManager.BreatherManager.PlayerSpawnedToDeadDrop();
-                    ENEMY_STATE after = EnemyManager.State;
+                    ENEMY_STATE after = GameCompat.EnemyState;
                     yield return null;
                     yield return null;
                     if (after != ENEMY_STATE.BREATHER) EnemyManager.BreatherManager.PlayerLeftDeadDrop();

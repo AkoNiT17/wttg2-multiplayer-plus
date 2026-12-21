@@ -67,7 +67,7 @@ namespace WTTG2MP.Game.UI
         {
             try
             {
-                return (int)EnemyManager.State * 2 + (StateManager.BeingHacked ? 1 : 0);
+                return (int)GameCompat.EnemyState * 2 + (StateManager.BeingHacked ? 1 : 0);
             }
             catch (System.Exception)
             {
@@ -108,7 +108,7 @@ namespace WTTG2MP.Game.UI
             try
             {
                 if (Plugin.Instance.Session.Role == Role.Guest) return null; // the ghost-test guest has no wallet of the host's
-                return CurrencyManager.CurrentCurrency.ToString("0.0", CultureInfo.InvariantCulture) + " DOS";
+                return GameCompat.Coins.ToString("0.0", CultureInfo.InvariantCulture) + " DOS";
             }
             catch (System.Exception)
             {

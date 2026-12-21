@@ -117,7 +117,7 @@ namespace WTTG2MP.Game.Smoke
             report.Fact("cues_for_the_hacker", ah.Cues);
             report.Fact("hitman_disarms", Escalation.HitmanDisarms);
             report.Add("host_escalated_three_times", ah.Escalations >= 3, ah.Escalations + " escalations, last " + ah.LastThreat + " (" + ah.LastThreatDetail + ")");
-            report.Add("host_never_raided", EnemyManager.State != ENEMY_STATE.POILCE && !safetyDisconnect, "enemy mutex " + EnemyManager.State);
+            report.Add("host_never_raided", GameCompat.EnemyState != ENEMY_STATE.POILCE && !safetyDisconnect, "enemy mutex " + GameCompat.EnemyState);
             report.Add("host_kill_switch_inert", GuestSchedulers.TotalBlocked == 0, GuestSchedulers.TotalBlocked + " calls skipped on the host");
             report.Add("no_exceptions_in_host", Dev.LogWatch.Exceptions == 0, Dev.LogWatch.Exceptions + " exceptions logged");
             for (int i = 0; i < Dev.LogWatch.First.Count; i++) report.Fact("host_exception_" + i, Dev.LogWatch.First[i]);
@@ -138,7 +138,7 @@ namespace WTTG2MP.Game.Smoke
         {
             WorldState w = plugin.HostSync.Current;
             var sb = new StringBuilder();
-            sb.Append("power ").Append(w.PowerOn).Append(" enemy ").Append(EnemyManager.State).Append(" coins ").Append(CurrencyManager.CurrentCurrency.ToString("0.##", Inv));
+            sb.Append("power ").Append(w.PowerOn).Append(" enemy ").Append(GameCompat.EnemyState).Append(" coins ").Append(GameCompat.Coins.ToString("0.##", Inv));
             var lights = new List<int>(w.Lights.Keys);
             lights.Sort();
             foreach (int id in lights) sb.Append(" L").Append(id).Append(w.Lights[id] ? "+" : "-");
@@ -196,7 +196,7 @@ namespace WTTG2MP.Game.Smoke
                         ah.SetCoins(int.Parse(p[1], Inv));
                         return "ok";
                     case "coins?":
-                        return CurrencyManager.CurrentCurrency.ToString("0.##", Inv);
+                        return GameCompat.Coins.ToString("0.##", Inv);
                     case "age":
                         ah.ForceAge(double.Parse(p[1], Inv));
                         return "ok";
@@ -204,7 +204,7 @@ namespace WTTG2MP.Game.Smoke
                         GameManager.StageManager.ManuallyActivateThreats();
                         return Escalation.ReadGates().ThreatsActivated.ToString();
                     case "state":
-                        return EnemyManager.State + "," + EnvironmentManager.PowerState + "," + ah.Escalations + "," + ah.LastThreat + "," + (ah.Run != null ? ah.Run.Danger.Stage + "," + ah.Run.Planner.Holding + "," + ah.Run.Active.Count : "-");
+                        return GameCompat.EnemyState + "," + EnvironmentManager.PowerState + "," + ah.Escalations + "," + ah.LastThreat + "," + (ah.Run != null ? ah.Run.Danger.Stage + "," + ah.Run.Planner.Holding + "," + ah.Run.Active.Count : "-");
                     case "poweron":
                         EnvironmentManager.PowerBehaviour.SwitchPowerOn();
                         return EnvironmentManager.PowerState.ToString();
@@ -246,8 +246,8 @@ namespace WTTG2MP.Game.Smoke
         /// <summary>Ends the hitman's visit the way the game does (his DeSpawn) and reads what the postfix left.</summary>
         static string HitmanVisitEnd()
         {
-            string before = EnemyManager.State.ToString();
-            if (EnemyManager.State == ENEMY_STATE.HITMAN)
+            string before = GameCompat.EnemyState.ToString();
+            if (GameCompat.EnemyState == ENEMY_STATE.HITMAN)
             {
                 HitmanBehaviour.Ins.KillPatrol();
                 HitmanBehaviour.Ins.KillWalk();
@@ -255,7 +255,7 @@ namespace WTTG2MP.Game.Smoke
                 EnemyManager.HitManManager.DeSpawn();
             }
             Traverse hm = Traverse.Create(EnemyManager.HitManManager);
-            return before + "," + EnemyManager.State + "," + Escalation.HitmanDisarms + "," + hm.Field("fireWindowActive").GetValue<bool>() + "," + hm.Field("hitmanActivated").GetValue<bool>();
+            return before + "," + GameCompat.EnemyState + "," + Escalation.HitmanDisarms + "," + hm.Field("fireWindowActive").GetValue<bool>() + "," + hm.Field("hitmanActivated").GetValue<bool>();
         }
 
         // ---------------------------------------------------------------- guest

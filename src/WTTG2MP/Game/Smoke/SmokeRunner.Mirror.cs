@@ -152,9 +152,9 @@ namespace WTTG2MP.Game.Smoke
             while (st.MoveNext()) yield return null;
             report.Fact("host_clock_after_advance", GameManager.TimeKeeper.GetCurrentTimeString());
 
-            st = Step("enemy_state_cult", () => EnemyManager.State = ENEMY_STATE.CULT, () => sync.Current.EnemyState == (byte)ENEMY_STATE.CULT, 0.5f);
+            st = Step("enemy_state_cult", () => GameCompat.EnemyState = ENEMY_STATE.CULT, () => sync.Current.EnemyState == (byte)ENEMY_STATE.CULT, 0.5f);
             while (st.MoveNext()) yield return null;
-            st = Step("enemy_state_idle", () => EnemyManager.State = ENEMY_STATE.IDLE, () => sync.Current.EnemyState == (byte)ENEMY_STATE.IDLE, 0.5f);
+            st = Step("enemy_state_idle", () => GameCompat.EnemyState = ENEMY_STATE.IDLE, () => sync.Current.EnemyState == (byte)ENEMY_STATE.IDLE, 0.5f);
             while (st.MoveNext()) yield return null;
 
             // Reconnect: the guest drops its connection; the host changes its world meanwhile; the resume snapshot
@@ -528,7 +528,7 @@ namespace WTTG2MP.Game.Smoke
                 && !F<bool>(EnemyManager.PoliceManager, "threatsActive") && !F<bool>(EnemyManager.BreatherManager, "threatsActive");
             report.Add("guest_no_threat_timer_armed", noTimer, "hitman, cult (window and forced-spawn timer), doll maker, hacker, police, breather");
 
-            byte enemyBefore = (byte)EnemyManager.State;
+            byte enemyBefore = (byte)GameCompat.EnemyState;
             bool powerBefore = EnvironmentManager.PowerState == POWER_STATE.ON;
             int hourBefore = GameManager.TimeKeeper.GetCurrentGameHour(), minBefore = GameManager.TimeKeeper.GetCurrentGameMin();
             var startsBefore = new Dictionary<string, int>();
@@ -561,8 +561,8 @@ namespace WTTG2MP.Game.Smoke
             var notSkipped = new List<string>();
             foreach (string id in starts) if (GuestSchedulers.BlockedCount(id) <= startsBefore[id]) notSkipped.Add(id);
             report.Add("guest_forced_threat_starts_skipped", notSkipped.Count == 0, notSkipped.Count == 0 ? "hitman, cult, doll maker, breather starts all skipped" : "not called/skipped: " + string.Join(", ", notSkipped.ToArray()));
-            report.Add("guest_enemy_mutex_still_the_hosts", (byte)EnemyManager.State == enemyBefore && enemyBefore == gm.Mirror.Target.EnemyState,
-                "state " + EnemyManager.State + ", host " + gm.Mirror.Target.EnemyState);
+            report.Add("guest_enemy_mutex_still_the_hosts", (byte)GameCompat.EnemyState == enemyBefore && enemyBefore == gm.Mirror.Target.EnemyState,
+                "state " + GameCompat.EnemyState + ", host " + gm.Mirror.Target.EnemyState);
             report.Add("guest_no_own_blackout", (EnvironmentManager.PowerState == POWER_STATE.ON) == powerBefore && powerBefore == gm.Mirror.Target.PowerOn,
                 "power " + EnvironmentManager.PowerState + " (PowerBehaviour.Update skipped " + GuestSchedulers.BlockedCount("PowerBehaviour.Update") + " times)");
             report.Add("guest_no_hack_started", !StateManager.BeingHacked, "HackerManager.Update skipped " + GuestSchedulers.BlockedCount("HackerManager.Update") + " times");

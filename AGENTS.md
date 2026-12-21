@@ -46,6 +46,8 @@ the environment variable `WTTG2_GAME_DIR`.
 
 ## Things that are easy to break
 
+- **WTTG2+**: one build runs on the original game and on the WTTG2+ mod, which replaces `Assembly-CSharp`. Members that differ go
+  through `Game/GameCompat.cs` (R146), never a direct reference: that compiles, but throws in WTTG2+.
 - **Authority**: the host's game is the only real simulation. The guest mirrors it and sends requests that the host
   validates. Hacker vs Hacker is the exception: each side runs its own world.
 - **Saves**: a guest's single-player save must never be written or deleted (`Game/Patches/Saves.cs`).

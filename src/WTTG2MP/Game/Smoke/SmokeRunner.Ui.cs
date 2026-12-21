@@ -123,7 +123,7 @@ namespace WTTG2MP.Game.Smoke
                 }
             }
             report.Add("guest_finished_its_steps", done, null);
-            report.Add("host_never_raided", EnemyManager.State != ENEMY_STATE.POILCE && !safetyDisconnect, "enemy mutex " + EnemyManager.State);
+            report.Add("host_never_raided", GameCompat.EnemyState != ENEMY_STATE.POILCE && !safetyDisconnect, "enemy mutex " + GameCompat.EnemyState);
             report.Add("host_kill_switch_inert", GuestSchedulers.TotalBlocked == 0, GuestSchedulers.TotalBlocked + " calls skipped on the host");
             report.Add("no_exceptions_in_host", Dev.LogWatch.Exceptions == 0, Dev.LogWatch.Exceptions + " exceptions logged");
             for (int i = 0; i < Dev.LogWatch.First.Count; i++) report.Fact("host_exception_" + i, Dev.LogWatch.First[i]);

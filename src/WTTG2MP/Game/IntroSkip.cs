@@ -12,6 +12,8 @@ namespace WTTG2MP.Game
     /// Esc skips the game's intro up to the title camera's move down to the two masked figures: on the splash scene
     /// the Reflect Studios logo (the title loads at once), on the title scene the "Help me" video and the wait before
     /// the title is presented (<c>TitleManager.presentTitle</c> runs at once, which starts the camera move).
+    /// With WTTG2+ only the logo is skipped: that mod presents the title itself once its assets are loaded, and never clears the
+    /// game's "still waiting" flag, so a skip would show the title too early or twice.
     /// </summary>
     internal static class IntroSkip
     {
@@ -28,7 +30,7 @@ namespace WTTG2MP.Game
             if (!Input.GetKeyDown(KeyCode.Escape) || UiRoot.Typing) return;
             int scene = SceneManager.GetActiveScene().buildIndex;
             if (scene == GameBridge.SceneSplash) SkipSplash();
-            else if (scene == GameBridge.SceneTitle) SkipTitleIntro();
+            else if (scene == GameBridge.SceneTitle && !GameCompat.Plus) SkipTitleIntro();
         }
 
         static void SkipSplash()

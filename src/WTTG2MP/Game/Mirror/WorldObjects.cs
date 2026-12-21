@@ -17,7 +17,7 @@ namespace WTTG2MP.Game.Mirror
     /// </summary>
     internal sealed class WorldObjects
     {
-        static readonly AccessTools.FieldRef<DoorTrigger, bool> DoorOpen = AccessTools.FieldRefAccess<DoorTrigger, bool>("amOpend");
+        static readonly AccessTools.FieldRef<DoorTrigger, bool> DoorOpen = AccessTools.FieldRefAccess<DoorTrigger, bool>(GameCompat.DoorOpenField);
         static readonly AccessTools.FieldRef<DoorTrigger, bool> DoorBusy = AccessTools.FieldRefAccess<DoorTrigger, bool>("amBusy");
         static readonly MethodInfo DoorLockToggle = AccessTools.Method(typeof(DoorTrigger), "rightClickAction");
         static readonly AccessTools.FieldRef<LightTrigger, bool> LightBusy = AccessTools.FieldRefAccess<LightTrigger, bool>("amBusy");
@@ -113,8 +113,8 @@ namespace WTTG2MP.Game.Mirror
             }
             s.PowerOn = EnvironmentManager.PowerState == POWER_STATE.ON;
             PowerBehaviour pb = EnvironmentManager.PowerBehaviour;
-            s.PowerLockedOut = pb != null && pb.LockedOut;
-            s.EnemyState = (byte)EnemyManager.State;
+            s.PowerLockedOut = GameCompat.PowerLockedOut;
+            s.EnemyState = (byte)GameCompat.EnemyState;
             StageManager sm = GameManager.StageManager;
             s.ThreatsActivated = sm != null && StageThreats(sm);
 
@@ -170,10 +170,10 @@ namespace WTTG2MP.Game.Mirror
                     SetClock(target.Hour, target.Minute);
                     break;
                 case MirrorActionKind.SetLockedOut:
-                    if (pb != null) pb.LockedOut = target.PowerLockedOut;
+                    GameCompat.SetPowerLockedOut(target.PowerLockedOut, ENEMY_STATE.IDLE);
                     break;
                 case MirrorActionKind.SetEnemyState:
-                    EnemyManager.State = (ENEMY_STATE)target.EnemyState;
+                    GameCompat.EnemyState = (ENEMY_STATE)target.EnemyState;
                     break;
             }
         }

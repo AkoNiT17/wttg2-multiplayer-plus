@@ -20,7 +20,7 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
     /// </summary>
     internal sealed class AnomalyHost
     {
-        static readonly AccessTools.FieldRef<DoorTrigger, bool> DoorOpened = AccessTools.FieldRefAccess<DoorTrigger, bool>("amOpend");
+        static readonly AccessTools.FieldRef<DoorTrigger, bool> DoorOpened = AccessTools.FieldRefAccess<DoorTrigger, bool>(GameCompat.DoorOpenField);
 
         readonly Func<AnomalySettings> settings;
         readonly Func<bool> cuesForHacker;
@@ -206,8 +206,8 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
             world.Live = true;
             world.Hour = w.HasClock ? w.Hour : 10;
             world.Minute = w.HasClock ? w.Minute : 0;
-            world.Locked = EnemyManager.State == ENEMY_STATE.LOCKED;
-            world.ThreatRunning = EnemyManager.State != ENEMY_STATE.IDLE && !world.Locked;
+            world.Locked = GameCompat.EnemyState == ENEMY_STATE.LOCKED;
+            world.ThreatRunning = GameCompat.EnemyState != ENEMY_STATE.IDLE && !world.Locked;
             world.PowerOn = EnvironmentManager.PowerState == POWER_STATE.ON;
             if (switchArea.Count != sync.Objects.Lights.Count) MapSwitches(sync);
             world.AreaLit = area => Lit(area, w);
@@ -314,7 +314,7 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
         {
             Reports++;
             double now = clock.Now;
-            bool locked = EnemyManager.State == ENEMY_STATE.LOCKED;
+            bool locked = GameCompat.EnemyState == ENEMY_STATE.LOCKED;
             var res = new AnomalyReportResultMsg { ReportId = r.ReportId };
             if (run == null)
             {
@@ -334,7 +334,7 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
             {
                 try
                 {
-                    CurrencyManager.AddCurrency(coins);
+                    GameCompat.AddCoins(coins);
                     res.CoinsPaid = coins;
                     CoinsPaid += coins;
                     toasts.Show("+" + coins + " DOS from the operator");

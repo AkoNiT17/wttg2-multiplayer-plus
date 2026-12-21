@@ -45,7 +45,7 @@ namespace WTTG2MP.Game.Modes.Guard
         static readonly MethodInfo SpawnSensorMethod = AccessTools.Method(typeof(MotionSensorManager), "spawnMotionSensor");
         static readonly FieldInfo PlacedEvent = AccessTools.Field(typeof(MotionSensorManager), "MotionSensorPlaced");
         static readonly FieldInfo ReturnedEvent = AccessTools.Field(typeof(MotionSensorManager), "MotionSensorWasReturned");
-        static readonly AccessTools.FieldRef<MotionSensorObject, bool> SensorPlacedFlag = AccessTools.FieldRefAccess<MotionSensorObject, bool>("amPlaced");
+        static readonly AccessTools.FieldRef<MotionSensorObject, bool> SensorPlacedFlag = AccessTools.FieldRefAccess<MotionSensorObject, bool>(GameCompat.SensorPlacedField);
         static readonly AccessTools.FieldRef<MotionSensorObject, MeshRenderer> SensorMesh = AccessTools.FieldRefAccess<MotionSensorObject, MeshRenderer>("myMeshRenderer");
         static readonly AccessTools.FieldRef<MotionSensorObject, InteractionHook> SensorHook = AccessTools.FieldRefAccess<MotionSensorObject, InteractionHook>("myInteractionHook");
         internal static readonly MethodInfo SensorTake = AccessTools.Method(typeof(MotionSensorObject), "enterPlacementMode");

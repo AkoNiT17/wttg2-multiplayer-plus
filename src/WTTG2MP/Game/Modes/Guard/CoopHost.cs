@@ -208,7 +208,7 @@ namespace WTTG2MP.Game.Modes.Guard
             settings = settingsNow().Clamped();
             double now = MpSession.Now;
 
-            ENEMY_STATE enemy = EnemyManager.State;
+            ENEMY_STATE enemy = GameCompat.EnemyState;
             if (enemy != lastEnemy)
             {
                 if (enemy == ENEMY_STATE.HITMAN) visit.NewVisit();
@@ -356,10 +356,10 @@ namespace WTTG2MP.Game.Modes.Guard
                 {
                     case CoopThreat.Cult:
                         // the game's own end of a cult visit: mutex idle, lock-out and save lock off, a new spawn window
-                        if (EnemyManager.State == ENEMY_STATE.CULT && EnemyManager.CultManager != null) EnemyManager.CultManager.DeSpawn();
+                        if (GameCompat.EnemyState == ENEMY_STATE.CULT && EnemyManager.CultManager != null) EnemyManager.CultManager.DeSpawn();
                         break;
                     case CoopThreat.Breather:
-                        if (EnemyManager.State == ENEMY_STATE.BREATHER && EnemyManager.BreatherManager != null) EnemyManager.BreatherManager.PlayerLeftDeadDrop();
+                        if (GameCompat.EnemyState == ENEMY_STATE.BREATHER && EnemyManager.BreatherManager != null) EnemyManager.BreatherManager.PlayerLeftDeadDrop();
                         break;
                     // the hitman's visit goes on for the hacker: nothing of his to give back
                 }
@@ -378,7 +378,7 @@ namespace WTTG2MP.Game.Modes.Guard
         {
             if (!Active) return RequestReason.Ok;
             if (guardStatus == GuardStatus.Down || guardStatus == GuardStatus.Respawning) return RequestReason.GuardDown;
-            if (r.Action != RemoteAction.DoorUse || EnemyManager.State != ENEMY_STATE.HITMAN) return RequestReason.Ok;
+            if (r.Action != RemoteAction.DoorUse || GameCompat.EnemyState != ENEMY_STATE.HITMAN) return RequestReason.Ok;
             bool approach = !outsideArmed && !hunt.Active;
             if (!CoopRules.HackerDoor(r.Target, approach, outsideArmed, (byte)(ForceHackerLocation ?? StateManager.PlayerLocation))) return RequestReason.Ok;
             HeldShut++;
@@ -389,7 +389,7 @@ namespace WTTG2MP.Game.Modes.Guard
         /// <summary>The guard opened a door: during the hitman's visit the guard's place may have its hallway ambush on it.</summary>
         public void OnGuardOpened(string door)
         {
-            if (!GuardFree || EnemyManager.State != ENEMY_STATE.HITMAN) return;
+            if (!GuardFree || GameCompat.EnemyState != ENEMY_STATE.HITMAN) return;
             if (CoopRules.Outcome(CoopThreat.HitmanVisit, Place, Stance, settings) != CoopOutcome.AmbushArmed) return;
             AmbushDoor a;
             if (!CoopRules.AmbushFor(GuardLocation, door, out a) || !visit.TryAmbush()) return;
@@ -454,7 +454,7 @@ namespace WTTG2MP.Game.Modes.Guard
 
         void BreatherRollForGuard()
         {
-            if (!GuardFree || EnemyManager.State != ENEMY_STATE.IDLE || EnemyManager.BreatherManager == null) return;
+            if (!GuardFree || GameCompat.EnemyState != ENEMY_STATE.IDLE || EnemyManager.BreatherManager == null) return;
             if (CoopRules.Outcome(CoopThreat.Breather, GuardPlace.DeadDrop, Stance == GuardStance.Down ? GuardStance.Roaming : Stance, settings) != CoopOutcome.CanBeTarget) return;
             bool lockSave = DataManager.LockSave;
             BreatherRolls++;
@@ -472,7 +472,7 @@ namespace WTTG2MP.Game.Modes.Guard
             {
                 GuardRoll = false;
             }
-            if (EnemyManager.State == ENEMY_STATE.BREATHER)
+            if (GameCompat.EnemyState == ENEMY_STATE.BREATHER)
             {
                 Start(CoopThreat.Breather, new VictimStartMsg(), "the roll at the dead drop was won");
                 toasts.ShowCue("Something is waiting for " + GuardName + " at the dead drop");

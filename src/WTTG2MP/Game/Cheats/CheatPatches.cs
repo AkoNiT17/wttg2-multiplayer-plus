@@ -71,7 +71,7 @@ namespace WTTG2MP.Game.Cheats
                 BreatherManager bm = EnemyManager.BreatherManager;
                 var t = Traverse.Create(bm);
                 // the game rolls only when all of these hold; otherwise an armed breather waits for the next visit
-                if (bm == null || !t.Field<bool>("firstProductWasPickedUp").Value || !t.Field<bool>("threatsActive").Value || EnemyManager.State != ENEMY_STATE.IDLE) return;
+                if (bm == null || !t.Field<bool>("firstProductWasPickedUp").Value || !t.Field<bool>("threatsActive").Value || GameCompat.EnemyState != ENEMY_STATE.IDLE) return;
                 savedRandom = UnityEngine.Random.state;
                 randomSaved = true;
                 if (winSeed < 0) FindSeeds();

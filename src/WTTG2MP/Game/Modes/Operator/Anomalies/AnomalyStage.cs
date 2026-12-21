@@ -459,7 +459,7 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
             return "unknown type " + a.Type;
         }
 
-        static readonly HarmonyLib.AccessTools.FieldRef<DoorTrigger, bool> DoorOpened = HarmonyLib.AccessTools.FieldRefAccess<DoorTrigger, bool>("amOpend");
+        static readonly HarmonyLib.AccessTools.FieldRef<DoorTrigger, bool> DoorOpened = HarmonyLib.AccessTools.FieldRefAccess<DoorTrigger, bool>(GameCompat.DoorOpenField);
 
         /// <summary>The door target's own door (a DoorTrigger above it or within 1.5 m), null for a fake door.</summary>
         public static DoorTrigger DoorOf(GameObject go)
