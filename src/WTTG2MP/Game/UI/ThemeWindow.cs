@@ -270,28 +270,16 @@ namespace WTTG2MP.Game.UI
         {
             if (syncing || activeSlot == null || wheel == null) return;
             string error;
-            if (!ThemeRuntime.ApplyHex(activeSlot, wheel.PickedColor.RgbHex(), out error))
-            {
-                note = activeSlot.Name + ": " + error;
-                noteError = true;
-                RefreshStatus();
-                return;
-            }
+            if (!ThemeRuntime.ApplyHex(activeSlot, wheel.PickedColor.RgbHex(), out error)) return;
             note = activeSlot.Name + " set to " + activeSlot.Hex + ".";
             noteError = false;
             Sync(false);
         }
 
-        /// <summary>The click or drag on the wheel ended: save the colour, or put the wheel back if the last move was refused.</summary>
+        /// <summary>The click or drag on the wheel ended (also when the window closes mid-drag): save the picked colour.</summary>
         void WheelReleased()
         {
             if (syncing || activeSlot == null || wheel == null) return;
-            if (wheel.PickedColor.RgbHex() != activeSlot.Hex)
-            {
-                wheel.Load(activeSlot.Value);
-                Sync(false);
-                return;
-            }
             Save(activeSlot);
             note = activeSlot.Name + " set to " + activeSlot.Hex + ".";
             noteError = false;
@@ -331,8 +319,8 @@ namespace WTTG2MP.Game.UI
         /// <summary>
         /// Updates swatches, the active row, the preview and (unless focused) the hex fields from the current palette.
         /// The wheel follows the active colour when it was changed elsewhere (a field, Reset), but never while a drag is
-        /// in progress: a refused colour is put back on release, not in the middle of the drag. When the wheel itself set
-        /// the colour its hue and saturation are kept, so dragging down to black and back up returns the same colour.
+        /// in progress, so the drag is not disturbed. When the wheel itself set the colour its hue and saturation are
+        /// kept, so dragging down to black and back up returns the same colour.
         /// </summary>
         void Sync(bool force)
         {

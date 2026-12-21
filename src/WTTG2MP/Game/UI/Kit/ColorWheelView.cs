@@ -208,8 +208,11 @@ namespace WTTG2MP.Game.UI.Kit
 
         void OnDisable()
         {
+            bool wasActive = active;
             active = false;
             drag = ColorWheel.Zone.None;
+            // Closing the window mid-drag still ends the drag, so the live colour is saved instead of lost on restart.
+            if (wasActive && Released != null) Released();
         }
     }
 }

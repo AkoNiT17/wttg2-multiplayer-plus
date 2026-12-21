@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using WTTG2MP.Core.Config;
 using WTTG2MP.Core.State;
@@ -10,15 +9,14 @@ namespace WTTG2MP.Core.Tests
     [CollectionDefinition("ThemePalette", DisableParallelization = true)]
     public class ThemePaletteCollection { }
 
-    /// <summary>The colour settings' slots: distinct keys and built-in colours, hex parsing and set/reset through the Palette fields.</summary>
+    /// <summary>The colour settings' slots: unique keys and built-in defaults, hex parsing and set/reset through the Palette fields.</summary>
     [Collection("ThemePalette")]
     public class ThemeTests
     {
         [Fact]
-        public void Every_slot_has_a_unique_key_and_a_distinct_built_in_colour()
+        public void Every_slot_has_a_unique_key_and_a_built_in_colour()
         {
             var keys = new HashSet<string>();
-            var rgba = new HashSet<int>();
             var groups = new HashSet<string>
             {
                 Palette.GroupAccent, Palette.GroupSurfaces, Palette.GroupButtons, Palette.GroupText,
@@ -32,7 +30,7 @@ namespace WTTG2MP.Core.Tests
                 Assert.False(string.IsNullOrEmpty(s.Name));
                 Assert.False(string.IsNullOrEmpty(s.Hint));
                 Assert.Equal(s.Default.RgbaHex(), s.Value.RgbaHex()); // at load the Palette fields hold their defaults
-                Assert.True(rgba.Add(PackRgba(s.Value)), s.Key + " shares its RGBA colour " + s.Value.RgbaHex() + " with another slot");
+                // R160: slots may share a colour (white, black or any palette colour), so defaults are not required to be distinct
                 Assert.Same(s, Palette.FindSlot(s.Key));
             }
             Assert.Null(Palette.FindSlot("NoSuchColour"));
@@ -180,15 +178,6 @@ namespace WTTG2MP.Core.Tests
                 street.Reset();
             }
             Assert.Equal(before.RgbaHex(), Palette.Marker(MarkerKind.Hacker).RgbaHex());
-        }
-
-        static int PackRgba(UiColor c)
-        {
-            int r = (int)Math.Round(Math.Max(0f, Math.Min(1f, c.R)) * 255f);
-            int g = (int)Math.Round(Math.Max(0f, Math.Min(1f, c.G)) * 255f);
-            int b = (int)Math.Round(Math.Max(0f, Math.Min(1f, c.B)) * 255f);
-            int a = (int)Math.Round(Math.Max(0f, Math.Min(1f, c.A)) * 255f);
-            return (r << 24) | (g << 16) | (b << 8) | a;
         }
     }
 }

@@ -2917,7 +2917,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
   passed explicitly since R160). Changing a slot recolours all tagged graphics of every open layer (and the ghosts'
   world-space name tags), preserving each graphic's own alpha; text shadows and input-field carets have their own slot
   tags too. Any colour is accepted, including one another slot uses. Screens built later read the current Palette.
-- Tests: `ThemeTests` (40 unique keys and distinct built-in colours, set/reset keeping alpha, saved value round trip
+- Tests: `ThemeTests` (40 unique keys and built-in defaults, set/reset keeping alpha, saved value round trip
   through the config and startup load, hex parsing, markers and areas follow their slots). Built and unit-tested; not
   yet run in the game.
 
@@ -2944,9 +2944,15 @@ every console, the Assistant, the director's summary and the rival panel read). 
   Floors 6, Lobby & street 6, Stairs 6).
 - A camera file still holding exactly the untouched 26 defaults of R153 (`CameraTable.DefaultsBeforeFloor8Clone()`) or
   the 24 of 0.15.2 is replaced by the new defaults on load; edited and picked files stay as they are.
+- The cloned camera is added next to "Stairwell" in the anomaly target camera lists (`hall8.doorexit6`,
+  `maintenance.door`, `stairwell.lampstairwellpointlight`), so reports on the floor 8 stairwell targets seen from
+  "Stairs floor 8" are accepted like reports from "Stairwell". The new floor 5 and floor 3 cameras are not added to any
+  target list: the curated table has no doors, lamps, props or spots on those floors, and a check of the survey
+  coordinates and camera views leaves no other camera's target in their picture (not re-measured in the game yet).
 - Tests: defaults count 27, Stairs page 6, every built floor on the Stairs page has exactly one camera, Stairs floor 8 is
-  the same place as Main's Stairwell, the 26-camera file is recognised for the upgrade. Built and unit-tested; the clone
-  has not been looked at in the game yet.
+  the same place as Main's Stairwell, the 26-camera file is recognised for the upgrade,
+  `AnomalyCatalogTests.The_floor_8_stairs_clone_sees_the_same_targets_as_Stairwell` checks the clone's targets and a
+  report from it. Built and unit-tested; the clone has not been looked at in the game yet.
 
 ### R155. The default interface colours are main's again (owner request 21 Dec 2026)
 - The owner asked to set the interface colours back to what they were in main before the theme changes: only the colours.
@@ -2961,8 +2967,9 @@ every console, the Assistant, the director's summary and the rival panel read). 
   white), the first version of the runtime matched a graphic's colour to a slot by RGBA then RGB. That rule is gone:
   R160 passes each graphic's slot explicitly, so slots may share any colour, including white and black, and untinted
   white graphics are never mistaken for a slot.
-- Tests: `ThemeTests` assert every slot's RGBA default is unique, the default values above are main's, and the contrast
-  tests still pass with main's palette. Built and unit-tested; deployed for the owner.
+- Tests: `ThemeTests` assert every slot's key is unique and its built-in default holds at load (defaults may share a
+  colour since R160), the default values above are main's, and the contrast tests still pass with main's palette. Built
+  and unit-tested; deployed for the owner.
 
 ### R158. The interface colour picker: a colour wheel on top of the manual #RRGGBB codes (owner request 21 Dec 2026)
 - The owner asked for an interactive colour selection in the form of a wheel on top of the manual RGB codes. The
@@ -2976,12 +2983,12 @@ every console, the Assistant, the director's summary and the rival panel read). 
   and that the fields stay editable. The window grows by the picker panel (win height 820 units at the 1600x900
   reference; still fits).
 - The wheel edits the active colour live through the same `ThemeRuntime.ApplyHex` as the fields, and the colour is
-  written to wttg2mp.cfg [Theme] once when the click or drag ends (a field is saved as before). Any colour picked on the
-  wheel is accepted, including black and colours another slot uses (R160). A refused value is reported in the status
-  line; the wheel is not reloaded in the middle of a drag, and snaps back to the slot's colour on release if the last
-  move was refused. When the wheel itself set the colour its hue and saturation are kept even at brightness zero (so
-  dragging down to black and back up returns the same colour); a field edit or Reset loads the slot's RGB back into the
-  wheel.
+  written to wttg2mp.cfg [Theme] once when the click or drag ends (a field is saved as before; closing the window
+  mid-drag also ends the drag and saves the colour through `UColorWheel.OnDisable`). Any colour picked on the wheel is
+  accepted, including black and colours another slot uses (R160), so the wheel only produces valid colours and has no
+  refusal path. The wheel is not reloaded in the middle of a drag. When the wheel itself set the colour its hue and
+  saturation are kept even at brightness zero (so dragging down to black and back up returns the same colour); a field
+  edit or Reset loads the slot's RGB back into the wheel.
 - Core: `Core/Ui/ColorWheel` holds the pure maths and textures (HSV <-> RGB with hue wrapping, the wheel constants
   `OuterRadius` 0.49, `InnerRadius` 0.375, `SquareHalf` 0.25, `ZoneAt`, `HueAt`/`HuePoint`, `SquareAt`/`SquarePoint`,
   `RingRgba` hue-ring pixels and `SquareRgba` saturation/brightness pixels). Game: `Kit/UColorWheel`
@@ -3009,12 +3016,17 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - **Saved hex.** `ThemeWindow` saves `PaletteSlot.ConfigValue` and writes `PaletteSlot.Hex` (which already starts with
   `#`) into the hex fields in both `BuildRow` and `Sync`; the field limit no longer cuts off the last digit. Tests:
   `ThemeTests.Saved_theme_value_round_trips_through_the_config_and_startup_load`.
-- **Wheel drag.** `ThemeWindow.Sync` does not reload the wheel while `UColorWheel.Active`; a refused colour is put back
-  on release only, and dragging to black keeps the hue and saturation.
+- **Wheel drag.** `ThemeWindow.Sync` does not reload the wheel while `UColorWheel.Active`; dragging to black keeps the
+  hue and saturation. `ThemeWindow.WheelReleased` always saves the picked colour and the dead refusal/snap-back branch
+  is gone: `WheelChanged` only applies valid hex colours, so a refusal cannot come from the wheel. `UColorWheel.OnDisable`
+  calls `Released` while a drag is active, so closing the window mid-drag still writes the live colour to [Theme].
 - **Once per frame.** `ThemeRuntime.ApplyHex`/`Reset` queue the changed slots and `UiRoot.Update` calls
   `ThemeRuntime.Flush` once per frame. Flush recolours all changed slots in one traversal of each screen's graphics
   (handling graphic, shadow and input field tags together) and calls `Resources.FindObjectsOfTypeAll<GhostLabel>()`
   once per flush.
+- **Tests.** `ThemeTests.Every_slot_has_a_unique_key_and_a_built_in_colour` no longer requires distinct default
+  colours (R160 allows slots to share them); `AnomalyCatalogTests.The_floor_8_stairs_clone_sees_the_same_targets_as_Stairwell`
+  checks that the floor 8 clone lists the same targets as Main's Stairwell and that a report from it is accepted.
 - **Docs.** The old camera count in `README.md`, `docs/building-survey.md` and `docs/release/known-issues.md` is updated
   to 27; the green-theme comments in `Ui.cs` and `Widgets.cs` say orange again; the four damaged UTF-8 lines in
   `docs/decisions.md` are repaired.
