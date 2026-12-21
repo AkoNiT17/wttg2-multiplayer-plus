@@ -15,6 +15,15 @@ namespace WTTG2MP.Core.Protocol
         public float Left;
         /// <summary>Its cue runs: it fires in a moment.</summary>
         public bool Firing;
+        // stored as spot + 1, so a TrapInfo built without one (default 0) has none
+        byte spotPlusOne;
+
+        /// <summary>The cult card's chosen spot (<see cref="CultSpot.None"/>: the game picks; protocol 1.14, appended).</summary>
+        public byte Spot
+        {
+            get { return spotPlusOne == 0 ? CultSpot.None : (byte)(spotPlusOne - 1); }
+            set { spotPlusOne = value == CultSpot.None ? (byte)0 : (byte)(value + 1); }
+        }
     }
 
     /// <summary>
@@ -83,6 +92,13 @@ namespace WTTG2MP.Core.Protocol
                 w.Write(t.Firing);
             }
             w.Write(AutoOn);
+            // protocol 1.14: the traps' cult spots, after everything an older director reads (only when a trap has one)
+            n = Math.Min(Traps.Count, MaxTraps);
+            bool spots = false;
+            for (int i = 0; i < n; i++) if (Traps[i].Spot != CultSpot.None) spots = true;
+            if (!spots) return;
+            w.Write((byte)n);
+            for (int i = 0; i < n; i++) w.Write(Traps[i].Spot);
         }
 
         public void Read(BinaryReader r)
@@ -128,6 +144,17 @@ namespace WTTG2MP.Core.Protocol
                 Traps.Add(t);
             }
             AutoOn = r.BaseStream.Position < r.BaseStream.Length && r.ReadBoolean(); // a protocol 1.9 host has no auto mode
+            if (r.BaseStream.Position >= r.BaseStream.Length) return; // no trap has a cult spot (or a host before 1.14)
+            n = r.ReadByte();
+            if (n > MaxTraps) throw new IOException("too many director trap spots " + n);
+            for (int i = 0; i < n; i++)
+            {
+                byte spot = r.ReadByte();
+                if (i >= Traps.Count) continue;
+                TrapInfo t = Traps[i];
+                t.Spot = spot;
+                Traps[i] = t;
+            }
         }
 
         public bool TryGetCard(DirectorCard c, out CardStatus st)
@@ -272,6 +299,8 @@ namespace WTTG2MP.Core.Protocol
         public DirectorTrigger Trigger;
         /// <summary>The Message card's text (capped at 80 characters), empty otherwise.</summary>
         public string Text = "";
+        /// <summary>The cult card's spawn spot (<see cref="CultSpot.None"/>: the game picks; protocol 1.14, appended).</summary>
+        public byte Spot = CultSpot.None;
 
         public MsgType Type { get { return MsgType.DirectorPlay; } }
 
@@ -281,6 +310,7 @@ namespace WTTG2MP.Core.Protocol
             w.Write((byte)Card);
             w.Write((byte)Trigger);
             w.Write(Text ?? "");
+            w.Write(Spot);
         }
 
         public void Read(BinaryReader r)
@@ -291,6 +321,7 @@ namespace WTTG2MP.Core.Protocol
             Text = r.ReadString();
             // too long is refused by the rules (BadText); keep a little more so the refusal is honest, never unbounded
             if (Text.Length > DirectorDeck.MaxMessage + 1) Text = Text.Substring(0, DirectorDeck.MaxMessage + 1);
+            Spot = r.BaseStream.Position < r.BaseStream.Length ? r.ReadByte() : CultSpot.None; // a director before 1.14 picks none
         }
     }
 
@@ -325,5 +356,69 @@ namespace WTTG2MP.Core.Protocol
         public void Write(BinaryWriter w) { w.Write(On); }
 
         public void Read(BinaryReader r) { On = r.ReadBoolean(); }
+    }
+    /// <summary>
+    /// Host -> director (protocol 1.14, mode B): the game's normal cult spawn spots of this world, for the map's spot pins. Sent
+    /// once a run's world has them and again after every Ready. A director before 1.14 skips it (an unknown type) and never
+    /// picks a spot; a host before 1.14 never sends it, so its director shows no pins.
+    /// </summary>
+    public sealed class DirectorSpotsMsg : IMessage
+    {
+        public const byte FormatVersion = 1;
+        const int MaxRoom = 32;
+
+        public readonly List<CultSpot> Spots = new List<CultSpot>();
+
+        public MsgType Type { get { return MsgType.DirectorSpots; } }
+
+        public void Write(BinaryWriter w)
+        {
+            w.Write(FormatVersion);
+            int n = Math.Min(Spots.Count, CultSpot.MaxSpots);
+            w.Write((byte)n);
+            for (int i = 0; i < n; i++)
+            {
+                CultSpot c = Spots[i];
+                w.Write(c.Index);
+                w.Write(c.Location);
+                string room = c.Room ?? "";
+                w.Write(room.Length > MaxRoom ? room.Substring(0, MaxRoom) : room);
+                w.Write(c.X);
+                w.Write(c.Y);
+                w.Write(c.Z);
+                w.Write((byte)((c.SeePlayer ? 1 : 0) | (c.LookAtPlayer ? 2 : 0) | (c.CheckDistance ? 4 : 0) | (c.HasLookAwayTime ? 8 : 0)));
+                w.Write(c.DistanceThreshold);
+                w.Write(c.LookAwayTime);
+            }
+        }
+
+        public void Read(BinaryReader r)
+        {
+            byte v = r.ReadByte();
+            if (v < 1) throw new IOException("bad director spots version " + v);
+            int n = r.ReadByte();
+            if (n > CultSpot.MaxSpots) throw new IOException("too many cult spots " + n);
+            Spots.Clear();
+            for (int i = 0; i < n; i++)
+            {
+                var c = new CultSpot();
+                c.Index = r.ReadByte();
+                if (c.Index == CultSpot.None) throw new IOException("bad cult spot index");
+                c.Location = r.ReadByte();
+                c.Room = r.ReadString();
+                if (c.Room.Length > MaxRoom) c.Room = c.Room.Substring(0, MaxRoom);
+                c.X = DirectorStateMsg.Finite(r.ReadSingle());
+                c.Y = DirectorStateMsg.Finite(r.ReadSingle());
+                c.Z = DirectorStateMsg.Finite(r.ReadSingle());
+                byte f = r.ReadByte();
+                c.SeePlayer = (f & 1) != 0;
+                c.LookAtPlayer = (f & 2) != 0;
+                c.CheckDistance = (f & 4) != 0;
+                c.HasLookAwayTime = (f & 8) != 0;
+                c.DistanceThreshold = DirectorStateMsg.Finite(r.ReadSingle());
+                c.LookAwayTime = DirectorStateMsg.Finite(r.ReadSingle());
+                Spots.Add(c);
+            }
+        }
     }
 }

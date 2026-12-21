@@ -29,6 +29,8 @@ namespace WTTG2MP.Game
         uint avatarSeq;
         bool readySent;
         double hostTitleSince = -1;
+        LoopbackGuestTransport solo;
+        bool soloReadySent;
 
         public Role Role { get; private set; }
         public ModeId Mode { get; private set; }
@@ -50,6 +52,26 @@ namespace WTTG2MP.Game
         public static double Now { get { return Watch.Elapsed.TotalSeconds; } }
 
         public HostSession Host { get { return host; } }
+
+        /// <summary>
+        /// The solo test (mode B only for now): this process hosts and is its own director, over an in-process connection. The
+        /// player switches between the hacker and the director's console (<see cref="Modes.Director.SoloSwitch"/>).
+        /// </summary>
+        public bool Solo { get { return IsHosting && solo != null; } }
+        /// <summary>Solo: the in-process director is connected (and handshaken).</summary>
+        public bool SoloConnected { get { return Solo && solo.GuestOpen && host.HasGuest; } }
+
+        /// <summary>Solo: the director side sends to the host (false while the connection is not up).</summary>
+        public bool SoloSend(IMessage m)
+        {
+            return SoloConnected && solo.GuestSend(m);
+        }
+
+        /// <summary>Solo: the next message the host sent to its in-process director (null: none).</summary>
+        public IMessage SoloTake()
+        {
+            return solo != null ? solo.TakeForGuest() : null;
+        }
 
         /// <summary>The Steam transport of the current session, null for TCP or no session.</summary>
         public SteamP2PTransport SteamTransport { get { return transport as SteamP2PTransport; } }
@@ -121,6 +143,25 @@ namespace WTTG2MP.Game
         {
             Stop("restart");
             return StartHostOn(new TcpTransport(), port, password, name, mode);
+        }
+
+        /// <summary>The solo test: hosts mode <paramref name="mode"/> with this process as its own guest (no network).</summary>
+        public bool StartHostSolo(string name, ModeId mode)
+        {
+            Stop("restart");
+            var hello = new HelloMsg
+            {
+                ModVersion = Plugin.Version,
+                GameBuildId = GameBridge.GameBuildId,
+                PlayerName = "You (director)",
+                Mode = mode,
+            };
+            var t = new LoopbackGuestTransport(hello);
+            if (!StartHostOn(t, 0, "", name, mode)) return false;
+            solo = t;
+            soloReadySent = false;
+            MpLog.Info("solo test: hosting mode " + mode + " with this process as its own guest");
+            return true;
         }
 
         /// <summary>Hosts over Steam P2P. Who may connect is decided by the Steam lobby (its members are allowed).</summary>
@@ -257,6 +298,7 @@ namespace WTTG2MP.Game
             if (guest != null && guest.IsActive) guest.Leave(reason);
             if (transport != null) transport.Close(); // graceful: a queued Bye is still written
             transport = null;
+            solo = null;
             if (host != null || guest != null) MpLog.Info("session stopped: " + reason);
             host = null;
             guest = null;
@@ -294,6 +336,12 @@ namespace WTTG2MP.Game
             {
                 bool paused = myPhase == GamePhase.Live && GameManager.PauseManager.Paused;
                 host.SetPhase(myPhase, GameBridge.LeetMode, paused);
+                // solo: the in-process director's world is the host's own, live with it (Ready once per world, like FollowHost)
+                if (solo != null)
+                {
+                    if (myPhase != GamePhase.Live) soloReadySent = false;
+                    else if (!soloReadySent && host.HasGuest) soloReadySent = solo.GuestSend(new ReadyMsg());
+                }
             }
             else if (Role == Role.Guest && guest != null && guest.IsConnected)
             {
@@ -398,8 +446,11 @@ namespace WTTG2MP.Game
                     switch (host.State)
                     {
                         case HostState.Listening:
+                            if (solo != null) return "Solo test: starting the in-process director";
                             return ViaSteam ? "Hosting via Steam, waiting for your friend" : "Hosting on port " + transport.ListenPort + ", waiting for a guest";
-                        case HostState.GuestConnected: return "Hosting: " + host.GuestName + " connected" + (host.GuestReady ? " (in game)" : "");
+                        case HostState.GuestConnected:
+                            if (solo != null) return "Solo test (" + Mode + "): " + Plugin.Instance.Cfg.SoloSwitchKey.Value + " switches between the hacker and the director";
+                            return "Hosting: " + host.GuestName + " connected" + (host.GuestReady ? " (in game)" : "");
                         case HostState.GuestLost: return "Hosting: " + host.GuestName + " lost, holding the slot " + (int)host.Slot.SecondsLeft(Now) + " s";
                     }
                 }

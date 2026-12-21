@@ -350,6 +350,7 @@ namespace WTTG2MP.Game
                 l.Add(Field(typeof(HitManManager), f, "host: the danger limit sends the hitman through his own fire window"));
             l.Add(Method(typeof(CultManager), "attemptSpawn", "host: the danger limit sends a cult figure for the hacker's room"));
             l.Add(Field(typeof(CultManager), "normalSpawnLookUp", "host: the cult has a spawn for the hacker's room (gate)"));
+            l.Add(Field(typeof(CultManager), "normalSpawns", "host, mode B: the cult's spawn spots (the director's map pins, a chosen spot)"));
             l.Add(Method(typeof(HackerManager), "triggerHack", "host: the danger limit sends a hacker attack (the VPN still rolls)"));
             l.Add(Property(typeof(HackerManager), "OpenForHacks", "host: a hack may be sent (gate)"));
             l.Add(Property(typeof(GameManager), "HackerManager", "host: the hacker attack's manager"));
@@ -380,6 +381,7 @@ namespace WTTG2MP.Game
                 Prefix = AccessTools.Method(typeof(Cheats.CheatPatches), "BreatherRollPrefix"),
                 Postfix = AccessTools.Method(typeof(Cheats.CheatPatches), "BreatherRollPostfix"),
             });
+            l.Add(Field(typeof(CultManager), "darkSpawns", "host, mode B: the cult's power-cut spawns (the director's map pins, a chosen spot)"));
             l.Add(Field(typeof(CultManager), "normalSpawnTimeStamp", "cheats: no threats holds the cult's window"));
             l.Add(Field(typeof(CultManager), "normalSpawnFireWindowActive", "cheats/escalation: the cult's spawn window"));
             l.Add(Field(typeof(CultManager), "normalSpawnActivated", "cheats/escalation: the game armed the cult's normal spawns"));

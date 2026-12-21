@@ -48,6 +48,54 @@ namespace WTTG2MP.Core.Director
         /// <summary>The auto button's text.</summary>
         public string AutoText { get { return AutoOn ? "AUTO: ON" : "AUTO: OFF"; } }
 
+        /// <summary>The host's cult spawn spots (protocol 1.14; empty from an older host: no pins, the game picks).</summary>
+        public readonly List<CultSpot> Spots = new List<CultSpot>();
+        /// <summary>Counts spot lists received (the map rebuilds its pins on a change).</summary>
+        public int SpotsVersion { get; private set; }
+        /// <summary>The chosen cult spot (<see cref="CultSpot.None"/>: the game picks one in the hacker's room).</summary>
+        public byte Spot { get; private set; } = CultSpot.None;
+
+        /// <summary>The spot a play of the selected card carries: the chosen one for the cult card, none for the others.</summary>
+        public byte AimedSpot { get { return Selected == DirectorCard.Cult ? Spot : CultSpot.None; } }
+
+        public void OnSpots(IList<CultSpot> spots)
+        {
+            Spots.Clear();
+            if (spots != null) Spots.AddRange(spots);
+            SpotsVersion++;
+            CultSpot c;
+            if (Spot != CultSpot.None && !TryGetSpot(Spot, out c)) Spot = CultSpot.None;
+        }
+
+        /// <summary>Chooses a spot for the cult card (the same spot again, or <see cref="CultSpot.None"/>: the game picks).</summary>
+        public void SetSpot(byte index)
+        {
+            CultSpot c;
+            if (index == Spot || index == CultSpot.None || !TryGetSpot(index, out c)) index = CultSpot.None;
+            if (index != Spot && Selected == DirectorCard.Cult) confirmUntil = -1;
+            Spot = index;
+        }
+
+        public bool TryGetSpot(byte index, out CultSpot spot)
+        {
+            foreach (CultSpot c in Spots)
+                if (c.Index == index)
+                {
+                    spot = c;
+                    return true;
+                }
+            spot = default(CultSpot);
+            return false;
+        }
+
+        /// <summary>A spot's name ("#3 Kitchen"; "#3" when the list does not have it, "game picks" for none).</summary>
+        public static string SpotName(IList<CultSpot> spots, byte index)
+        {
+            if (index == CultSpot.None) return "game picks";
+            if (spots != null) foreach (CultSpot c in spots) if (c.Index == index) return c.Name;
+            return CultSpot.Label(index);
+        }
+
         public void OnState(DirectorStateMsg m, double now)
         {
             State = m;
@@ -74,6 +122,9 @@ namespace WTTG2MP.Core.Director
             State = null;
             confirmUntil = -1;
             LastAnswer = null;
+            Spots.Clear();
+            SpotsVersion++;
+            Spot = CultSpot.None;
         }
 
         // ---------------------------------------------------------------- selection
@@ -184,6 +235,7 @@ namespace WTTG2MP.Core.Director
         {
             CardDef d = DirectorDeck.Get(Selected);
             string name = d != null ? d.Name.ToUpperInvariant() : "";
+            if (AimedSpot != CultSpot.None) name += " @ " + SpotName(Spots, AimedSpot).ToUpperInvariant();
             if (Confirming(now)) return "CONFIRM - SEND " + name;
             return Aim == DirectorTrigger.Now ? "SEND " + name : "ARM TRAP: " + name;
         }
@@ -230,7 +282,7 @@ namespace WTTG2MP.Core.Director
         /// The note next to the hacker's marker on the director's map (plan "The director's screen", review L-8): the armed traps
         /// and when they spring; empty without traps.
         /// </summary>
-        public static string MapTrapNote(IList<TrapInfo> traps)
+        public static string MapTrapNote(IList<TrapInfo> traps, IList<CultSpot> spots = null)
         {
             if (traps == null || traps.Count == 0) return "";
             var sb = new System.Text.StringBuilder(traps.Count == 1 ? "TRAP: " : traps.Count + " TRAPS: ");
@@ -238,13 +290,14 @@ namespace WTTG2MP.Core.Director
             {
                 if (i > 0) sb.Append("; ");
                 sb.Append(DirectorDeck.Name(traps[i].Card)).Append(' ').Append(traps[i].Firing ? "FIRING" : DirectorDeck.TriggerText(traps[i].Trigger));
+                if (traps[i].Spot != CultSpot.None) sb.Append(" @ ").Append(SpotName(spots, traps[i].Spot));
             }
             return sb.ToString();
         }
 
-        public static string TrapText(TrapInfo t)
+        public static string TrapText(TrapInfo t, IList<CultSpot> spots = null)
         {
-            return DirectorDeck.Name(t.Card) + " · " + DirectorDeck.TriggerText(t.Trigger) + " · " + (t.Firing ? "FIRING" : t.Left < 0 ? "until his roll" : DirectorText.Clock(t.Left));
+            return DirectorDeck.Name(t.Card) + " · " + DirectorDeck.TriggerText(t.Trigger) + (t.Spot != CultSpot.None ? " @ " + SpotName(spots, t.Spot) : "") + " · " + (t.Firing ? "FIRING" : t.Left < 0 ? "until his roll" : DirectorText.Clock(t.Left));
         }
 
         public string PointsText(double now)
@@ -264,9 +317,9 @@ namespace WTTG2MP.Core.Director
         public int OpenCount { get { return open.Count; } }
         public bool Waiting { get { return open.Count > 0; } }
 
-        public DirectorPlayMsg Play(DirectorCard c, DirectorTrigger t, string text, double now)
+        public DirectorPlayMsg Play(DirectorCard c, DirectorTrigger t, string text, double now, byte spot = CultSpot.None)
         {
-            var m = new DirectorPlayMsg { Id = NextId(), Card = c, Trigger = t, Text = c == DirectorCard.Message ? (text ?? "") : "" };
+            var m = new DirectorPlayMsg { Id = NextId(), Card = c, Trigger = t, Text = c == DirectorCard.Message ? (text ?? "") : "", Spot = c == DirectorCard.Cult ? spot : CultSpot.None };
             open[m.Id] = new KeyValuePair<DirectorPlayMsg, double>(m, now);
             return m;
         }

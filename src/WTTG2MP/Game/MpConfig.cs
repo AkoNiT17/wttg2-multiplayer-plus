@@ -47,6 +47,7 @@ namespace WTTG2MP.Game
         public readonly ConfigEntry<Core.Director.LucasFrom> DirectorLucasFrom;
         public readonly ConfigEntry<Core.Director.HackerCue> DirectorCue;
         public readonly ConfigEntry<bool> DirectorWinner;
+        public readonly ConfigEntry<bool> DirectorShareScreen;
         public readonly ConfigEntry<int> DirectorStartPoints, DirectorCap;
         public readonly ConfigEntry<float> DirectorRegenSeconds, DirectorRespiteLethal, DirectorRespiteAny, DirectorOpeningGrace, DirectorTrapExpiry;
         // Mode D "Hacker vs Hacker" (plan M8 + M9, owner answers of 10 Nov 2026): the host's file decides; locked while the host's game runs.
@@ -56,6 +57,8 @@ namespace WTTG2MP.Game
         public readonly ConfigEntry<int> VersusCoinLoss, VersusNotesLoss, VersusGameThreats, VersusNoCue, VersusCountdown, VersusTipOff;
         public readonly ConfigEntry<string> VersusPrices;
         public readonly ConfigEntry<KeyCode> VersusDeckKey;
+        /// <summary>The solo test (one player, mode B): switches between the hacker and the director's console.</summary>
+        public readonly ConfigEntry<KeyCode> SoloSwitchKey;
 
         public MpConfig()
         {
@@ -112,6 +115,7 @@ namespace WTTG2MP.Game
             DirectorLucasFrom = File.Bind("Director", "LucasFrom", Core.Director.LucasFrom.GameArmed, "Host, mode B: when the director may send Lucas: GameArmed (once the game itself armed him), ThreatsBegun or Anytime.");
             DirectorCue = File.Bind("Director", "HackerCue", Core.Director.HackerCue.Vague, "Host, mode B: the hacker's warning before a deadly card: Vague ('You feel watched...' 3 s before), None or Named.");
             DirectorWinner = File.Bind("Director", "Winner", true, "Host, mode B: the summary card names a winner (the hacker by reaching the ending, the director on a death or TIMES UP).");
+            DirectorShareScreen = File.Bind("Director", "ShareScreen", true, "Host, mode B: the director may watch your PC's screen in the game live (only the game's PC, never your real desktop).");
             DirectorStartPoints = File.Bind("Director", "StartPoints", 3, "Host, mode B: the director's points when the run goes live (0-20).");
             DirectorRegenSeconds = File.Bind("Director", "RegenSeconds", 0f, "Host, mode B: seconds of run time per point (0 = the budget preset's).");
             DirectorCap = File.Bind("Director", "Cap", 0, "Host, mode B: the most points the director can save (0 = the budget preset's).");
@@ -132,6 +136,7 @@ namespace WTTG2MP.Game
             VersusNoCue = File.Bind("Versus", "NoCuePercent", 25, "Host, mode D: the share of deadly attacks that come without any sign (0-100).");
             VersusTipOff = File.Bind("Versus", "TipOffPercent", 50, "Host, mode D: the police tip-off. The rival's trace time stays; the roll at its end hits with the network's chance plus this share of the rest (0-100; 50: a 30% network rolls 65%).");
             VersusDeckKey = File.Bind("Versus", "DeckKey", KeyCode.F5, "Mode D: opens and closes the attack window (Rival.exe) in a race.");
+            SoloSwitchKey = File.Bind("Solo", "SwitchKey", KeyCode.F4, "Solo test (the F8 menu's Solo test button, mode Director): switches between playing the hacker and the director's console.");
             VersusPrices = File.Bind("Versus", "Prices", new Core.Versus.VersusPrices().Format(), "Host, mode D: the attack prices in DOS coins (card=coins, comma separated; cards left out keep their default).");
             VersusSeedTimeout = File.Bind("Versus", "SeedTimeout", 20f, "Host, mode D: the guest waits this long (seconds after the host's world is live) for the host's web before it makes its own.");
             VersusCountdown = File.Bind("Versus", "CountdownSeconds", 3, "Host, mode D: the countdown before GO (0-10).");

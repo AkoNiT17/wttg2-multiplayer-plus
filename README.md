@@ -180,6 +180,7 @@ the password there is not encryption, so use it only inside a VPN such as Tailsc
 
 | Key | What it does |
 |---|---|
+| **F4** | Director solo test: switches between playing the hacker and the director's console. |
 | **F5** | Hacker vs Hacker: opens the attack window "Rival.exe". |
 | **F6** | Opens or closes the Assistant window (every mode, single player, title screen). |
 | **F7** | Guard: hides or shows the hacker feed. Hacker vs Hacker: hides or shows the rival panel. |
@@ -188,8 +189,13 @@ the password there is not encryption, so use it only inside a VPN such as Tailsc
 
 Operator console: **1-9** cameras, **PageUp/PageDown** pages, **M** map or hacker's PC, **R** report an anomaly, **Tab**
 reference frame (Calm and Normal). Director deck: **Q-P** cards 1-10, **Enter** send, **Backspace** cancel a trap, **A**
-robot director. Extras: **F10** adds your current view as an operator camera, **F11** a debug overlay. Every key can be
+robot director, **V** watch the hacker's PC screen (the host can switch this off: `ShareScreen`). Extras: **F10** adds your current view as an operator camera, **F11** a debug overlay. Every key can be
 changed in `BepInEx\config\wttg2mp.cfg`.
+
+**Solo test (Director):** pick Director in the F8 panel and press **Solo test** (or start the game with `-mp-solo`). Your
+game hosts with itself as the director, with no network and no friend needed. Start a New Game, then **F4** switches to
+the director's console and back. The night keeps running while you are on the console, and the hacker stands still. If
+the hacker dies, you are switched back to the hacker.
 
 ## Known issues
 

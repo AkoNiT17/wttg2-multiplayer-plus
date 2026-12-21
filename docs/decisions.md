@@ -2795,3 +2795,47 @@ every console, the Assistant, the director's summary and the rival panel read). 
   "the rival is offline"): a decision for the owner, not a bug. Kept as it is for now: a status always says why a card cannot be played, so
   refusals are not a mystery and cost nothing; blurring the gear and network reasons to "not available now" is a small change if the owner
   wants Q6 b to cover the window too.
+
+## The director picks the cult's spawn spot (20 Dec 2026, protocol 1.14)
+
+### R141. Cult (Noir) at a spot the director chooses (owner answers 20 Dec 2026)
+- The game keeps its normal cult spawns in `CultManager.normalSpawns` (a `CultSpawnDefinition` each: its room, position, rotation and
+  `SeePlayer`/`LookAtPlayer`/`CheckDistance`/`LookAwayTime`); `attemptSpawn` picks one at random of the hacker's room. With the cult card
+  selected, the director's map now shows these spots as numbered pins (fanned out where the side section puts several on one point); a
+  click picks one, a second click or ANY lets the game pick as before. The deck's SPOT row names the spot and how the figure behaves there.
+- Owner answers: (1) sent now, the spot must be in the hacker's room (`SpotElsewhere` otherwise, also when he left it during the cue: the
+  card is refunded); armed as a trap, any spot (the trigger says when, the spot where; the hacker's room needs no spawn of its own).
+  (2) The triggers are unchanged. (3) A spot costs nothing extra. (4) The robot director never picks one (the game does).
+- Host: `Escalation.FireCultAt` does what `attemptSpawn`'s spawn branch does (the mutex, `LockedOut`, `LockSave`) and invokes that one
+  definition, power on or off. A spot in another room is safe: the spawner's own end holds (60 s unseen, looked away from, the balcony door).
+  The Fired event's detail names the spot and the hacker's room.
+- Wire (1.14): `DirectorSpots` (0x84, host -> director, mode B, after each Ready) lists the spots by their index in `normalSpawns`; the
+  spot is appended to `DirectorPlay` and, only when a trap has one, to `DirectorState`'s traps. A 1.13 director never gets the list and so
+  never picks a spot; a 1.13 host never sends it, so its director shows no pins. Mode B's required guest minor stays 11. Mode D ignores
+  spots.
+- Smoke checks (director guest): `cult_spots_arrive`, `cult_spot_pin_click_picks_it`, `cult_spot_elsewhere_refused_now`,
+  `cult_comes_at_the_chosen_spot`. Core tests: `CultSpotTests`.
+
+### R142. The game's dark cult spawns are playable spots too (owner answer 21 Dec 2026; changes R56 and R117 for a chosen spot)
+- The 7 dark spawns (`CultManager.darkSpawns`: 3 main room, bathroom, balcony, stairway, hallway 8) are now read. They raise the same two
+  events as the normal ones, so the spawner, the 60 s end, the look-away (10 s) and `DeSpawn` are the same. What differs is the place:
+  they stand in the middle of the rooms and strike at 2-3 m, and none waits to see the hacker first.
+- They are spots `CultSpot.DarkBase` (64) + index, named D1-D7, with red pins; the wire format and the rules are the normal spots'
+  (sent now: the hacker's room; a trap: anywhere). They play with the power on or off. The game's own pick ("ANY"), the robot, the
+  danger limit and the cheats still never use one.
+- Measured in the scene: no spot reaches the desk (the seated camera is 3.85 m from `MainRoomDarkSpawn2`, which strikes at 2.5 m). A close
+  jump there would be unseen, because the main camera is off while the hacker uses the PC. In the bathroom (D4 strikes at 3 m) there may be no
+  time to react.
+- Smoke check: `cult_dark_spots_arrive`.
+
+### R143. The director watches the hacker's PC screen (owner request 21 Dec 2026, protocol 1.14)
+- Key V or WATCH HIS SCREEN in the PC tab opens it over the camera picture. `PcScreenWatch` (0x8B) is repeated every 2 s while it is open; the
+  host stops 7 s after the last one, so nothing is captured while nobody watches.
+- Host (`PcScreenHost`): an image effect on the computer camera (`ScreenTap`), on for one frame per picture, copies the finished picture
+  whether the camera draws to the monitor's texture or to the screen. It is shrunk to at most 1280 wide and read with `AsyncGPUReadback`
+  (else `ReadPixels`), up to 5 times a second. Only the game's PC is captured, never the real desktop.
+- `PcScreen` (0x85) carries only the changed 32 px tiles (Core `ScreenTiler`), at most 192 per message, as one JPEG atlas. A whole new page
+  takes about five messages. The pictures are held to 150 KB/s on average. The cursor is a hardware cursor, so its position is sent.
+- `Director.ShareScreen` (host, default on) switches it off. The hacker gets no sign that he is watched.
+- Smoke checks: `pc_screen_arrives`, `pc_screen_closes`. Core tests: `ScreenTilesTests`. Not yet run in the game.
+

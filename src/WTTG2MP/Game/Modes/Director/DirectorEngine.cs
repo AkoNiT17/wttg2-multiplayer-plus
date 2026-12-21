@@ -79,6 +79,11 @@ namespace WTTG2MP.Game.Modes.Director
         byte[] lastState;
         int breatherWinsSeen;
         string clockText = "";
+        // the world's cult spawn spots (protocol 1.14): read once the cult manager exists, sent to the director (mode B)
+        List<CultSpot> cultSpots;
+        byte[] cultSpotRooms;
+        bool cultSpotsSent;
+        double cultSpotsTriedAt = -10;
 
         /// <summary>Smoke: the hacker's location and "at the PC" for the triggers (the game rewrites PlayerLocation every frame).</summary>
         public static PLAYER_LOCATION? ForceLocation;
@@ -117,6 +122,7 @@ namespace WTTG2MP.Game.Modes.Director
         public void OnPeerReady()
         {
             needState = true;
+            cultSpotsSent = false;
         }
 
         public void Handle(IMessage msg)
@@ -182,6 +188,7 @@ namespace WTTG2MP.Game.Modes.Director
                 if (hold && !CheatCenter.NoThreats) CheatActions.HoldTimers(false, false); // the game's own police trace runs (owner answer 7 Nov 2026)
             }
 
+            if (!f.KnockedOut) ReadCultSpots();
             DirectorWorld w = f.KnockedOut ? KnockedOutWorld(here) : ReadWorld(paused, here);
             // a roll the armed breather won ends his trap first; then the cheats' flag follows the trap list
             if (CheatPatches.BreatherWins > breatherWinsSeen)
@@ -254,6 +261,10 @@ namespace WTTG2MP.Game.Modes.Director
             // a new run starts with the director at the deck (auto mode is per run)
             robot = new DirectorRobot(SmokeRobotSeed ?? Environment.TickCount);
             breatherWinsSeen = CheatPatches.BreatherWins;
+            cultSpots = null;
+            cultSpotRooms = null;
+            cultSpotsSent = false;
+            cultSpotsTriedAt = -10;
             Lines.Clear();
             CheatPatches.BreatherMayWin = () => run != null && run.BreatherMayWin(ReadWorld(GamePaused, true), clock.Now);
             MpLog.Info(opts.Tag + ": a new run (" + st.Describe() + ")");
@@ -269,6 +280,8 @@ namespace WTTG2MP.Game.Modes.Director
             ForceLocation = null;
             ForceAtPc = null;
             run = null;
+            cultSpots = null;
+            cultSpotRooms = null;
         }
 
         /// <summary>The run's end from the game's own end: the ending, a death, "TIMES UP!" or the host leaving.</summary>
@@ -320,6 +333,31 @@ namespace WTTG2MP.Game.Modes.Director
             return new DirectorWorld { Live = true, MutexIdle = true, PowerOn = true, KnockedOut = true, DirectorHere = here, PlaceName = "" };
         }
 
+        /// <summary>The world's cult spawn spots, once (tried again each second while the world has no cult manager yet).</summary>
+        void ReadCultSpots()
+        {
+            if (cultSpots != null) return;
+            double real = MpSession.Now;
+            if (real - cultSpotsTriedAt < 1.0) return;
+            cultSpotsTriedAt = real;
+            try
+            {
+                List<CultSpot> l = Escalation.ReadCultSpots();
+                if (l.Count == 0) return;
+                var rooms = new byte[l[l.Count - 1].Index + 1];
+                for (int i = 0; i < rooms.Length; i++) rooms[i] = CultSpot.None; // a missing definition is no spot (BadSpot)
+                foreach (CultSpot c in l) rooms[c.Index] = c.Location;
+                cultSpots = l;
+                cultSpotRooms = rooms;
+                cultSpotsSent = false;
+                MpLog.Info(opts.Tag + ": " + l.Count + " cult spawn spots in this world");
+            }
+            catch (Exception e)
+            {
+                MpLog.Warn(opts.Tag + ": could not read the cult's spawn spots: " + e.Message);
+            }
+        }
+
         DirectorWorld ReadWorld(bool paused, bool here)
         {
             ThreatGates g = Escalation.ReadGates();
@@ -345,6 +383,8 @@ namespace WTTG2MP.Game.Modes.Director
             };
             PLAYER_LOCATION loc = ForceLocation ?? StateManager.PlayerLocation;
             w.Place = CoopRules.PlaceOf((byte)loc);
+            w.Location = (byte)loc;
+            w.CultSpotRooms = cultSpotRooms;
             w.PlaceName = loc.ToString();
             w.CultSpawnHere = ForceLocation.HasValue ? Escalation.CultSpawnAt(loc) : g.CultSpawnHere;
             double left;
@@ -356,6 +396,7 @@ namespace WTTG2MP.Game.Modes.Director
         /// <summary>A card's game call (the cheats' entry points, R72); false with the game's reason when it refused.</summary>
         bool RunCard(DirectorCard card, DirectorTrigger trigger, string text, out string detail)
         {
+            byte spot = run != null ? run.FiringSpot : CultSpot.None;
             detail = null;
             if (SmokeFailNext)
             {
@@ -378,7 +419,10 @@ namespace WTTG2MP.Game.Modes.Director
                 case DirectorCard.Blackout: return CheatActions.Run(CheatId.Blackout, 0, out detail);
                 case DirectorCard.Hack: return CheatActions.Run(CheatId.HackAttack, 0, out detail);
                 case DirectorCard.Trace: return opts.PoliceTipOff ? CheatActions.PoliceTipOffCheck(out detail) : CheatActions.Run(CheatId.PoliceTrace, 0, out detail);
-                case DirectorCard.Cult: return CheatActions.Run(CheatId.Cult, 0, out detail);
+                case DirectorCard.Cult:
+                    // a chosen spot (protocol 1.14): that definition, wherever the hacker is (the rules checked "now" against his room)
+                    if (spot != CultSpot.None) return Escalation.FireCultAt(spot, out detail);
+                    return CheatActions.Run(CheatId.Cult, 0, out detail);
                 case DirectorCard.Lucas: return CheatActions.Run(CheatId.Hitman, 0, out detail);
                 case DirectorCard.DollMaker: return CheatActions.DollMakerCard(out detail); // never releases him (L-4)
                 case DirectorCard.Wake:
@@ -411,7 +455,7 @@ namespace WTTG2MP.Game.Modes.Director
             {
                 byte trap = 0;
                 // the robot has the deck while auto mode is on (it plays by the same Play below, so the rules are one)
-                DirectorVerdict v = robot.On ? DirectorVerdict.No(DirectorReason.AutoMode, null) : run.Play(play.Card, play.Trigger, play.Text, w, now, events, out trap);
+                DirectorVerdict v = robot.On ? DirectorVerdict.No(DirectorReason.AutoMode, null) : run.Play(play.Card, play.Trigger, play.Text, w, now, events, out trap, false, opts.ModeB ? play.Spot : CultSpot.None); // mode D has no spots
                 if (v.Accepted) Plays++;
                 else Refused++;
                 link.Send(new DirectorResultMsg
@@ -514,6 +558,12 @@ namespace WTTG2MP.Game.Modes.Director
         void SendState(DirectorWorld w, double now)
         {
             if (!link.Ready() || run == null) return;
+            if (opts.ModeB && !cultSpotsSent && cultSpots != null)
+            {
+                var sm = new DirectorSpotsMsg();
+                sm.Spots.AddRange(cultSpots);
+                if (link.Send(sm)) cultSpotsSent = true;
+            }
             double real = MpSession.Now;
             if (!needState && real - lastStateAt < StateInterval) return;
             var m = new DirectorStateMsg
@@ -533,7 +583,7 @@ namespace WTTG2MP.Game.Modes.Director
             };
             foreach (CardDef d in DirectorDeck.All) m.Cards.Add(run.Status(d.Card, w, now));
             foreach (DirectorTrap t in run.Traps)
-                if (t.IsTrap) m.Traps.Add(new TrapInfo { Id = t.Id, Card = t.Card, Trigger = t.Trigger, Left = (float)t.Left(now, run.Settings.TrapExpiry), Firing = t.Pending });
+                if (t.IsTrap) m.Traps.Add(new TrapInfo { Id = t.Id, Card = t.Card, Trigger = t.Trigger, Left = (float)t.Left(now, run.Settings.TrapExpiry), Firing = t.Pending, Spot = t.Spot });
             byte[] bytes = Codec.Encode(m);
             if (!needState && lastState != null && Same(bytes, lastState)) return;
             if (!link.Send(m)) return;

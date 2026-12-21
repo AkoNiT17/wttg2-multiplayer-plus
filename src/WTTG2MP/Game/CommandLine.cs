@@ -8,6 +8,7 @@ namespace WTTG2MP.Game
     ///   -mp-smoke=&lt;scenario&gt;     run an in-game smoke scenario and quit (load, newgame, pair-host, pair-guest)
     ///   -mp-autohost=&lt;port&gt;      host as soon as the title screen is up
     ///   -mp-autojoin=&lt;host:port&gt; join as soon as the title screen is up
+    ///   -mp-solo                 the solo test (mode Director) as soon as the title screen is up: one player, hacker and director
     ///   -mp-name=&lt;name&gt;          player name for this process
     ///   -mp-password=&lt;pw&gt;        password for autohost/autojoin
     ///   -mp-nosave               never write or delete the save file in this process (smoke hosts)
@@ -31,6 +32,7 @@ namespace WTTG2MP.Game
         public string Name;
         public string Password;
         public bool NoSave;
+        public bool Solo;
         public bool AllowSecondInstance;
         public bool TraceThreats;
         public float SoakMinutes;
@@ -117,6 +119,7 @@ namespace WTTG2MP.Game
                 }
                 else if (TryValue(a, "-mp-soak-minutes", out v)) float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out c.SoakMinutes);
                 else if (string.Equals(a, "-mp-nosave", StringComparison.OrdinalIgnoreCase)) c.NoSave = true;
+                else if (string.Equals(a, "-mp-solo", StringComparison.OrdinalIgnoreCase)) c.Solo = true;
                 else if (string.Equals(a, "-mp-allow-second-instance", StringComparison.OrdinalIgnoreCase)) c.AllowSecondInstance = true;
                 else if (string.Equals(a, "-mp-trace-threats", StringComparison.OrdinalIgnoreCase)) c.TraceThreats = true;
             }

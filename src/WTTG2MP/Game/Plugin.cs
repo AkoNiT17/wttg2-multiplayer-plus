@@ -47,6 +47,8 @@ namespace WTTG2MP.Game
         internal Modes.Guard.CoopGuest CoopGuest;
         internal Modes.Director.DirectorHost DirectorHost;
         internal Modes.Director.DirectorGuest DirectorGuest;
+        /// <summary>The solo test (mode B): one player switches between the hacker and the director.</summary>
+        internal Modes.Director.SoloSwitch Solo;
         /// <summary>Mode D "Hacker vs Hacker": the race on this side (both roles; plan M8 + M9).</summary>
         internal Modes.Versus.VersusSide Versus;
         /// <summary>The smoke's override of the host's "guard death ends the run" (null: the config / command line).</summary>
@@ -103,8 +105,10 @@ namespace WTTG2MP.Game
             CoopGuest = new Modes.Guard.CoopGuest(Toasts);
             DirectorHost = new Modes.Director.DirectorHost(Toasts, () => DirectorSettingsNow);
             DirectorGuest = new Modes.Director.DirectorGuest();
+            Solo = new Modes.Director.SoloSwitch(Toasts);
             Versus = new Modes.Versus.VersusSide(Session, Toasts, () => VersusSettingsNow);
-            OperatorGuest.DirectorSource = () => Session.Role == Role.Guest && Session.Mode == ModeId.Director;
+            OperatorGuest.DirectorSource = () => (Session.Role == Role.Guest || Session.Solo) && Session.Mode == ModeId.Director;
+            OperatorGuest.SoloSource = () => Solo.DirectorView;
             OperatorGuest.GuardDownSource = () => CoopGuest.ConsoleView;
             OperatorGuest.GuardDownText = () => "GUARD DOWN" + (string.IsNullOrEmpty(CoopGuest.Life.KilledBy) ? "" : " (" + CoopGuest.Life.KilledBy + ")")
                 + " - BACK IN " + Core.Rules.GuardLife.Countdown(CoopGuest.Life.SecondsLeft(MpSession.Now));
@@ -207,6 +211,8 @@ namespace WTTG2MP.Game
                 CoopHost.Update(Session, HostSync);
                 AnomalyHost.Update(Session, HostSync, OperatorHost);
                 DirectorHost.Update(Session, HostSync, OperatorHost);
+                Solo.Update(Session, OperatorHost, Ghosts);
+                Solo.Pump(Session, OperatorGuest, DirectorGuest, Ghosts);
                 Versus.Update(HostSync, OperatorHost);
                 SyncAnomalySettings();
                 Cheats.Update();
@@ -223,7 +229,8 @@ namespace WTTG2MP.Game
                 AssistantPanel.Update(GuestMirror.MirrorWorld);
                 Steam.SteamP2PTransport.Housekeeping();
                 SteamLobby.Update();
-                Ghosts.Update(MpSession.Now, Session.PeerConnected || Session.Active, Session.PeerName, Session.Role == Role.Guest);
+                // the solo test's "other player" is the hacker itself (its model for the director's cameras)
+                Ghosts.Update(MpSession.Now, Session.PeerConnected || Session.Active, Session.Solo ? Lobby.EffectiveName : Session.PeerName, Session.Role == Role.Guest || Session.Solo);
                 Lobby.Update();
                 CheatPanel.Update();
                 VersusDeck.Update();
@@ -389,7 +396,12 @@ namespace WTTG2MP.Game
         void AutoStart()
         {
             if (autoDone || GameBridge.Phase != GamePhase.Title) return;
-            if (Args.AutoHostPort > 0)
+            if (Args.Solo)
+            {
+                autoDone = true;
+                Session.StartHostSolo(Lobby.EffectiveName, ModeId.Director);
+            }
+            else if (Args.AutoHostPort > 0)
             {
                 autoDone = true;
                 Session.StartHost(Args.AutoHostPort, Args.Password ?? Cfg.HostPassword.Value, Lobby.EffectiveName, Args.Mode ?? Cfg.Mode.Value);

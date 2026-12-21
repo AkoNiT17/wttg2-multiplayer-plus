@@ -114,6 +114,9 @@ namespace WTTG2MP.Core.Protocol
                 case MsgType.DirectorResult: return new DirectorResultMsg();
                 case MsgType.DirectorEvent: return new DirectorEventMsg();
                 case MsgType.DirectorSummary: return new DirectorSummaryMsg();
+                case MsgType.DirectorSpots: return new DirectorSpotsMsg();
+                case MsgType.PcScreen: return new PcScreenMsg();
+                case MsgType.PcScreenWatch: return new PcScreenWatchMsg();
                 case MsgType.DirectorPlay: return new DirectorPlayMsg();
                 case MsgType.DirectorCancel: return new DirectorCancelMsg();
                 case MsgType.DirectorAuto: return new DirectorAutoMsg();

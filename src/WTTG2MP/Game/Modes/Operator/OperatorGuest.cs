@@ -81,6 +81,7 @@ namespace WTTG2MP.Game.Modes.Operator
         /// </summary>
         public Rect? Picture { get; set; }
         float fovBefore = 60f;
+        bool occlusionBefore = true;
         readonly ViewLods viewLods = new ViewLods();
         /// <summary>The hacker's-eye post-processing of the main camera, off while the console shows a CCTV picture.</summary>
         readonly List<Behaviour> postFx = new List<Behaviour>();
@@ -134,6 +135,18 @@ namespace WTTG2MP.Game.Modes.Operator
         /// </summary>
         public bool DirectorView { get { return DirectorSource != null && DirectorSource(); } }
         public Func<bool> DirectorSource;
+
+        /// <summary>
+        /// The solo test (<see cref="MpSession.Solo"/>): the player wants the director's console now (else the hacker plays). The
+        /// console then shows the host's own world: it renders through a camera of its own (the game's main camera stays the
+        /// hacker's eyes: the player's location, the doors and the cult measure it) and gives the controls back when it closes.
+        /// </summary>
+        public Func<bool> SoloSource;
+        /// <summary>The console is on as the solo test (own camera, the hacker's locks saved).</summary>
+        public bool SoloEngaged { get { return Engaged && soloLocks != null; } }
+        PlayerLocks soloLocks;
+        Camera soloEye;
+        int soloEyeMask;
         /// <summary>The guard-down banner text ("GUARD DOWN (KILLED) - BACK IN 0:42").</summary>
         public Func<string> GuardDownText;
         string GuardDownBanner { get { return GuardDownText != null ? GuardDownText() : "GUARD DOWN"; } }
@@ -408,35 +421,52 @@ namespace WTTG2MP.Game.Modes.Operator
                 return;
             }
             // Once on, the console stays for the rest of this world, also if the session ends (like the mirror world).
+            // The solo test's console comes and goes with the player's switch (its data stays while the hacker plays).
+            bool solo = s.Solo;
             bool guardDown = s.Mode == ModeId.Guard && s.Role == Role.Guest && gm.MirrorWorld && GuardDownView;
-            bool console = (s.Mode == ModeId.Operator || s.Mode == ModeId.Director) && s.Role == Role.Guest && gm.MirrorWorld;
+            bool console = solo ? SoloSource != null && SoloSource()
+                : (s.Mode == ModeId.Operator || s.Mode == ModeId.Director) && s.Role == Role.Guest && gm.MirrorWorld;
+            if (SoloEngaged && !console)
+            {
+                if (solo) ViewOff();
+                else Disengage(); // the solo session ended
+                return;
+            }
             if (!Engaged && !console && !guardDown) return;
             if (!wasLive)
             {
                 wasLive = true;
                 liveSince = Time.realtimeSinceStartup;
             }
-            Connected = s.Guest != null && s.Guest.IsConnected;
+            Connected = solo ? s.SoloConnected : s.Guest != null && s.Guest.IsConnected;
             if (Connected != wasConnected)
             {
                 if (Engaged) Add(Connected ? "Connected to the host" : "Connection to the host lost, reconnecting...", !Connected);
                 if (Connected) anomalies.Reconnected();
                 wasConnected = Connected;
             }
-            HostWorld = gm.Mirror.HasSnapshot ? gm.Mirror.Target : null;
+            HostWorld = solo ? (Plugin.Instance.HostSync.HasWorld ? Plugin.Instance.HostSync.Current : null)
+                : gm.Mirror.HasSnapshot ? gm.Mirror.Target : null;
             if (HostWorld != null) LogWorldChanges(HostWorld);
             foreach (RequestMsg r in tracker.Expire(MpSession.Now))
                 Add(Capital(RequestValidator.ActionText(r.Action)) + ": " + RequestValidator.Describe(RequestReason.NoAnswer), false);
 
             if (!Engaged)
             {
+                if (solo)
+                {
+                    Engage(true); // the switch already waited for a settled player
+                    return;
+                }
                 PLAYER_STATE ps = StateManager.PlayerState;
                 bool settled = ps != PLAYER_STATE.STAGING && ps != PLAYER_STATE.BUSY;
                 if (settled || guardDown || Time.realtimeSinceStartup - liveSince > EngageAfter) Engage();
                 return;
             }
             if (Time.realtimeSinceStartup - lastRelock > 1f) Relock();
-            if (lightLabels.Count != gm.Objects.Lights.Count) BuildLightLabels(gm);
+            if (!solo) LeavePc();
+            WorldObjects objects = solo ? Plugin.Instance.HostSync.Objects : gm.Objects;
+            if (lightLabels.Count != objects.Lights.Count) BuildLightLabels(objects);
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
             UpdateFeeds();
@@ -489,10 +519,12 @@ namespace WTTG2MP.Game.Modes.Operator
         {
             var raw = new List<MapMarker>();
             if (HostAvatar != null) MapMarkers.Add(raw, map, MarkerKind.Hacker, "Hacker", HostAvatar.Head.X, HostAvatar.Head.Y, HostAvatar.Head.Z, HostAvatar.Location);
-            ThreatActorsGuest actors = Plugin.Instance.ActorsGuest;
+            // the solo test shows the host's own actors (the guest's mirror ones are not used)
+            ActorRegistry actors = SoloEngaged ? (Plugin.Instance.ActorsHost != null ? Plugin.Instance.ActorsHost.Registry : null)
+                : Plugin.Instance.ActorsGuest != null ? Plugin.Instance.ActorsGuest.Registry : null;
             byte enemy = HostWorld != null ? HostWorld.EnemyState : ThreatBoard.EnemyIdle;
             if (actors != null)
-                foreach (ActorDef d in actors.Registry.All)
+                foreach (ActorDef d in actors.All)
                 {
                     MarkerKind k;
                     if (!MapMarkers.KindOfActor(d.Id, out k) || !MapMarkers.ThreatLive(k, enemy, threats.IsActive(MapMarkers.ThreatOf(k))) || !Shown(d)) continue;
@@ -565,16 +597,34 @@ namespace WTTG2MP.Game.Modes.Operator
             main.fieldOfView = fov;
         }
 
-        void Engage()
+        void Engage(bool solo = false)
         {
-            if (!CameraManager.Get(CAMERA_ID.MAIN, out main) || main == null)
+            Camera eye;
+            if (!CameraManager.Get(CAMERA_ID.MAIN, out eye) || eye == null)
             {
                 main = null;
                 return;
             }
+            if (solo)
+            {
+                // the host's real world: the game's main camera stays with the hacker (only drawing nothing while the console
+                // covers the screen), the big view is a camera of its own above every game camera (also the PC's)
+                soloLocks = PlayerLocks.Save();
+                soloEye = eye;
+                soloEyeMask = eye.cullingMask;
+                var go = new GameObject("WTTG2MP_SoloView");
+                main = go.AddComponent<Camera>();
+                main.CopyFrom(eye);
+                main.targetTexture = null;
+                main.depth = 100f;
+                main.enabled = true;
+                eye.cullingMask = 0;
+            }
+            else main = eye;
             List<AnchorSpec> anchors = CameraAnchors.Load();
+            int keep = board.Count == anchors.Count ? board.Selected : 0; // the solo test comes back to the camera it left
             board = new CameraBoard(anchors);
-            board.Select(0);
+            board.Select(keep);
             shownPage = -1;
             cameraIcons = map.CameraIcons(anchors);
             controllers.Clear();
@@ -589,16 +639,14 @@ namespace WTTG2MP.Game.Modes.Operator
             {
                 MpLog.Warn("operator: could not hide the crosshair: " + e.Message);
             }
+            if (!solo) LeavePc();
             fovBefore = main.fieldOfView;
-            // The big view is a CCTV camera, not the hacker's eye: without the game's post-processing layer (grading, exposure,
-            // film grain, TAA) it looks like the camera's feed, the picture the anomalies' visibility is measured on (review M-2).
-            postFx.Clear();
-            foreach (Behaviour b in main.GetComponents<Behaviour>())
-                if (b != null && b.enabled && b.GetType().Name == "PostProcessLayer")
-                {
-                    b.enabled = false;
-                    postFx.Add(b);
-                }
+            // The game's baked occlusion data is made for the hacker's eye height inside the rooms; from a CCTV spot (in a
+            // ceiling corner, over the stairwell) it culls dynamic renderers wrongly: a cult figure the hacker sees was missing
+            // from the big view or drawn against the wrong walls. The feed camera has it off for the same reason (FeedRig).
+            occlusionBefore = main.useOcclusionCulling;
+            main.useOcclusionCulling = false;
+            GameEffectsOff(); // also from Relock above; ViewOff gives them back
             main.transform.SetParent(null, true);
             nightVision.Build();
             nightVision.AttachMain(main);
@@ -612,31 +660,95 @@ namespace WTTG2MP.Game.Modes.Operator
             wasConnected = true;
             LateUpdate();
             MpLog.Info("operator console on: " + anchors.Count + " cameras on " + board.PageCount + " pages, thumbnails " + feeds.ThumbWidth + "x" + feeds.ThumbHeight
-                + " (" + (feeds.TextureBytes / 1024) + " KB), night vision " + (nightVision.Available ? "ready" : nightVision.Problem) + ", post-processing layers off " + postFx.Count + ", player locked (" + StateManager.PlayerState + "), " + controllers.Count + " controllers");
+                + " (" + (feeds.TextureBytes / 1024) + " KB), night vision " + (nightVision.Available ? "ready" : nightVision.Problem) + ", game image effects off " + postFx.Count + ", player locked (" + StateManager.PlayerState + "), " + controllers.Count + " controllers");
             Add(GuardDownView ? "You are down: the cameras until the respawn (" + anchors.Count + " cameras)"
+                : solo ? "Solo test: director console on (" + anchors.Count + " cameras), " + Plugin.Instance.Cfg.SoloSwitchKey.Value + " back to the hacker"
                 : DirectorView ? "Director console on (" + anchors.Count + " cameras): the deck is on the right" : "Operator console on (" + anchors.Count + " cameras)", GuardDownView);
+        }
+
+        /// <summary>
+        /// The console's player must not sit at the PC: computerController.TakeControl makes the PC camera the master (it draws
+        /// the desktop full screen and switches the main camera, the big view, off). That happens when the player was at the PC
+        /// when the console engaged (COMPUTER counts as settled) or a click on the monitor finished its desk tween afterwards.
+        /// Not in the solo test: there the PC is the hacker's own.
+        /// </summary>
+        void LeavePc()
+        {
+            computerController at = computerController.Ins;
+            if (at == null || !at.Active) return;
+            try
+            {
+                if (GameManager.InteractionManager != null) GameManager.InteractionManager.LockInteraction();
+                at.LoseControl(); // the PC camera back to its RenderTexture, the main camera on
+                if (LookUp.DesktopUI != null && LookUp.DesktopUI.DesktopGraphicRaycaster != null) LookUp.DesktopUI.DesktopGraphicRaycaster.enabled = false;
+                if (main != null) main.enabled = true;
+                MpLog.Info("operator: the console's player was at the PC; PC camera released, big view back");
+            }
+            catch (Exception e)
+            {
+                MpLog.Warn("operator: could not leave the PC: " + e.Message);
+            }
+        }
+
+        static readonly Dictionary<Type, bool> effectTypes = new Dictionary<Type, bool>();
+
+        /// <summary>
+        /// The big view is a CCTV camera, not the hacker's eye: it renders like the feeds (which have no effects), the picture
+        /// the anomalies' visibility is measured on (review M-2). Off: the game's post-processing layer (grading, exposure, film
+        /// grain, TAA) and every other image effect of the game on the main camera (SSAO Pro, NGSS contact shadows, bloom,
+        /// the Colorful effects): the depth-based ones drew the background over figures missing from the depth textures, so
+        /// the cult figure was see-through or gone on the big view while the thumbnails showed it. Called again on every
+        /// relock: the game switches some of them on during threats.
+        /// </summary>
+        void GameEffectsOff()
+        {
+            if (main == null || soloLocks != null) return; // the solo view is a camera of our own
+            foreach (Behaviour b in main.GetComponents<Behaviour>())
+            {
+                if (b == null || !b.enabled || postFx.Contains(b)) continue;
+                Type t = b.GetType();
+                bool fx;
+                if (!effectTypes.TryGetValue(t, out fx))
+                {
+                    const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                    fx = t.Name == "PostProcessLayer"
+                        || (t.Assembly != typeof(OperatorGuest).Assembly && b is MonoBehaviour
+                            && (t.GetMethod("OnRenderImage", any) != null || t.GetMethod("OnPreRender", any) != null));
+                    effectTypes[t] = fx;
+                    if (fx) MpLog.Info("operator: the big view switches off the game's " + t.Name);
+                }
+                if (!fx) continue;
+                b.enabled = false;
+                postFx.Add(b);
+            }
         }
 
         void Relock()
         {
+            GameEffectsOff();
             lastRelock = Time.realtimeSinceStartup;
             foreach (baseController c in controllers) if (c != null) c.SetMasterLock(true);
             if (GameManager.InteractionManager != null) GameManager.InteractionManager.LockInteraction();
         }
 
-        void BuildLightLabels(GuestMirror gm)
+        void BuildLightLabels(WorldObjects objects)
         {
-            lightLabels = Rooms.LightLabels(gm.Objects.Lights);
+            lightLabels = Rooms.LightLabels(objects.Lights);
             lightOrder.Clear();
             lightOrder.AddRange(lightLabels.Keys);
             lightOrder.Sort((a, b) => string.CompareOrdinal(lightLabels[a], lightLabels[b]));
         }
 
-        void Disengage()
+        /// <summary>The console's picture and locks go; what it learned stays (the solo test switching back to the hacker).</summary>
+        void ViewOff()
         {
             if (Engaged) MpLog.Info("operator console off");
             Engaged = false;
-            if (main != null) PlainLens(fovBefore);
+            if (main != null)
+            {
+                PlainLens(fovBefore);
+                main.useOcclusionCulling = occlusionBefore;
+            }
             viewLods.Release();
             foreach (Behaviour b in postFx) if (b != null) b.enabled = true;
             postFx.Clear();
@@ -647,6 +759,21 @@ namespace WTTG2MP.Game.Modes.Operator
             faceBlur = null;
             markers = new List<MapMarker>();
             controllers.Clear();
+            if (soloLocks != null)
+            {
+                if (main != null) UnityEngine.Object.Destroy(main.gameObject);
+                if (soloEye != null) soloEye.cullingMask = soloEyeMask;
+                soloLocks.Restore();
+                soloLocks = null;
+                soloEye = null;
+                MpLog.Info("solo test: back to the hacker");
+            }
+            main = null;
+        }
+
+        void Disengage()
+        {
+            ViewOff();
             tracker.Clear();
             threats.Reset();
             KillCamera = -1;

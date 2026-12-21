@@ -41,7 +41,8 @@ namespace WTTG2MP.Game.UI
         readonly Text[] trapText = new Text[DirectorDeck.MaxTraps];
         RectTransform deckRoot, budgetRt, dirSumRt;
         UMeter budgetMeter;
-        Text budgetLabel, budgetValue, deckAnswer, trapsLabel, dirSumTitle, dirSumLines;
+        Text budgetLabel, budgetValue, deckAnswer, trapsLabel, dirSumTitle, dirSumLines, spotLabel, spotText;
+        UButton spotAny;
         UBadge respiteBadge;
         UButton deckSend, deckAuto, dirSumClose;
         InputField messageField;
@@ -110,6 +111,20 @@ namespace WTTG2MP.Game.UI
             messageField.onValueChanged.AddListener(s => DBoard.Message = s);
             messageField.onEndEdit.AddListener(s => UiRoot.Unfocus());
             ry += 26f;
+            // the cult card's spawn spot (protocol 1.14): picked on the map's pins; ANY = the game picks one in the hacker's room
+            spotLabel = Ui.Text(deckRoot, "SpotLabel", "SPOT", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Os);
+            spotLabel.fontStyle = FontStyle.Bold;
+            Ui.Place(spotLabel.rectTransform, 0f, ry, 34f, 20f);
+            spotText = Ui.Text(deckRoot, "Spot", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft);
+            spotText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            spotText.resizeTextForBestFit = true;
+            spotText.resizeTextMinSize = TextSize.MinMono;
+            spotText.resizeTextMaxSize = 12;
+            Ui.Place(spotText.rectTransform, bx, ry, w - bx - 64f, 20f);
+            spotAny = Ui.Button(deckRoot, "ANY", () => DBoard.SetSpot(CultSpot.None), null, Palette.GlassDeep, 11).At(w - 60f, ry, 60f, 20f);
+            spotAny.Rt.name = "SpotAny";
+            spotAny.Tip("The game picks the spot in the hacker's room (as in single player)");
+            ry += 22f;
             deckSend = Ui.Button(deckRoot, "SEND", () => Dir.Press(session), UiIcon.Check, Palette.ButtonDanger, 13).At(0f, ry, w - 104f, 26f);
             deckSend.Rt.name = "DeckSend";
             // auto mode: the robot director plays the deck by the same rules while the director is away (key A)
@@ -244,7 +259,7 @@ namespace WTTG2MP.Game.UI
             double pts = b.PointsNow(now);
             budgetMeter.Set((float)(pts / cap), UiTheme.C(st != null && st.RegenHeld && !UiMotion.Blink(t, 0.8f) ? Palette.TextFaint : Palette.Caution));
 
-            bool connected = session.Guest != null && session.Guest.IsConnected;
+            bool connected = session.Solo ? session.SoloConnected : session.Guest != null && session.Guest.IsConnected;
             bool waiting = Dir.Tracker.Waiting;
             foreach (DeckRow r in deckRows)
             {
@@ -273,6 +288,11 @@ namespace WTTG2MP.Game.UI
                 Ui.SetActive(a.Button.Rt, shown);
                 a.Button.SetFace(b.Aim == a.Trigger ? Palette.AccentDim : Palette.GlassDeep);
             }
+            bool spotRow = b.Selected == DirectorCard.Cult && b.Spots.Count > 0;
+            Ui.SetActive(spotLabel, spotRow);
+            Ui.SetActive(spotText, spotRow);
+            spotAny.SetActive(spotRow);
+            if (spotRow) spotAny.SetFace(b.Spot == CultSpot.None ? Palette.AccentDim : Palette.GlassDeep);
             bool confirming = b.Confirming(now);
             deckSend.Interactable = b.CanSend && connected && !waiting && !HostPaused;
             deckSend.SetFace(confirming && UiMotion.Blink(t, 3f) ? Palette.Danger : sd != null && sd.Lethal ? Palette.ButtonDanger : Palette.ButtonFace);
@@ -293,6 +313,16 @@ namespace WTTG2MP.Game.UI
                             a.Button.At(bx + k * (bw + 3f), aimY, bw, 22f);
                             k++;
                         }
+            }
+            if (spotRow)
+            {
+                CultSpot cs;
+                bool picked = b.TryGetSpot(b.Spot, out cs);
+                // sent now, the spot must be in the hacker's room (the host decides; this only says so before the click)
+                bool elsewhere = picked && b.Aim == DirectorTrigger.Now && op.HostAvatar != null && op.HostAvatar.Location != cs.Location;
+                Ui.Set(spotText, !picked ? "the game picks · click a pin on the map to choose"
+                    : elsewhere ? cs.Name + ": not the hacker's room, arm it as a trap" : cs.Describe());
+                Ui.Tint(spotText, UiTheme.C(!picked ? Palette.TextDim : elsewhere ? Palette.Warn : Palette.Caution));
             }
             Ui.Set(budgetValue, b.PointsText(now));
             Ui.Set(budgetLabel, "BUDGET · " + b.NextText(now) + (auto ? " · ROBOT" : ""));
@@ -317,7 +347,7 @@ namespace WTTG2MP.Game.UI
                 Ui.SetActive(trapCancel[k].Rt, on);
                 if (!on) continue;
                 TrapInfo tr = st.Traps[k];
-                Ui.Set(trapText[k], DirectorBoard.TrapText(tr));
+                Ui.Set(trapText[k], DirectorBoard.TrapText(tr, b.Spots));
                 trapCancel[k].Interactable = !tr.Firing && connected && !waiting;
             }
         }

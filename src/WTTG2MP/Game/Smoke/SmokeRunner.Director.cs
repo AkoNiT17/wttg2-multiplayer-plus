@@ -376,12 +376,12 @@ namespace WTTG2MP.Game.Smoke
         }
 
         /// <summary>A play straight to the host; <paramref name="got"/> gets its answer (null: none in 12 s).</summary>
-        IEnumerator DrPlay(DirectorCard card, DirectorTrigger t, string text, Action<DirectorResultMsg> got)
+        IEnumerator DrPlay(DirectorCard card, DirectorTrigger t, string text, Action<DirectorResultMsg> got, byte spot = CultSpot.None)
         {
             DirectorGuest dg = plugin.DirectorGuest;
             int before = dg.ResultsOk + dg.ResultsRefused;
             DirectorResultMsg r = null;
-            if (dg.SendRaw(plugin.Session, card, t, text))
+            if (dg.SendRaw(plugin.Session, card, t, text, spot))
             {
                 bool ok = false;
                 IEnumerator w = Wait(() => dg.ResultsOk + dg.ResultsRefused > before, 12f, x => ok = x);
@@ -645,6 +645,85 @@ namespace WTTG2MP.Game.Smoke
             while (q.MoveNext()) yield return null;
             q = DrDo("cooldowns");
             while (q.MoveNext()) yield return null;
+
+            // the director's cult spot (protocol 1.14): the host's spot list, a pin click picks one, "now" only a spot in the hacker's
+            // room (forced to the main room above), the cult then at that spot
+            w = Wait(() => b.Spots.Count > 0, 5f, r => ok = r);
+            while (w.MoveNext()) yield return null;
+            CultSpot here = new CultSpot(), away = new CultSpot();
+            bool hasHere = false, hasAway = false;
+            foreach (CultSpot c in b.Spots)
+            {
+                if (c.Location == (byte)PLAYER_LOCATION.MAIN_ROON && !hasHere)
+                {
+                    here = c;
+                    hasHere = true;
+                }
+                else if (c.Location != (byte)PLAYER_LOCATION.MAIN_ROON && !hasAway)
+                {
+                    away = c;
+                    hasAway = true;
+                }
+            }
+            int darkSpots = 0;
+            foreach (CultSpot c in b.Spots) if (c.Dark) darkSpots++;
+            report.Add("cult_dark_spots_arrive", darkSpots > 0, darkSpots + " dark spots");
+            report.Add("cult_spots_arrive", ok && hasHere && hasAway, b.Spots.Count + " spots" + (hasHere ? ", main room " + here.Describe() : "") + (hasAway ? ", elsewhere " + away.Name : ""));
+            if (hasHere && hasAway)
+            {
+                con.ShowMap = true;
+                b.Select(DirectorCard.Cult);
+                b.SetAim(DirectorTrigger.Now);
+                d = Delay(0.5f);
+                while (d.MoveNext()) yield return null;
+                bool pinClick = Click(con.SpotPinScreenPoint(here.Index), "SpotPin" + (here.Index + 1));
+                d = Delay(0.3f);
+                while (d.MoveNext()) yield return null;
+                report.Add("cult_spot_pin_click_picks_it", pinClick && b.Spot == here.Index && b.AimedSpot == here.Index, "click " + pinClick + ", spot " + DirectorBoard.SpotName(b.Spots, b.Spot));
+                shot = Screenshot(0, 0, "smoke-director-cult-spots.png");
+                while (shot.MoveNext()) yield return null;
+                b.SetSpot(CultSpot.None);
+                q = DrDo("topup:20");
+                while (q.MoveNext()) yield return null;
+                DirectorResultMsg sr = null;
+                q = DrPlay(DirectorCard.Cult, DirectorTrigger.Now, null, x => sr = x, away.Index);
+                while (q.MoveNext()) yield return null;
+                report.Add("cult_spot_elsewhere_refused_now", sr != null && sr.Outcome == PlayOutcome.Refused && sr.Reason == DirectorReason.SpotElsewhere,
+                    sr != null ? sr.Outcome + " " + DirectorText.Status(sr.Reason, sr.Detail) : "no answer");
+                mark = dg.EventsReceived;
+                sr = null;
+                q = DrPlay(DirectorCard.Cult, DirectorTrigger.Now, null, x => sr = x, here.Index);
+                while (q.MoveNext()) yield return null;
+                DirectorEvent spotFired = new DirectorEvent();
+                q = DrWaitEvent(DirectorCard.Cult, DirectorPhase.Fired, 15f, mark, r => spotFired = r);
+                while (q.MoveNext()) yield return null;
+                w = Wait(() => op.HostWorld != null && op.HostWorld.EnemyState == (byte)ENEMY_STATE.CULT, 10f, r => ok = r);
+                while (w.MoveNext()) yield return null;
+                report.Add("cult_comes_at_the_chosen_spot", sr != null && sr.Outcome == PlayOutcome.Sent && ok && spotFired.Detail != null && spotFired.Detail.StartsWith("spot #" + (here.Index + 1) + " "),
+                    (sr != null ? sr.Outcome.ToString() : "no answer") + ", mutex CULT " + ok + ", fired '" + spotFired.Detail + "'");
+                q = DrDo("cultend");
+                while (q.MoveNext()) yield return null;
+                q = DrDo("respite");
+                while (q.MoveNext()) yield return null;
+                q = DrDo("cooldowns");
+                while (q.MoveNext()) yield return null;
+            }
+
+            // the hacker's PC screen (protocol 1.14): asked for while the view is open, and really a picture; gone when it closes
+            dg.Screen.Open = true;
+            w = Wait(() => dg.Screen.Picture != null && dg.Screen.Received > 5, 15f, r => ok = r);
+            while (w.MoveNext()) yield return null;
+            d = Delay(1f);
+            while (d.MoveNext()) yield return null;
+            var colours = new HashSet<Color32>();
+            if (dg.Screen.Picture != null) foreach (Color32 px in dg.Screen.Picture.GetPixels32()) colours.Add(px);
+            report.Add("pc_screen_arrives", ok && colours.Count > 16, dg.Screen.Received + " messages, status " + dg.Screen.Status + ", " + colours.Count + " colours");
+            shot = Screenshot(0, 0, "smoke-director-pc-screen.png");
+            while (shot.MoveNext()) yield return null;
+            dg.Screen.Open = false;
+            d = Delay(0.3f);
+            while (d.MoveNext()) yield return null;
+            report.Add("pc_screen_closes", dg.Screen.Picture == null, "picture gone " + (dg.Screen.Picture == null));
 
             // a trap that expires (the smoke shortens the expiry) gives half back; a cancelled one all (the click path)
             q = DrDo("topup:20");

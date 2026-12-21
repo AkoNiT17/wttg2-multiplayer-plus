@@ -13,7 +13,8 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
     /// blackout disarmed as the operator's breaker does), a hacker attack (<c>HackerManager.triggerHack</c>, the VPN still
     /// rolls), a cult figure (<c>CultManager.attemptSpawn</c> picks a spawn for the hacker's room and sets the mutex itself) and
     /// the hitman (his fire window set to 3 s; <c>stageHitmanPatrol</c> keeps his own gates). Never the police, the doll maker,
-    /// the breather or the cult's dark spawn and light jump. Host only.
+    /// the breather or the cult's dark spawn and light jump (the director may pick a dark spawn himself: <see cref="FireCultAt"/>).
+    /// Host only.
     /// </summary>
     internal static class Escalation
     {
@@ -23,6 +24,10 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
         static readonly AccessTools.FieldRef<HitManManager, bool> HitmanActivated = AccessTools.FieldRefAccess<HitManManager, bool>("hitmanActivated");
         static readonly AccessTools.FieldRef<CultManager, Dictionary<PLAYER_LOCATION, List<CultSpawnDefinition>>> CultSpawns =
             AccessTools.FieldRefAccess<CultManager, Dictionary<PLAYER_LOCATION, List<CultSpawnDefinition>>>("normalSpawnLookUp");
+        static readonly AccessTools.FieldRef<CultManager, CultSpawnDefinition[]> CultSpotDefs =
+            AccessTools.FieldRefAccess<CultManager, CultSpawnDefinition[]>("normalSpawns");
+        static readonly AccessTools.FieldRef<CultManager, CultSpawnDefinition[]> CultDarkDefs =
+            AccessTools.FieldRefAccess<CultManager, CultSpawnDefinition[]>("darkSpawns");
         static readonly AccessTools.FieldRef<StageManager, bool> ThreatsOn = AccessTools.FieldRefAccess<StageManager, bool>("threatsActivated");
         static readonly AccessTools.FieldRef<CultManager, bool> CultWindowOn = AccessTools.FieldRefAccess<CultManager, bool>("normalSpawnFireWindowActive");
         static readonly AccessTools.FieldRef<CultManager, bool> CultActivated = AccessTools.FieldRefAccess<CultManager, bool>("normalSpawnActivated");
@@ -121,10 +126,94 @@ namespace WTTG2MP.Game.Modes.Operator.Anomalies
         }
 
         /// <summary>
+        /// The game's cult spawn spots of this world (the director's map, protocol 1.14): the normal ones by their index in
+        /// <c>CultManager.normalSpawns</c>, then the dark ones from <c>CultSpot.DarkBase</c> on; empty without a cult manager.
+        /// </summary>
+        public static List<Core.Director.CultSpot> ReadCultSpots()
+        {
+            var l = new List<Core.Director.CultSpot>();
+            CultManager cm = EnemyManager.CultManager;
+            if (cm == null) return l;
+            for (int i = 0; i < Core.Director.CultSpot.MaxSpots; i++)
+            {
+                CultSpawnDefinition d = CultDefAt(cm, i);
+                if (d == null) continue;
+                l.Add(new Core.Director.CultSpot
+                {
+                    Index = (byte)i,
+                    Location = (byte)d.Location,
+                    Room = Rooms.Name(d.Location),
+                    X = d.Position.x,
+                    Y = d.Position.y,
+                    Z = d.Position.z,
+                    SeePlayer = d.SeePlayer,
+                    LookAtPlayer = d.LookAtPlayer,
+                    CheckDistance = d.CheckDistance,
+                    DistanceThreshold = d.DistanceThreshold,
+                    HasLookAwayTime = d.HasLookAwayTime,
+                    LookAwayTime = d.LookAwayTime,
+                });
+            }
+            return l;
+        }
+
+        /// <summary>The definition of a spot index (normal, or dark from <c>CultSpot.DarkBase</c> on); null when there is none.</summary>
+        static CultSpawnDefinition CultDefAt(CultManager cm, int index)
+        {
+            bool dark = index >= Core.Director.CultSpot.DarkBase;
+            CultSpawnDefinition[] defs = dark ? CultDarkDefs(cm) : CultSpotDefs(cm);
+            int i = dark ? index - Core.Director.CultSpot.DarkBase : index;
+            return defs != null && i < defs.Length ? defs[i] : null;
+        }
+
+        /// <summary>
+        /// The director's cult card at a chosen spot (owner answer 20 Dec 2026): what <c>attemptSpawn</c>'s spawn branch does (the
+        /// mutex, <c>LockedOut</c>, <c>LockSave</c>) with that one definition instead of a random one of the hacker's room, with
+        /// the power on or off (as <see cref="SpawnCultInTheDark"/>). The spot may be in another room (an armed trap): the
+        /// spawner's own end still holds (60 s unseen, looked away from, the balcony door). The rules checked the room. A dark spot
+        /// (owner answer 21 Dec 2026) raises the same events as a normal one, so it ends the same way; it only stands closer.
+        /// </summary>
+        public static bool FireCultAt(byte index, out string detail)
+        {
+            CultManager cm = EnemyManager.CultManager;
+            CultSpawnDefinition def = cm != null ? CultDefAt(cm, index) : null;
+            string label = Core.Director.CultSpot.Label(index);
+            if (def == null)
+            {
+                detail = "no cult spot " + label + " in this world";
+                return false;
+            }
+            if (EnemyManager.State != ENEMY_STATE.IDLE)
+            {
+                detail = "the enemy mutex is " + EnemyManager.State;
+                return false;
+            }
+            try
+            {
+                bool armed = CultWindowOn(cm) || CultActivated(cm);
+                EnemyManager.State = ENEMY_STATE.CULT;
+                EnvironmentManager.PowerBehaviour.LockedOut = true;
+                DataManager.LockSave = true;
+                def.InvokeSpawnEvent();
+                bool spawned = EnemyManager.State == ENEMY_STATE.CULT;
+                if (spawned) ourCultUnarmed = !armed;
+                detail = "spot " + label + " " + Rooms.Name(def.Location) + ", the hacker in " + Rooms.Name(StateManager.PlayerLocation)
+                    + (EnvironmentManager.PowerState == POWER_STATE.ON ? "" : " (power off)");
+                return spawned;
+            }
+            catch (Exception e)
+            {
+                detail = (e.InnerException ?? e).Message;
+                MpLog.Error("director: the cult at spot " + label + " failed: " + (e.InnerException ?? e));
+                return false;
+            }
+        }
+
+        /// <summary>
         /// The director's cult card in a blackout (owner answer 7 Nov 2026, R117). <c>attemptSpawn</c> refuses while the power is off
         /// (it halves its window and waits), so this does what its spawn branch does: the mutex, <c>LockedOut</c> and <c>LockSave</c>,
-        /// then one of the hacker's room's NORMAL spawns, picked at random. The game's own dark spawns are not used (R117): their
-        /// definitions live in the scene and were never read or run, and R56 rated them near-certain death. The normal spawn has the
+        /// then one of the hacker's room's NORMAL spawns, picked at random. The game's own dark spawns are not picked here (R117,
+        /// they stand much closer); the director can choose one himself (<see cref="FireCultAt"/>). The normal spawn has the
         /// game's survivable end (60 s, or seen and looked away from, or the balcony door).
         /// </summary>
         static void SpawnCultInTheDark(CultManager cm)

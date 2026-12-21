@@ -70,6 +70,10 @@ namespace WTTG2MP.Game.Modes.Director
                 case MsgType.DirectorEvent:
                     OnEvent_(((DirectorEventMsg)msg).Event);
                     break;
+                case MsgType.DirectorSpots:
+                    board.OnSpots(((DirectorSpotsMsg)msg).Spots);
+                    MpLog.Info(tag + ": the host has " + board.Spots.Count + " cult spawn spots");
+                    break;
                 case MsgType.DirectorSummary:
                     DirectorSummary sum = ((DirectorSummaryMsg)msg).Summary;
                     LastSummary = sum;
@@ -132,7 +136,8 @@ namespace WTTG2MP.Game.Modes.Director
             if (tracker.Waiting) return SendStep.None;
             SendStep step = board.Press(MpSession.Now);
             if (step == SendStep.Confirm)
-                board.Answer("Click again within 3 s to send " + DirectorDeck.Name(board.Selected) + " (" + DirectorDeck.TriggerText(board.Aim) + ")", true, MpSession.Now);
+                board.Answer("Click again within 3 s to send " + DirectorDeck.Name(board.Selected) + " (" + DirectorDeck.TriggerText(board.Aim)
+                    + (board.AimedSpot != CultSpot.None ? ", spot " + DirectorBoard.SpotName(board.Spots, board.AimedSpot) : "") + ")", true, MpSession.Now);
             else if (step == SendStep.Send && !Play()) return SendStep.None;
             return step;
         }
@@ -144,12 +149,12 @@ namespace WTTG2MP.Game.Modes.Director
                 board.Answer(DirectorText.Status(DirectorReason.NoAnswer, null), false, MpSession.Now);
                 return false;
             }
-            return Send(board.Selected, board.Aim, board.Message, true);
+            return Send(board.Selected, board.Aim, board.Message, true, board.AimedSpot);
         }
 
-        bool Send(DirectorCard card, DirectorTrigger trigger, string text, bool log)
+        bool Send(DirectorCard card, DirectorTrigger trigger, string text, bool log, byte spot)
         {
-            DirectorPlayMsg m = tracker.Play(card, trigger, text, MpSession.Now);
+            DirectorPlayMsg m = tracker.Play(card, trigger, text, MpSession.Now, spot);
             string why = Reserve != null ? Reserve(m) : null;
             if (why != null)
             {
@@ -165,15 +170,15 @@ namespace WTTG2MP.Game.Modes.Director
                 if (TimedOut != null) TimedOut(m);
                 return false;
             }
-            if (log) MpLog.Info(tag + " request #" + m.Id + ": " + DirectorText.What(m.Card, m.Trigger));
+            if (log) MpLog.Info(tag + " request #" + m.Id + ": " + DirectorText.What(m.Card, m.Trigger) + (m.Spot != CultSpot.None ? " at spot " + DirectorBoard.SpotName(board.Spots, m.Spot) : ""));
             return true;
         }
 
         /// <summary>Smoke: a play straight to the other side, past the board's own check (the engine's refusals are what is tested).</summary>
-        public bool SendRaw(DirectorCard card, DirectorTrigger trigger, string text)
+        public bool SendRaw(DirectorCard card, DirectorTrigger trigger, string text, byte spot = CultSpot.None)
         {
             if (!link.Connected()) return false;
-            return Send(card, trigger, text, false);
+            return Send(card, trigger, text, false, spot);
         }
 
         /// <summary>Mode B's AUTO button or its key: asks the host to switch the robot director on or off (the state answers).</summary>

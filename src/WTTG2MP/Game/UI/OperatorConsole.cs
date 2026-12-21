@@ -95,6 +95,7 @@ namespace WTTG2MP.Game.UI
             if (Input.GetKeyDown(KeyCode.PageDown) || Input.GetKeyDown(KeyCode.RightBracket)) op.ShowPage(op.Board.Page + 1);
             if (Input.GetKeyDown(KeyCode.PageUp) || Input.GetKeyDown(KeyCode.LeftBracket)) op.ShowPage(op.Board.Page - 1);
             if (Input.GetKeyDown(KeyCode.M)) ShowMap = !ShowMap;
+            if (builtDirector && Input.GetKeyDown(KeyCode.V)) ToggleScreen();
             DirectorKeys();
             ReportKeys();
         }
@@ -128,6 +129,7 @@ namespace WTTG2MP.Game.UI
             TickRight(texts);
             TickReport(texts);
             TickDeck(texts);
+            TickScreen();
         }
 
         /// <summary>A threat event, a new banner, a sensor trip or the hacker's death pulse the glitch; a running threat keeps it alive.</summary>
@@ -170,7 +172,11 @@ namespace WTTG2MP.Game.UI
             BuildLeft();
             BuildRight();
             BuildReport();
-            if (builtDirector) BuildDirectorTop();
+            if (builtDirector)
+            {
+                BuildDirectorTop();
+                BuildScreen();
+            }
             float px, py, pw, ph;
             layout.PictureViewport(out px, out py, out pw, out ph);
             op.Picture = new Rect(px, py, pw, ph);
@@ -211,6 +217,9 @@ namespace WTTG2MP.Game.UI
             areaLabels.Clear();
             markerRects.Clear();
             shownMarkers = null;
+            spotPins.Clear(); // their objects went with the old layer
+            spotPinsVersion = -1;
+            spotLayer = markerLayer = null;
             siteRows.Clear();
             visitRows.Clear();
             typeButtons.Clear();
@@ -218,6 +227,8 @@ namespace WTTG2MP.Game.UI
             deckRows.Clear();
             aimButtons.Clear();
             deckRoot = budgetRt = dirSumRt = null;
+            screenRt = null;
+            watchButton = null;
         }
 
         static string FloorText(int floor)
@@ -225,7 +236,7 @@ namespace WTTG2MP.Game.UI
             return floor == 0 ? "STREET" : "FLOOR " + floor;
         }
 
-        bool HostPaused { get { return session.Guest != null && session.Guest.HostPaused; } }
+        bool HostPaused { get { return session.Solo ? session.Host.Paused : session.Guest != null && session.Guest.HostPaused; } }
 
         // ------------------------------------------------------------ frame: CCTV overlay, top bar, banners
 
@@ -427,8 +438,9 @@ namespace WTTG2MP.Game.UI
             bool up = op.Connected;
             Ui.Tint(linkDot, UiTheme.C(up ? Palette.Ok : Palette.Danger, up || UiMotion.Blink(t, 1f) ? 1f : 0.3f));
             double rtt = session.RttMs;
-            Ui.Set(topLink, up ? "LINK  " + (rtt < 0 ? "--" : ((int)rtt).ToString()) + " ms" + (session.ViaSteam ? "  STEAM" : "  TCP") : "LINK LOST");
-            Ui.Set(topPeer, "hacker: " + (session.PeerName ?? "-") + "   [" + Plugin.Instance.Cfg.MenuKey.Value + "] menu");
+            Ui.Set(topLink, session.Solo ? "SOLO TEST" : up ? "LINK  " + (rtt < 0 ? "--" : ((int)rtt).ToString()) + " ms" + (session.ViaSteam ? "  STEAM" : "  TCP") : "LINK LOST");
+            Ui.Set(topPeer, session.Solo ? "[" + Plugin.Instance.Cfg.SoloSwitchKey.Value + "] back to the hacker   [" + Plugin.Instance.Cfg.MenuKey.Value + "] menu"
+                : "hacker: " + (session.PeerName ?? "-") + "   [" + Plugin.Instance.Cfg.MenuKey.Value + "] menu");
         }
     }
 }

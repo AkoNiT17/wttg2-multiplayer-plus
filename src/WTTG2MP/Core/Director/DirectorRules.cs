@@ -65,6 +65,10 @@ namespace WTTG2MP.Core.Director
         public bool OwnsScanner;
         public bool FirstDelivery;
         public bool CultSpawnHere;
+        /// <summary>The hacker's PLAYER_LOCATION as a byte (a chosen cult spot sent now must be in this room).</summary>
+        public byte Location;
+        /// <summary>The room (PLAYER_LOCATION) of each of the game's cult spawn spots, by index; null when the world has none.</summary>
+        public byte[] CultSpotRooms;
         public bool DollMakerAvailable;
         /// <summary>
         /// The hacker opened the Doll Maker's site: the game released him (his page's event calls
@@ -110,6 +114,8 @@ namespace WTTG2MP.Core.Director
         public string Text;
         /// <summary>The robot director played it.</summary>
         public bool Robot;
+        /// <summary>The cult card's chosen spawn spot (<see cref="CultSpot.None"/>: the game picks one in the hacker's room).</summary>
+        public byte Spot = CultSpot.None;
 
         public bool IsTrap { get { return Trigger != DirectorTrigger.Now; } }
 
@@ -134,7 +140,7 @@ namespace WTTG2MP.Core.Director
         public bool CanArm;
     }
 
-    /// <summary>What the game said when a card ran.</summary>
+    /// <summary>What the game said when a card ran (the cult card's chosen spot: <see cref="DirectorRun.FiringSpot"/>).</summary>
     public delegate bool CardRunner(DirectorCard card, DirectorTrigger trigger, string text, out string detail);
 
     /// <summary>A lethal card's cue as a planner decides it (mode D's subtle cue, owner answer Q5 of 10 Nov 2026).</summary>
@@ -224,6 +230,11 @@ namespace WTTG2MP.Core.Director
         }
 
         public DirectorSettings Settings { get { return s; } }
+        /// <summary>
+        /// While a <see cref="CardRunner"/> runs: the firing card's chosen cult spot (protocol 1.14); <see cref="CultSpot.None"/>
+        /// otherwise and for a card without one (the game picks).
+        /// </summary>
+        public byte FiringSpot { get; private set; } = CultSpot.None;
         public DirectorStats Stats { get { return stats; } }
         public IList<DirectorTrap> Traps { get { return traps; } }
         public double Points { get { return points; } }
@@ -299,16 +310,20 @@ namespace WTTG2MP.Core.Director
         enum Check { Now, Arm, Fire }
 
         /// <summary>Whether a card may be played (Now) or armed (a trap trigger) now, with the reason when not.</summary>
-        public DirectorVerdict Validate(DirectorCard card, DirectorTrigger trigger, string text, DirectorWorld w, double now)
+        public DirectorVerdict Validate(DirectorCard card, DirectorTrigger trigger, string text, DirectorWorld w, double now, byte spot = CultSpot.None)
         {
-            return Validate(card, trigger, text, w, now, trigger == DirectorTrigger.Now ? Check.Now : Check.Arm, null);
+            return Validate(card, trigger, text, w, now, trigger == DirectorTrigger.Now ? Check.Now : Check.Arm, null, spot);
         }
 
-        DirectorVerdict Validate(DirectorCard card, DirectorTrigger trigger, string text, DirectorWorld w, double now, Check check, DirectorTrap self)
+        DirectorVerdict Validate(DirectorCard card, DirectorTrigger trigger, string text, DirectorWorld w, double now, Check check, DirectorTrap self, byte spot = CultSpot.None)
         {
             CardDef d = DirectorDeck.Get(card);
             if (d == null) return DirectorVerdict.No(DirectorReason.UnknownCard, null);
             if (!d.Allows(trigger)) return DirectorVerdict.No(DirectorReason.BadTrigger, DirectorDeck.TriggerText(trigger));
+            if (self != null) spot = self.Spot;
+            byte spotRoom;
+            if (spot != CultSpot.None && (card != DirectorCard.Cult || !CultSpot.RoomOf(w.CultSpotRooms, spot, out spotRoom)))
+                return DirectorVerdict.No(DirectorReason.BadSpot, CultSpot.Label(spot));
             if (card == DirectorCard.Message && (string.IsNullOrEmpty(text) || text.Trim().Length == 0 || text.Length > DirectorDeck.MaxMessage))
                 return DirectorVerdict.No(DirectorReason.BadText, null);
             if (!w.Live || Ended) return DirectorVerdict.No(DirectorReason.NotLive, null);
@@ -338,7 +353,7 @@ namespace WTTG2MP.Core.Director
             DirectorVerdict v = Standing(d, w);
             if (!v.Accepted) return v;
             if (check == Check.Arm) return v;
-            return Situational(d, w, now, self);
+            return Situational(d, w, now, self, spot, trigger != DirectorTrigger.Now);
         }
 
         /// <summary>
@@ -390,7 +405,7 @@ namespace WTTG2MP.Core.Director
         }
 
         /// <summary>The gates of the moment: grace, respites, one threat at a time, the hacker's place and state.</summary>
-        DirectorVerdict Situational(CardDef d, DirectorWorld w, double now, DirectorTrap self = null)
+        DirectorVerdict Situational(CardDef d, DirectorWorld w, double now, DirectorTrap self = null, byte spot = CultSpot.None, bool trap = false)
         {
             if (d.Kind != CardKind.Scare && GraceLeft(now) > 0) return DirectorVerdict.No(DirectorReason.OpeningGrace, DirectorText.Clock(GraceLeft(now)));
             if (d.Lethal && LethalRespiteLeft(now) > 0) return DirectorVerdict.No(DirectorReason.Respite, DirectorText.Clock(LethalRespiteLeft(now)));
@@ -420,6 +435,14 @@ namespace WTTG2MP.Core.Director
                     break;
                 case DirectorCard.Cult:
                     // owner answer 7 Nov 2026 (R117): playable in a blackout too; the host then plays the figure's normal spawn
+                    // a chosen spot (protocol 1.14, owner answer 20 Dec 2026): sent now it must be in the hacker's room; a trap's spot
+                    // may be anywhere (its trigger says when, the spot where), so the hacker's room needs no spawn of its own
+                    byte room;
+                    if (spot != CultSpot.None && CultSpot.RoomOf(w.CultSpotRooms, spot, out room))
+                    {
+                        if (!trap && room != w.Location) return DirectorVerdict.No(DirectorReason.SpotElsewhere, w.PlaceName);
+                        break;
+                    }
                     if (!w.CultSpawnHere) return DirectorVerdict.No(DirectorReason.NoCultSpawn, w.PlaceName);
                     break;
                 case DirectorCard.Lucas:
@@ -495,11 +518,11 @@ namespace WTTG2MP.Core.Director
         /// The director plays a card: validated, paid; "Now" waits for its cue (lethal cards, a vague cue) or fires at the next
         /// <see cref="Tick"/>; a trap trigger arms a trap. Returns the verdict; <paramref name="trapId"/> is the new entry's id.
         /// </summary>
-        public DirectorVerdict Play(DirectorCard card, DirectorTrigger trigger, string text, DirectorWorld w, double now, List<DirectorEvent> events, out byte trapId, bool robot = false)
+        public DirectorVerdict Play(DirectorCard card, DirectorTrigger trigger, string text, DirectorWorld w, double now, List<DirectorEvent> events, out byte trapId, bool robot = false, byte spot = CultSpot.None)
         {
             trapId = 0;
             if (double.IsNaN(start)) start = now;
-            DirectorVerdict v = Validate(card, trigger, text, w, now);
+            DirectorVerdict v = Validate(card, trigger, text, w, now, spot);
             if (!v.Accepted)
             {
                 stats.Refusals++;
@@ -510,7 +533,7 @@ namespace WTTG2MP.Core.Director
             int cost = CostOf(d);
             if (price == null) points -= cost;
             stats.Spent += cost;
-            var t = new DirectorTrap { Id = NextId(), Card = card, Trigger = trigger, ArmedAt = now, Paid = cost, Text = text, Robot = robot };
+            var t = new DirectorTrap { Id = NextId(), Card = card, Trigger = trigger, ArmedAt = now, Paid = cost, Text = text, Robot = robot, Spot = spot };
             traps.Add(t);
             trapId = t.Id;
             if (t.IsTrap)
@@ -689,12 +712,17 @@ namespace WTTG2MP.Core.Director
             bool ok;
             try
             {
+                FiringSpot = t.Spot;
                 ok = run(t.Card, t.Trigger, t.Text, out detail);
             }
             catch (Exception e)
             {
                 ok = false;
                 detail = e.Message;
+            }
+            finally
+            {
+                FiringSpot = CultSpot.None;
             }
             if (!ok)
             {

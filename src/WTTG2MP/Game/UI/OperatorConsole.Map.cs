@@ -38,7 +38,17 @@ namespace WTTG2MP.Game.UI
             public readonly List<UiRect> Spots = new List<UiRect>();
         }
 
-        const float AreaLabelH = 16f, MarkerLabelH = 17f;
+        /// <summary>One of the cult's spawn spots on the director's map (shown while the cult card is selected).</summary>
+        sealed class SpotPinView
+        {
+            public byte Index;
+            public RectTransform Rt;
+            public Image Dot, Ring;
+            public Text Number;
+            public UTip Tip;
+        }
+
+        const float AreaLabelH = 16f, MarkerLabelH = 17f, SpotPin = 13f;
 
         RectTransform leftRoot, mapRoot, pcRoot, cheatsRoot;
         UTabBar leftTabs;
@@ -47,7 +57,9 @@ namespace WTTG2MP.Game.UI
         readonly List<MarkerView> markerViews = new List<MarkerView>();
         readonly List<AreaLabelView> areaLabels = new List<AreaLabelView>();
         readonly List<UiRect> markerRects = new List<UiRect>();
-        RectTransform markerLayer;
+        RectTransform markerLayer, spotLayer;
+        readonly List<SpotPinView> spotPins = new List<SpotPinView>();
+        int spotPinsVersion = -1;
         List<MapMarker> shownMarkers;
         Text legendThreats;
         Image legendThreatIcon;
@@ -179,6 +191,10 @@ namespace WTTG2MP.Game.UI
                 v.Tip = UTip.On(v.Ring.gameObject, "");
                 mapCamIcons.Add(v);
             }
+            // the director's cult spots lie under the markers (the hacker's marker stays readable) and over the rooms
+            spotLayer = Ui.Rect(canvas, "CultSpots");
+            Ui.Fill(spotLayer);
+            Ui.SetActive(spotLayer, false);
             markerLayer = Ui.Rect(canvas, "Markers");
             Ui.Fill(markerLayer);
             PlaceAreaLabels();
@@ -300,6 +316,88 @@ namespace WTTG2MP.Game.UI
             }
         }
 
+        // ------------------------------------------------------------ the director's cult spots
+
+        /// <summary>
+        /// The cult's spawn spots (protocol 1.14) while the director has the cult card selected: a numbered pin each at its place on
+        /// the map; a click picks it for the card (again: the game picks). Pins of one place are fanned out side by side (the map is a
+        /// side section, so spots one behind the other would share a point).
+        /// </summary>
+        void TickSpotPins()
+        {
+            if (spotLayer == null) return;
+            DirectorBoard b = op.DirectorView && Plugin.Instance.DirectorGuest != null ? Plugin.Instance.DirectorGuest.Board : null;
+            bool shown = b != null && b.Selected == DirectorCard.Cult && b.Spots.Count > 0;
+            Ui.SetActive(spotLayer, shown);
+            if (!shown) return;
+            if (b.SpotsVersion != spotPinsVersion)
+            {
+                spotPinsVersion = b.SpotsVersion;
+                BuildSpotPins(b.Spots);
+            }
+            foreach (SpotPinView v in spotPins)
+            {
+                bool sel = v.Index == b.Spot;
+                Ui.Tint(v.Dot, sel ? UiTheme.C(Palette.Caution) : CultSpot.IsDark(v.Index) ? UiTheme.C(Palette.Danger, 0.8f) : UiTheme.C(Palette.Marker(MarkerKind.Cult), 0.55f));
+                Ui.Tint(v.Ring, sel ? Color.white : Color.black);
+                Ui.Tint(v.Number, sel ? Color.black : Color.white);
+            }
+        }
+
+        void BuildSpotPins(IList<CultSpot> spots)
+        {
+            foreach (SpotPinView v in spotPins) UnityEngine.Object.Destroy(v.Rt.gameObject);
+            spotPins.Clear();
+            var placed = new List<UiRect>();
+            foreach (CultSpot c in spots)
+            {
+                float u, v;
+                if (!op.Map.Project(c.X, c.Y, c.Z, c.Location, out u, out v)) continue;
+                // fan out: the next free place to the right of the point
+                var r = new UiRect(u - SpotPin * 0.5f, v - SpotPin * 0.5f, SpotPin, SpotPin);
+                for (int guard = 0; guard < 16; guard++)
+                {
+                    bool free = true;
+                    foreach (UiRect p in placed) if (r.Overlaps(p)) free = false;
+                    if (free) break;
+                    r = new UiRect(r.X + SpotPin + 1f, r.Y, SpotPin, SpotPin);
+                }
+                placed.Add(r);
+                byte index = c.Index;
+                var pin = new SpotPinView { Index = index };
+                pin.Rt = Ui.Place(Ui.Rect(spotLayer, "Spot" + (index + 1)), r);
+                pin.Ring = Ui.Image(pin.Rt, "Ring", UiTheme.Circle, Color.black, true);
+                Ui.Fill(pin.Ring.rectTransform);
+                pin.Dot = Ui.Image(pin.Ring.rectTransform, "Dot", UiTheme.Circle, Color.white);
+                Ui.Fill(pin.Dot.rectTransform, 1.5f, 1.5f, 1.5f, 1.5f);
+                pin.Number = Ui.Text(pin.Rt, "N", CultSpot.Label(index).TrimStart('#'), 9, Color.white, TextAnchor.MiddleCenter, FontRole.Mono);
+                pin.Number.fontStyle = FontStyle.Bold;
+                pin.Number.horizontalOverflow = HorizontalWrapMode.Overflow;
+                pin.Number.raycastTarget = false;
+                Ui.Fill(pin.Number.rectTransform);
+                Button btn = pin.Rt.gameObject.AddComponent<Button>();
+                btn.targetGraphic = pin.Ring;
+                btn.colors = Ui.Tints();
+                btn.navigation = new Navigation { mode = Navigation.Mode.None };
+                btn.onClick.AddListener(() =>
+                {
+                    UiRoot.Unfocus();
+                    if (Plugin.Instance.DirectorGuest != null) Plugin.Instance.DirectorGuest.Board.SetSpot(index);
+                });
+                pin.Tip = UTip.On(pin.Ring.gameObject, "Cult spot " + c.Describe() + "\nclick to send the cult here (again: the game picks)."
+                    + "\nSent now: only a spot in the hacker's room; as a trap: any spot."
+                    + (c.Dark ? "\nThe game uses this one after a power cut; you can send it with the power on too." : ""));
+                spotPins.Add(pin);
+            }
+        }
+
+        /// <summary>The screen point of a cult spot's pin (smoke); zero when it is not on the map.</summary>
+        public Vector2 SpotPinScreenPoint(byte index)
+        {
+            foreach (SpotPinView v in spotPins) if (v.Index == index) return CenterOnScreen(v.Rt);
+            return Vector2.zero;
+        }
+
         /// <summary>The screen point of a camera's map icon (smoke: click path check); zero when the map is not built.</summary>
         public Vector2 MapIconScreenPoint(int camera)
         {
@@ -373,7 +471,7 @@ namespace WTTG2MP.Game.UI
                         // the director's armed traps ride on the hacker's marker (review L-8)
                         string note = m.Kind == MarkerKind.Hacker && op.DirectorView && Plugin.Instance.DirectorGuest != null
                             && Plugin.Instance.DirectorGuest.Board.State != null
-                            ? DirectorBoard.MapTrapNote(Plugin.Instance.DirectorGuest.Board.State.Traps) : "";
+                            ? DirectorBoard.MapTrapNote(Plugin.Instance.DirectorGuest.Board.State.Traps, Plugin.Instance.DirectorGuest.Board.Spots) : "";
                         Ui.Set(v.Label, note.Length > 0 ? m.Label + "  · " + note : m.Label);
                         Ui.Tint(v.Label, UiTheme.C(note.Length > 0 ? Palette.Caution : Palette.Text));
                         float lw = v.Label.preferredWidth + 8f;
@@ -389,6 +487,7 @@ namespace WTTG2MP.Game.UI
                 MapMarker m = ms[i];
                 Ui.Tint(markerViews[i].Dot, m.IsThreat && blink ? Color.white : UiTheme.C(Palette.Marker(m.Kind)));
             }
+            TickSpotPins();
             if (!texts) return;
             int threats = 0;
             foreach (MapMarker m in ms) if (m.IsThreat) threats += m.Count;

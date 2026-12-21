@@ -126,8 +126,10 @@ namespace WTTG2MP.Game.UI
         Text cheatsInfo;
         // Mode B "Director": the host's budget preset and source, the guest's read-only view, the last summary
         UTabBar directorBudgetTabs;
-        UToggle directorOnlyToggle;
+        UToggle directorOnlyToggle, directorCueToggle;
         Text directorLabel, directorInfo, directorHold, directorLast;
+        /// <summary>Mode B's solo test: one player is the hacker and the director (switch key), no friend needed.</summary>
+        UButton soloButton;
         // Mode D "Hacker vs Hacker": the host's death rule and switches, the guest's read-only view, the last race
         UTabBar versusDeathTabs;
         UToggle versusWebToggle;
@@ -260,9 +262,19 @@ namespace WTTG2MP.Game.UI
             };
             flow.Manage(directorOnlyToggle.Rt);
             UTip.On(directorOnlyToggle.Rt.gameObject, "On (default): the game's random threats stand still for the run; every danger is a card the director paid for. If the director leaves for good, the game's own threats come back. Off: the director adds threats to the normal game (much harder).");
+            directorCueToggle = new UToggle(b, "Warn me before a deadly threat (\"You feel watched...\")", cfg.DirectorCue.Value != Core.Director.HackerCue.None, 0f, 0f, w);
+            directorCueToggle.Changed = v =>
+            {
+                cfg.DirectorCue.Value = v ? Core.Director.HackerCue.Vague : Core.Director.HackerCue.None;
+                cfg.File.Save();
+            };
+            flow.Manage(directorCueToggle.Rt);
+            UTip.On(directorCueToggle.Rt.gameObject, "On (default): 3 s before a deadly card a small \"You feel watched...\" toast warns you. Off: no warning at all; the threat's own tells are all you get.");
             directorInfo = flow.Manage(Ui.Text(b, "DirectorInfo", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft));
             directorHold = flow.Manage(Ui.Text(b, "DirectorHold", "", 12, UiTheme.C(Palette.Caution), TextAnchor.UpperLeft));
             directorLast = flow.Manage(Ui.Text(b, "DirectorLast", "", 12, UiTheme.C(Palette.Accent), TextAnchor.UpperLeft));
+            soloButton = Ui.Button(b, "Solo test", DoSolo, UiIcon.Camera);
+            flow.Manage(soloButton.Rt);
             versusLabel = flow.Manage(Label(b, "DEATH"));
             versusDeathTabs = new UTabBar(b, new[] { "Death loses", "Knocked out" }, null, i =>
             {
@@ -598,6 +610,9 @@ namespace WTTG2MP.Game.UI
                 directorOnlyToggle.Set(s.Source == Core.Director.DirectorSource.DirectorOnly);
                 directorOnlyToggle.Interactable = editable;
                 flow.Row(directorOnlyToggle.Rt, 22f, 4f);
+                directorCueToggle.Set(s.Cue != Core.Director.HackerCue.None);
+                directorCueToggle.Interactable = editable;
+                flow.Row(directorCueToggle.Rt, 22f, 4f);
                 Ui.Set(directorInfo, (editable ? "" : "Locked while your game runs: changes apply to the next New Game. ") + s.Describe() + ". More numbers: [Director] in wttg2mp.cfg.");
                 flow.Row(directorInfo, Mathf.Max(18f, directorInfo.preferredHeight), 6f);
                 // the hold as a line while the night runs (plan "The host's screen", review L-8)
@@ -610,6 +625,13 @@ namespace WTTG2MP.Game.UI
                 {
                     Ui.Set(directorHold, hold);
                     flow.Row(directorHold, Mathf.Max(18f, directorHold.preferredHeight), 6f);
+                }
+                // the solo test: no session, or the solo test itself (to stop it)
+                if (!session.Active || session.Solo)
+                {
+                    soloButton.SetText(session.Solo ? "Stop the solo test"
+                        : "Solo test: you are the hacker and the director (" + cfg.SoloSwitchKey.Value + " switches)");
+                    flow.Row(soloButton.Rt, 28f, 8f);
                 }
             }
             if (last != null)
@@ -685,7 +707,8 @@ namespace WTTG2MP.Game.UI
             if (session.Active)
             {
                 string you = session.Mode == ModeId.Versus ? "  (hacker vs " + (session.PeerName ?? "your rival") + ")"
-                    : session.Mode == ModeId.Director ? (session.Role == Role.Host ? "  (you are the hacker)" : "  (you are the director)")
+                    : session.Mode == ModeId.Director ? (session.Solo ? "  (solo test: hacker and director, " + cfg.SoloSwitchKey.Value + " switches)"
+                        : session.Role == Role.Host ? "  (you are the hacker)" : "  (you are the director)")
                     : session.Mode == ModeId.Operator ? (session.Role == Role.Host ? "  (you are the hacker)" : "  (you are the operator)")
                     : session.Mode == ModeId.Guard ? (session.Role == Role.Host ? "  (you are the hacker)" : "  (you are the guard, feed: " + cfg.FeedKey.Value + ")") : "";
                 Ui.Set(modeActive, "Mode: " + ProtocolInfo.ModeName(session.Mode) + you);
@@ -933,6 +956,20 @@ namespace WTTG2MP.Game.UI
             SaveSettings(port);
             if (session.StartHost(port, hostPassword, EffectiveName, cfg.Mode.Value))
                 MpLog.Info("hosting from the menu on port " + port);
+        }
+
+        /// <summary>Starts or stops the solo test of mode B (no network: this game is its own director).</summary>
+        void DoSolo()
+        {
+            uiError = null;
+            if (session.Solo)
+            {
+                session.Stop("solo test stopped from the menu");
+                return;
+            }
+            if (session.Active) return;
+            SaveSettings(0);
+            if (session.StartHostSolo(EffectiveName, ModeId.Director)) MpLog.Info("solo test started from the menu");
         }
 
         void DoJoin()

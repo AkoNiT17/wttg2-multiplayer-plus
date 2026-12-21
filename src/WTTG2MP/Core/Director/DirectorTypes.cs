@@ -90,6 +90,10 @@ namespace WTTG2MP.Core.Director
         DollMakerNotReleased = 36,
         /// <summary>Mode D "Knocked out": the player is out of play for a while (protocol 1.12; mode B never sends it).</summary>
         KnockedOut = 37,
+        /// <summary>The chosen cult spawn spot is not one of the host's (or the card takes no spot; protocol 1.14).</summary>
+        BadSpot = 38,
+        /// <summary>A cult card sent now with a spot outside the hacker's room (a trap may use any spot; protocol 1.14).</summary>
+        SpotElsewhere = 39,
     }
 
     /// <summary>Budget presets (owner question 1).</summary>
@@ -262,6 +266,73 @@ namespace WTTG2MP.Core.Director
                 + "; Lucas " + (Lucas == LucasFrom.GameArmed ? "once the game armed him" : Lucas == LucasFrom.ThreatsBegun ? "once the threats began" : "at any time")
                 + "; cue " + (Cue == HackerCue.Vague ? "vague" : Cue == HackerCue.Named ? "named" : "none")
                 + (Winner ? "; a winner" : "; no winner");
+        }
+    }
+    /// <summary>
+    /// One of the game's cult spawn spots as the director's map shows it (protocol 1.14): its room, where it is and how the figure
+    /// behaves there. Normal spots (CultManager.normalSpawns) are numbered by their index there, dark ones (darkSpawns, which the
+    /// game itself uses only after a power cut) from <see cref="DarkBase"/> on.
+    /// </summary>
+    public struct CultSpot
+    {
+        /// <summary>No spot chosen: the game picks one in the hacker's room (as before 1.14).</summary>
+        public const byte None = 255;
+        public const byte MaxSpots = 96;
+        /// <summary>The first dark spot's index: darkSpawns[i] is spot DarkBase + i.</summary>
+        public const byte DarkBase = 64;
+
+        public byte Index;
+        /// <summary>The game's PLAYER_LOCATION as a byte.</summary>
+        public byte Location;
+        public string Room;
+        public float X, Y, Z;
+        /// <summary>The close jump waits until the figure itself sees the hacker (CultSeePlayer).</summary>
+        public bool SeePlayer;
+        /// <summary>The figure turns to watch the hacker.</summary>
+        public bool LookAtPlayer;
+        /// <summary>The close jump is staged when the hacker comes within <see cref="DistanceThreshold"/> metres.</summary>
+        public bool CheckDistance;
+        public float DistanceThreshold;
+        /// <summary>Once seen, it leaves after the hacker looked away for <see cref="LookAwayTime"/> seconds (else at once).</summary>
+        public bool HasLookAwayTime;
+        public float LookAwayTime;
+
+        /// <summary>One of the game's dark spawns.</summary>
+        public bool Dark { get { return IsDark(Index); } }
+
+        public static bool IsDark(byte index) { return index >= DarkBase && index != None; }
+
+        /// <summary>A spot's short label: "#3", a dark one "D3".</summary>
+        public static string Label(byte index)
+        {
+            return IsDark(index) ? "D" + (index - DarkBase + 1) : "#" + (index + 1);
+        }
+
+        /// <summary>The spot's name on the console: "#3 Bathroom", a dark one "D3 Bathroom".</summary>
+        public string Name { get { return Label(Index) + " " + (string.IsNullOrEmpty(Room) ? "?" : Room); } }
+
+        /// <summary>The spot's tooltip: its name and how the figure behaves there.</summary>
+        public string Describe()
+        {
+            var sb = new System.Text.StringBuilder(Name);
+            if (Dark) sb.Append(" · a power-cut spawn, close to the hacker");
+            if (CheckDistance) sb.Append(" · strikes within ").Append(DistanceThreshold.ToString("0.#", CultureInfo.InvariantCulture)).Append(" m");
+            if (CheckDistance && SeePlayer) sb.Append(" once it sees the hacker");
+            if (LookAtPlayer) sb.Append(" · watches the hacker");
+            sb.Append(HasLookAwayTime ? " · leaves " + LookAwayTime.ToString("0.#", CultureInfo.InvariantCulture) + " s after he looks away" : " · leaves when he looks away");
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// The room of spot <paramref name="index"/> in <paramref name="rooms"/> (the room of each spot by index, <see cref="None"/>
+        /// where the game has no definition); false when there is no such spot.
+        /// </summary>
+        public static bool RoomOf(byte[] rooms, byte index, out byte location)
+        {
+            location = 0;
+            if (rooms == null || index >= rooms.Length || rooms[index] == None) return false;
+            location = rooms[index];
+            return true;
         }
     }
 }

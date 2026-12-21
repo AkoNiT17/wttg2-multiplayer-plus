@@ -65,10 +65,16 @@ namespace WTTG2MP.Core.Protocol
         DirectorResult = 0x81,
         DirectorEvent = 0x82,
         DirectorSummary = 0x83,
+        /// <summary>Host -> director (protocol 1.14): the game's cult spawn spots for the map.</summary>
+        DirectorSpots = 0x84,
+        /// <summary>Protocol 1.14, mode B: the changed parts of the hacker's PC screen, while the director watches it.</summary>
+        PcScreen = 0x85,
         DirectorPlay = 0x88,
         DirectorCancel = 0x89,
         /// <summary>Director -> host (protocol 1.10): auto mode on/off, the robot director plays the deck.</summary>
         DirectorAuto = 0x8A,
+        /// <summary>Protocol 1.14, mode B: the director watches the hacker's PC screen (repeated while he does) or stopped.</summary>
+        PcScreenWatch = 0x8B,
 
         // 0x90-0x9F versus (mode D "Hacker vs Hacker", protocol 1.12): both ways unless noted
         VersusState = 0x90,
@@ -155,9 +161,11 @@ namespace WTTG2MP.Core.Protocol
         /// and the auto flag in the state, the robot's share in the summary); 11 = the doll maker's "site not visited" reason;
         /// 12 = mode D "Hacker vs Hacker" (the versus messages, the versus settings after the director settings in Welcome, the
         /// "knocked out" director reason); 13 = mode D's coin guard (the coins taken back in VersusState and in the summary) and the
-        /// police tip-off (its share at the end of the versus settings).
+        /// police tip-off (its share at the end of the versus settings); 14 = the director's cult spawn spot (the spot list message, the spot
+        /// appended to the play and to the state's traps, the "bad spot" and "spot elsewhere" reasons) and the hacker's PC screen (the
+        /// watch request and the picture's tiles); mode B needs no newer guest: an older one never picks a spot or asks for the screen.
         /// </summary>
-        public const ushort ProtoMinor = 13;
+        public const ushort ProtoMinor = 14;
         public const int DefaultPort = 26950;
         /// <summary>Largest accepted frame payload; larger is a protocol error.</summary>
         public const int MaxFrameBytes = 1024 * 1024;

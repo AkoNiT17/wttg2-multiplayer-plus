@@ -51,7 +51,7 @@ namespace WTTG2MP.Core.Director
             Def(DirectorCard.Hack, "Hacker attack", 3, 180, CardKind.Nuisance, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc }, "hack", "A hacker attack on the PC (the VPN still rolls). Needs the hacker online at the PC."),
             Def(DirectorCard.Trace, "Police trace", 4, 300, CardKind.Lethal, false, new[] { DirectorTrigger.Now, DirectorTrigger.Online }, "police", "The trace jumps to 60 s; at 0 the game rolls the network's chance. Going offline saves the hacker."),
             Def(DirectorCard.Breather, "Breather", 3, 240, CardKind.Lethal, false, new[] { DirectorTrigger.DeadDrop }, "breather", "He wins his roll at the hacker's next dead drop visit (bracing the door saves the hacker). His vague cue comes at that roll, not 3 s before: the roll is the moment he is sent."),
-            Def(DirectorCard.Cult, "Cult (Noir)", 5, 180, CardKind.Lethal, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.AwayFromPc, DirectorTrigger.Bathroom, DirectorTrigger.MainRoom }, "cult", "A cult figure in the hacker's room (the game picks the spot); also in a blackout."),
+            Def(DirectorCard.Cult, "Cult (Noir)", 5, 180, CardKind.Lethal, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.AwayFromPc, DirectorTrigger.Bathroom, DirectorTrigger.MainRoom }, "cult", "A cult figure in the hacker's room; also in a blackout. The game picks the spot, or pick one on the map (sent now: a spot in the hacker's room; a trap: any spot)."),
             Def(DirectorCard.Lucas, "Lucas", 6, 300, CardKind.Lethal, false, new[] { DirectorTrigger.Now, DirectorTrigger.AtPc, DirectorTrigger.Outside, DirectorTrigger.Bathroom }, "hitman", "Lucas comes for the hacker (hide, or wait him out outside)."),
             Def(DirectorCard.DollMaker, "Doll maker", 8, 0, CardKind.Lethal, true, Now, "dollmaker", "Once the hacker has visited the Doll Maker's site (the game then starts his quest and the night's threats), he comes to the door now instead of later, then his marker quest. Once per run."),
             Def(DirectorCard.Wake, "Wake the building", 4, 0, CardKind.Wake, true, Now, "wake", "Begins the night's threats now (as the first key would). Once per run."),
@@ -182,6 +182,8 @@ namespace WTTG2MP.Core.Director
                 case DirectorReason.NoTrap: return "no such trap";
                 case DirectorReason.AutoMode: return "auto mode is on: switch it off to play";
                 case DirectorReason.KnockedOut: return "the rival is knocked out";
+                case DirectorReason.BadSpot: return "not a spawn spot of this card" + (d != null ? " (" + d + ")" : "");
+                case DirectorReason.SpotElsewhere: return "the spot is not in the hacker's room: arm it as a trap" + (d != null ? " (" + d + ")" : "");
                 default: return r.ToString();
             }
         }
@@ -226,6 +228,8 @@ namespace WTTG2MP.Core.Director
                 case DirectorReason.Busy: return "waiting";
                 case DirectorReason.KnockedOut: return "knocked out";
                 case DirectorReason.AutoMode: return "auto mode";
+                case DirectorReason.BadSpot: return "bad spot";
+                case DirectorReason.SpotElsewhere: return "spot elsewhere";
                 default: return r.ToString();
             }
         }

@@ -70,6 +70,8 @@ namespace WTTG2MP.Game.UI
             }
         }
 
+        UButton watchButton;
+
         void BuildPc()
         {
             float w = layout.Left.W - 2 * PanelPad;
@@ -97,6 +99,12 @@ namespace WTTG2MP.Game.UI
             pcKeyLine = Ui.Text(pcContent, "KeyLine", "", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
             pcKeyLine.horizontalOverflow = HorizontalWrapMode.Overflow;
             UTip.On(pcKeyLine.gameObject, KeysTip);
+
+            if (builtDirector)
+            {
+                watchButton = Ui.Button(pcContent, "WATCH HIS SCREEN [V]", ToggleScreen, UiIcon.Monitor, null, 12);
+                watchButton.Tip("The hacker's PC screen, live, over the camera picture");
+            }
 
             browserHead = HeaderRow(pcContent, "Browser", UiIcon.Globe, BrowserTip, cw);
             browserMain = Ui.Text(pcContent, "BrowserMain", "", 14, UiTheme.C(Palette.Text));
@@ -201,6 +209,7 @@ namespace WTTG2MP.Game.UI
             y = Put(statusRow, y, 26f);
             Ui.Set(pcKeyLine, KeyTally.Line(pc.KeysFound, pc.KeySites));
             y = Put(pcKeyLine.rectTransform, y, 16f) + 6f;
+            if (watchButton != null) y = Put(watchButton.Rt, y, 24f) + 8f;
 
             // Browser
             y = Put(browserHead, y, 20f) + 4f;

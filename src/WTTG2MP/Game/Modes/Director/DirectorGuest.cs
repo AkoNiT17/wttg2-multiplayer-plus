@@ -13,26 +13,30 @@ namespace WTTG2MP.Game.Modes.Director
     internal sealed class DirectorGuest
     {
         readonly DeckClient deck;
+        readonly PcScreenView screen;
         MpSession session;
         OperatorGuest console;
 
         public DirectorGuest()
         {
+            // the solo test: the same deck, its director is this process (MpSession.SoloSend reaches the host's engine)
             var link = new PeerLink
             {
-                Connected = () => session != null && session.IsGuestActive && session.Guest != null && session.Guest.IsConnected,
-                Ready = () => session != null && session.IsGuestActive && session.Guest != null && session.Guest.IsConnected,
-                Send = m => session != null && session.Guest != null && session.Guest.Send(m),
+                Connected = () => session != null && (session.Solo ? session.SoloConnected : session.IsGuestActive && session.Guest != null && session.Guest.IsConnected),
+                Ready = () => session != null && (session.Solo ? session.SoloConnected : session.IsGuestActive && session.Guest != null && session.Guest.IsConnected),
+                Send = m => session != null && (session.Solo ? session.SoloSend(m) : session.Guest != null && session.Guest.Send(m)),
             };
             deck = new DeckClient(link, "director");
+            screen = new PcScreenView(m => link.Ready() && link.Send(m));
             deck.OnEvent = (e, line) =>
             {
                 if (console == null) return;
                 bool alert = e.Phase == DirectorPhase.Died || e.Phase == DirectorPhase.Refused || e.Phase == DirectorPhase.Expired
                     || (e.Phase == DirectorPhase.Fired && DirectorDeck.Get(e.Card) != null && DirectorDeck.Get(e.Card).Lethal);
                 console.Note(DirectorLines.Line(e), alert);
-                // the knock happened at the host's main door; the director's world plays it at the same door
-                if (e.Phase == DirectorPhase.Fired && e.Card == DirectorCard.Knock && console.Engaged)
+                // the knock happened at the host's main door; the director's world plays it at the same door (the solo test's
+                // world is the host's: it already knocked there)
+                if (e.Phase == DirectorPhase.Fired && e.Card == DirectorCard.Knock && console.Engaged && (session == null || !session.Solo))
                 {
                     OperatorGuest.TryKnockLocally();
                     KnocksReplayed++;
@@ -41,6 +45,8 @@ namespace WTTG2MP.Game.Modes.Director
         }
 
         public DeckClient Deck { get { return deck; } }
+        /// <summary>The hacker's PC screen (protocol 1.14).</summary>
+        public PcScreenView Screen { get { return screen; } }
         public DirectorBoard Board { get { return deck.Board; } }
         public DirectorTracker Tracker { get { return deck.Tracker; } }
         public int EventsReceived { get { return deck.EventsReceived; } }
@@ -61,22 +67,27 @@ namespace WTTG2MP.Game.Modes.Director
 
         public void Handle(MpSession s, OperatorGuest op, IMessage msg)
         {
-            if (s.Role != Role.Guest) return;
+            if (s.Role != Role.Guest && !s.Solo) return;
             session = s;
             console = op;
-            deck.Handle(msg);
+            var pic = msg as PcScreenMsg;
+            if (pic != null) screen.Handle(pic);
+            else deck.Handle(msg);
         }
 
         public void Update(MpSession s, OperatorGuest op)
         {
             session = s;
             console = op;
-            if (s.Role != Role.Guest || s.Mode != ModeId.Director)
+            if ((s.Role != Role.Guest && !s.Solo) || s.Mode != ModeId.Director)
             {
                 deck.Tracker.Clear();
+                screen.Open = false;
+                screen.Update(false);
                 return;
             }
             deck.Update();
+            screen.Update(screen.Open && op.Engaged && op.DirectorView);
         }
 
         /// <summary>The SEND button or Enter: a lethal card asks for a second press within 3 s, then the play goes to the host.</summary>
@@ -87,10 +98,10 @@ namespace WTTG2MP.Game.Modes.Director
         }
 
         /// <summary>Smoke: a play straight to the host, past the board's own check (the host's refusals are what is tested).</summary>
-        public bool SendRaw(MpSession s, DirectorCard card, DirectorTrigger trigger, string text)
+        public bool SendRaw(MpSession s, DirectorCard card, DirectorTrigger trigger, string text, byte spot = CultSpot.None)
         {
             session = s;
-            return deck.SendRaw(card, trigger, text);
+            return deck.SendRaw(card, trigger, text, spot);
         }
 
         /// <summary>The AUTO button or its key: asks the host to switch the robot director on or off (the state answers).</summary>

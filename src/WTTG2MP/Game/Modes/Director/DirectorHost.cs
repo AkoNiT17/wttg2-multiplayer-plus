@@ -22,6 +22,7 @@ namespace WTTG2MP.Game.Modes.Director
     internal sealed class DirectorHost
     {
         readonly DirectorEngine engine;
+        readonly PcScreenHost screen;
 
         /// <summary>Smoke: the hacker's location and "at the PC" for the triggers (the game rewrites PlayerLocation every frame).</summary>
         public static PLAYER_LOCATION? ForceLocation { get { return DirectorEngine.ForceLocation; } set { DirectorEngine.ForceLocation = value; } }
@@ -44,11 +45,14 @@ namespace WTTG2MP.Game.Modes.Director
             };
             session = v => s = v;
             engine = new DirectorEngine(toasts, settings, link, new EngineOptions());
+            screen = new PcScreenHost(m => link.Ready() && link.Send(m));
         }
 
         readonly Action<MpSession> session;
 
         public DirectorEngine Engine { get { return engine; } }
+        /// <summary>The hacker's PC screen for the director (protocol 1.14).</summary>
+        public PcScreenHost Screen { get { return screen; } }
         public DirectorRun Run { get { return engine.Run; } }
         public double RunNow { get { return engine.RunNow; } }
         public DirectorSummary LastSummary { get { return engine.LastSummary; } }
@@ -70,11 +74,14 @@ namespace WTTG2MP.Game.Modes.Director
         public void OnGuestReady()
         {
             engine.OnPeerReady();
+            screen.Restart();
         }
 
         public void Handle(IMessage msg)
         {
-            engine.Handle(msg);
+            var watch = msg as PcScreenWatchMsg;
+            if (watch != null) screen.Handle(watch);
+            else engine.Handle(msg);
         }
 
         /// <summary>Smoke: points on top of the budget (the run does not wait for points).</summary>
@@ -96,6 +103,7 @@ namespace WTTG2MP.Game.Modes.Director
                 KillReason = live ? oh.Threats.KillReason : null,
                 World = live ? sync.Current : null,
             });
+            screen.Update(live);
         }
     }
 }
