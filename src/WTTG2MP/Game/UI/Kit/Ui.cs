@@ -100,7 +100,7 @@ namespace WTTG2MP.Game.UI.Kit
             return t;
         }
 
-        /// <summary>A panel like the game's OS windows: a flat dark body and a thin orange border.</summary>
+        /// <summary>A panel like the game's OS windows: a flat dark body and a thin green border.</summary>
         public static RectTransform Glass(Transform parent, string name, int radius = 10, bool raycast = true, UiColor? body = null)
         {
             Image bg = Image(parent, name, UiTheme.Panel(radius), UiTheme.C(body ?? Palette.Glass), raycast);

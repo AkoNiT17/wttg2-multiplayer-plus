@@ -62,7 +62,7 @@ namespace WTTG2MP.Core.Ui
     }
 
     /// <summary>
-    /// The mod's colours, after the game's own computer OS: flat near-black surfaces, one orange accent, thin orange
+    /// The mod's colours, after the game's own computer OS: flat near-black surfaces, one green accent, thin green
     /// window borders, no gradients; plus CRT/VHS whites and the alert colours. The panels are translucent over the
     /// camera picture, so text colours are chosen (and unit-tested) to stay readable over both a black and a white scene
     /// behind them.
@@ -72,15 +72,15 @@ namespace WTTG2MP.Core.Ui
         public static readonly UiColor Glass = UiColor.Hex("#161616EB");       // panel body
         public static readonly UiColor GlassDeep = UiColor.Hex("#0E0E0EF2");   // headers, inputs, the lobby window
         public static readonly UiColor GlassLight = UiColor.Hex("#2C2C2C99");  // rows, hovered rows
-        public static readonly UiColor Edge = UiColor.Hex("#D16A2FB3");        // panel outline (the game's orange window border)
+        public static readonly UiColor Edge = UiColor.Hex("#2FB35AB3");        // panel outline (the mod's green window border)
         public static readonly UiColor Hairline = UiColor.Hex("#FFFFFF26");    // button, field and meter outlines, header rules
-        public static readonly UiColor Chrome = UiColor.Hex("#D16A2F");        // the game's window buttons (minimise, close)
-        public static readonly UiColor Accent = UiColor.Hex("#F0843C");        // orange, a little lighter than Chrome to read as text
-        public static readonly UiColor AccentDim = UiColor.Hex("#8A4A22");
+        public static readonly UiColor Chrome = UiColor.Hex("#2FB35A");        // the OS window buttons (minimise, close)
+        public static readonly UiColor Accent = UiColor.Hex("#3FE07A");        // green, a little lighter than Chrome to read as text
+        public static readonly UiColor AccentDim = UiColor.Hex("#1F6B3A");
         public static readonly UiColor Text = UiColor.Hex("#EDEDED");
         public static readonly UiColor TextDim = UiColor.Hex("#B8B8B8");
         public static readonly UiColor TextFaint = UiColor.Hex("#8E8E8E");
-        public static readonly UiColor TextOnAccent = UiColor.Hex("#140A04"); // text on a solid Accent face (the selected deck row)
+        public static readonly UiColor TextOnAccent = UiColor.Hex("#04140A"); // text on a solid Accent face (the selected deck row)
         public static readonly UiColor Danger = UiColor.Hex("#FF6B63");
         public static readonly UiColor Warn = UiColor.Hex("#FFB547");
         public static readonly UiColor Caution = UiColor.Hex("#FFE45C");

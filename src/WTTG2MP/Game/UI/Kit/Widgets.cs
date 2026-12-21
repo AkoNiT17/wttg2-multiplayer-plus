@@ -270,7 +270,7 @@ namespace WTTG2MP.Game.UI.Kit
     }
 
     /// <summary>A window in the style of the game's computer OS: a flat black title bar with the program name in the
-    /// game's condensed face, square orange minimise/close buttons, a thin orange border. The title bar drags the window.
+    /// game's condensed face, square green minimise/close buttons, a thin green border. The title bar drags the window.
     /// The icon is kept in the signature but not drawn: the game's windows have none.</summary>
     internal sealed class UWindow
     {
@@ -291,7 +291,7 @@ namespace WTTG2MP.Game.UI.Kit
             br.pivot = new Vector2(0.5f, 1f);
             br.offsetMin = new Vector2(1f, -TitleHeight);
             br.offsetMax = new Vector2(-1f, -1f);
-            bar.transform.SetSiblingIndex(0); // under the border, so the orange edge runs round the title bar too
+            bar.transform.SetSiblingIndex(0); // under the border, so the green edge runs round the title bar too
             Title = Ui.Text(br, "Title", title, 18, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Display);
             Ui.Fill(Title.rectTransform, 11f, 0f, 70f, 0f);
             // Minimise and close buttons like the game's windows (close is live, minimise only decorative).

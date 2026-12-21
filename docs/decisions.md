@@ -2844,3 +2844,15 @@ every console, the Assistant, the director's summary and the rival panel read). 
   looked like 50 fps at 160. `Patches/SmoothWalk.cs` draws the main camera between the last two steps, in every mode.
 - Raising the physics rate was not chosen: it changes every other `FixedUpdate` and still beats against the frame rate. The camera is
   shifted only from LateUpdate to the end of the frame, so game logic sees its own positions. Cost: the picture is up to 20 ms behind.
+
+## The mod's accent colour is green (21 Dec 2026)
+
+### R145. Green accent instead of the game's orange (owner request 21 Dec 2026)
+- The owner asked for the mod interface's main colour to be green rather than orange, in the whole mod. Only the shared
+  Ui.Palette accent colours changed; alert and threat colours (`Danger`, `Warn`, `Caution`, `Ok`, `Infrared`,
+  `Rec`) and the map markers are untouched.
+- `Accent` #F0843C -> #3FE07A (text and icons), `Edge` #D16A2FB3 -> #2FB35AB3 (panel and window outlines),
+  `Chrome` #D16A2F -> #2FB35A (window minimise/close buttons), `AccentDim` #8A4A22 -> #1F6B3A (subtle accent faces)
+  and `TextOnAccent` #140A04 -> #04140A (text on a solid accent face). A bright terminal "matrix" green, with the same
+  contrast roles: the unit tests for text on glass (4.5:1) and text on the accent face (7:1) still pass.
+- The orange 30 s countdown stays orange: it is `Palette.Warn`, an alert colour, not the accent.
