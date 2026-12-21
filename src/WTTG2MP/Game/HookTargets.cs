@@ -433,6 +433,15 @@ namespace WTTG2MP.Game
             foreach (string m in new[] { "PLAIN_SIGHT", "SOURCE_CODE", "CLICK_TO_FILE", "CLICK_TO_PLAIN_SIGHT" })
                 l.Add(Field(typeof(KEY_DISCOVERY_MODES), m, "host: the four ways a page hides its key (keys found)"));
             l.Add(Field(typeof(WebSiteDefinition), "IsTapped", "host: key sites visited"));
+            // fixes of the game's own browser bugs (Patches/BrowserFixes.cs): dead pages and wiki links, stuck Ctrl/Alt/Shift
+            l.Add(PatchBoth(typeof(AnnBehaviour), "pageLoaded", "browser fix: a page's click functions and wiki links are set up on the page that loaded",
+                typeof(BrowserFixes), "PageLoadedPrefix", "PageLoadedPostfix"));
+            l.Add(Patch(typeof(ZenFulcrum.EmbeddedBrowser.Browser), "get_IsLoaded", "browser fix: a loaded page counts as loaded while pageLoaded sets it up",
+                typeof(BrowserFixes), "IsLoadedPostfix", "postfix"));
+            l.Add(Patch(typeof(ZenFulcrum.EmbeddedBrowser.Browser), "HandleInput", "browser fix: a modifier whose key-up was lost is released",
+                typeof(BrowserFixes), "HandleInputPostfix", "postfix"));
+            l.Add(Field(typeof(ZenFulcrum.EmbeddedBrowser.Browser), "loadPending", "browser fix: no new navigation since the load event"));
+            l.Add(Field(typeof(ZenFulcrum.EmbeddedBrowser.Browser), "browserId", "browser fix: the native browser a key-up goes to"));
             // 0.14.0: the Assistant panel reads the key cue, the cracked networks and the key list
             l.Add(Field(typeof(DesktopUI), "ANN_KEY_CUE", "assistant: the key cue lit up on a page"));
             l.Add(Property(typeof(InventoryManager), "OwnsKeyCue", "assistant: the hacker owns the key cue"));
