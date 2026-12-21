@@ -18,11 +18,11 @@ namespace WTTG2MP.Game.Patches.Threats
         public static void WalkAwayPostfix() { OperatorFeed.Step(ThreatKind.Breather, ThreatStep.BreatherWalksAway); }
 
         // BreatherManager.PlayerLeftDeadDrop(): leaving the dead drop ends an armed breather without TriggerSafeDeSpawn.
-        public static void LeftDeadDropPrefix(out bool __state) { __state = GameCompat.EnemyState == ENEMY_STATE.BREATHER; }
+        public static void LeftDeadDropPrefix(out bool __state) { __state = GameCompat.HasEnemy(ENEMY_STATE.BREATHER); }
 
         public static void LeftDeadDropPostfix(bool __state)
         {
-            if (__state && GameCompat.EnemyState != ENEMY_STATE.BREATHER) OperatorFeed.Add(ThreatKind.Breather, ThreatPhase.End);
+            if (__state && !GameCompat.HasEnemy(ENEMY_STATE.BREATHER)) OperatorFeed.Add(ThreatKind.Breather, ThreatPhase.End);
         }
     }
 }

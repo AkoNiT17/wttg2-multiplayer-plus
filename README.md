@@ -26,7 +26,7 @@ multiplayer. Night Shift is the foundation, not the goal: expect this project to
   live.
 - The menu and console look like the game's own computer system.
 - Director: a new **Slow internet** card (the hacker's browser loads pages 1.5x slower for 30 s, cooldown 200 s) and
-  **Blackout** is refused while the hacker is on The Rule Of Three.
+  **Blackout** is refused while the hacker is at the PC on The Rule Of Three (and its WTTG2+ puzzle variants).
 - Fixes for the game itself: dead pages and wiki links in the browser, stuck modifier keys, and walking that was drawn at
   50 fps whatever the frame rate.
 - Esc skips the intro.

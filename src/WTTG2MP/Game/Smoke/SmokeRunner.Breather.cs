@@ -23,7 +23,7 @@ namespace WTTG2MP.Game.Smoke
     /// </summary>
     internal sealed partial class SmokeRunner
     {
-        static readonly AccessTools.FieldRef<braceController, bool> Bracing = AccessTools.FieldRefAccess<braceController, bool>("playerIsBracing");
+        static readonly AccessTools.FieldRef<braceController, bool> Bracing = AccessTools.FieldRefAccess<braceController, bool>(GameCompat.BracingField);
         static readonly AccessTools.FieldRef<BreatherManager, BreatherDataDefinition> BreatherData =
             AccessTools.FieldRefAccess<BreatherManager, BreatherDataDefinition>("breatherData");
 

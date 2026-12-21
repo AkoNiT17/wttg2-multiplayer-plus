@@ -27,6 +27,7 @@ namespace WTTG2MP.Game.Mirror
         bool wasLive;
         float lastScan;
         int enforcedEnemy = -1;
+        uint enforcedMore;
 
         public WorldMirror Mirror { get { return mirror; } }
         public WorldObjects Objects { get { return objects; } }
@@ -108,12 +109,14 @@ namespace WTTG2MP.Game.Mirror
                 {
                     if (a.Kind == MirrorActionKind.SetEnemyState)
                     {
-                        if (enforcedEnemy == mirror.Target.EnemyState)
+                        if (enforcedEnemy == mirror.Target.EnemyState && enforcedMore == mirror.Target.MoreEnemies)
                         {
                             EnemyCorrections++;
-                            MpLog.Warn("the enemy mutex changed on the guest (" + obs.Actual.EnemyState + "); set back to the host's " + mirror.Target.EnemyState);
+                            MpLog.Warn("the enemy mutex changed on the guest (" + obs.Actual.EnemyState + ", all " + obs.Actual.AllEnemies.ToString("x") + "); set back to the host's "
+                                + mirror.Target.EnemyState + ", all " + mirror.Target.AllEnemies.ToString("x"));
                         }
                         enforcedEnemy = mirror.Target.EnemyState;
+                        enforcedMore = mirror.Target.MoreEnemies;
                     }
                     try
                     {

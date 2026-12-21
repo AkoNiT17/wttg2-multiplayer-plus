@@ -399,8 +399,9 @@ namespace WTTG2MP.Game.Modes.Director
         /// <summary>
         /// The hacker is on the site "The Rule Of Three" (owner request 21 Dec 2026): the browser window is open — minimized
         /// counts too, the game keeps the page loaded (owner follow-up) — and the game's current site is that wiki page
-        /// (<c>TheCloud.curWebsiteDef</c>, matched by title or document root). The director's Blackout card is refused then;
-        /// closing the browser or leaving the site lifts the refusal.
+        /// (<c>TheCloud.curWebsiteDef</c>, matched by title or document root, including WTTG2+'s "Claffis" and "ChosenAwake"
+        /// puzzle variants). The core gate refuses Blackout only while the hacker is also at the PC; closing the browser,
+        /// leaving the site or leaving the PC lifts the refusal.
         /// </summary>
         static bool OnRuleOfThreeSite()
         {
@@ -413,8 +414,7 @@ namespace WTTG2MP.Game.Modes.Director
         internal static bool IsRuleOfThree(WebSiteDefinition site)
         {
             if (site == null) return false;
-            return string.Equals(site.PageTitle, "The Rule Of Three", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(site.DocumentRoot, "thethree", StringComparison.OrdinalIgnoreCase);
+            return DirectorDeck.IsRuleOfThreeSite(site.PageTitle, site.DocumentRoot, GameCompat.Plus);
         }
 
         /// <summary>A card's game call (the cheats' entry points, R72); false with the game's reason when it refused.</summary>

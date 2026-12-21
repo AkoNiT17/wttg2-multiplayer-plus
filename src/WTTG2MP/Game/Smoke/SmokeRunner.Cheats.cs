@@ -1287,11 +1287,14 @@ namespace WTTG2MP.Game.Smoke
             p.Add(CS(hk, CheatId.DollMaker).X(CheatId.Blackout, CheatReason.EnemyActive));
             if (hk)
             {
-                // the hacker is offline until the smoke connects him: the two cheats that need a trace or an online hacker refuse
+                // the hacker is offline until the smoke connects him: the cheats that need a trace or an online hacker refuse
                 p.Add(CS(false, CheatId.PoliceTrace, 0, CheatReason.Failed, "not online"));
+                p.Add(CS(false, CheatId.SlowInternet, 0, CheatReason.Failed, "offline"));
                 p.Add(CS(true, CheatId.HackAttack, 0, CheatReason.Failed, "offline"));
             }
             p.Add(Do(() => HostDo("wifi:on")));
+            // once only: its 200 s cooldown is far longer than the smoke's other waits
+            if (hk) p.Add(CS(true, CheatId.SlowInternet));
             p.Add(CS(hk, CheatId.PoliceTrace).P(() => op.Pc != null ? op.Pc.TraceSecondsLeft : -1f, (b, a) => a >= 50f && a <= 62f, "trace at about 60 s"));
             p.Add(CS(hk, CheatId.HackAttack).X(CheatId.Blackout, CheatReason.BeingHacked));
 

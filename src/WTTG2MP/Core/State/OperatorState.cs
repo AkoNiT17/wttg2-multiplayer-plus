@@ -217,6 +217,18 @@ namespace WTTG2MP.Core.State
             return null;
         }
 
+        /// <summary>
+        /// The banner on WTTG2+: the line of the original game's enemy plus that mod's own enemies. Its Breather also comes to the
+        /// apartment (the phone), so away from the dead drop he gets another line.
+        /// </summary>
+        public static string PlusBanner(string line, byte enemyState, uint allEnemies, bool hackerAtDeadDrop)
+        {
+            if (enemyState == EnemyBreather && !hackerAtDeadDrop) line = "The Breather is after the hacker";
+            string plus = EnemySet.PlusBanner(allEnemies);
+            if (plus == null) return line;
+            return line == null ? plus : line + " - " + plus;
+        }
+
         /// <summary>The ENEMY_STATE value that belongs to a threat kind.</summary>
         public static byte EnemyStateOf(ThreatKind kind)
         {

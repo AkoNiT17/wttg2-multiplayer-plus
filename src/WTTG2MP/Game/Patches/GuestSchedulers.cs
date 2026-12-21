@@ -21,6 +21,8 @@ namespace WTTG2MP.Game.Patches
         /// </summary>
         public static Func<MethodBase, bool> Lifted = m => false;
 
+        /// <summary>Some skipped methods run every frame: no new id string per call.</summary>
+        static readonly Dictionary<MethodBase, string> ids = new Dictionary<MethodBase, string>();
         static readonly Dictionary<string, int> blocked = new Dictionary<string, int>();
 
         public static int TotalBlocked { get; private set; }
@@ -45,7 +47,8 @@ namespace WTTG2MP.Game.Patches
         /// <summary>Counts one skipped call (also used by the custom guest guards of M4).</summary>
         public static void Count(MethodBase m)
         {
-            string id = m.DeclaringType.Name + "." + m.Name;
+            string id;
+            if (!ids.TryGetValue(m, out id)) ids[m] = id = m.DeclaringType.Name + "." + m.Name;
             int n;
             blocked.TryGetValue(id, out n);
             blocked[id] = n + 1;
@@ -53,10 +56,25 @@ namespace WTTG2MP.Game.Patches
             if (n == 0) MpLog.Info("guest kill-switch: skipped " + id + " (first call; further calls are counted)");
         }
 
-        /// <summary>Prefix on SteamSlinger.UnlockSteamAchievement: replayed host events never unlock achievements.</summary>
+        /// <summary>
+        /// Prefix on SteamSlinger.UnlockSteamAchievement: replayed host events never unlock achievements, and on WTTG2+ nothing in a
+        /// mirrored night does.
+        /// </summary>
         public static bool AchievementPrefix()
         {
-            return !Replay.Active;
+            return !Replay.Active && !(GameCompat.Plus && Active());
+        }
+
+        /// <summary>
+        /// Prefix on WTTG2+'s Hacker Mode button: that separate game has no multiplayer, so it does not start while a session is on.
+        /// </summary>
+        public static bool HackerModePrefix()
+        {
+            MpSession s = Plugin.Instance.Session;
+            if (!s.Active) return true;
+            s.Refuse(Core.Protocol.Difficulties.HackerModeRefused);
+            if (!Plugin.Instance.Lobby.Visible) Plugin.Instance.Lobby.Toggle(); // it shows the reason
+            return false;
         }
 
         public static void ResetCounters()

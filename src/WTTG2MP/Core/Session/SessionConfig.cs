@@ -22,6 +22,8 @@ namespace WTTG2MP.Core.Session
         public Director.DirectorSettings Director;
         /// <summary>Host: the mode D settings sent in Welcome (protocol 1.12; null = the defaults).</summary>
         public Versus.VersusSettings Versus;
+        /// <summary>Host: what this game can do, sent in Welcome (protocol 1.15; null = the original game).</summary>
+        public GameCapabilities Game;
     }
 
     /// <summary>Shared plumbing of host and guest sessions: encode/send, decode, logging, unknown types.</summary>

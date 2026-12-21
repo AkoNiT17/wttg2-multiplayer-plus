@@ -77,6 +77,12 @@ namespace WTTG2MP.Core.Protocol
         public Director.DirectorSettings Director;
         /// <summary>The host's mode D settings (protocol 1.12, after the director settings; null from an older host).</summary>
         public Versus.VersusSettings Versus;
+        /// <summary>Protocol 1.15, after the versus settings: the difficulty (from <see cref="LeetMode"/> with an older host).</summary>
+        public GameDifficulty Difficulty;
+        /// <summary>The host's date events (protocol 1.15; null from an older host).</summary>
+        public DateEvents? Events;
+        /// <summary>What the host's game can do (protocol 1.15; null from an older host).</summary>
+        public GameCapabilities Game;
 
         public MsgType Type { get { return MsgType.Welcome; } }
 
@@ -95,6 +101,9 @@ namespace WTTG2MP.Core.Protocol
             w.Write(Cheats);
             (Director ?? new Director.DirectorSettings()).Write(w);
             (Versus ?? new Versus.VersusSettings()).Write(w);
+            w.Write((byte)Difficulty);
+            w.Write((byte)(Events ?? DateEvents.None));
+            (Game ?? new GameCapabilities()).Write(w);
         }
 
         public void Read(BinaryReader r)
@@ -108,6 +117,9 @@ namespace WTTG2MP.Core.Protocol
             LeetMode = r.ReadBoolean();
             HostPhase = (GamePhase)r.ReadByte();
             Resumed = r.ReadBoolean();
+            Difficulty = LeetMode ? GameDifficulty.Leet : GameDifficulty.Normal;
+            Events = null;
+            Game = null;
             Anomalies = null;
             if (r.BaseStream.Position >= r.BaseStream.Length) return; // a protocol 1.4 host
             Anomalies = new AnomalySettings();
@@ -121,6 +133,10 @@ namespace WTTG2MP.Core.Protocol
             Versus = null;
             if (r.BaseStream.Position >= r.BaseStream.Length) return; // a protocol 1.11 host
             Versus = Core.Versus.VersusSettings.Read(r);
+            if (r.BaseStream.Position >= r.BaseStream.Length) return; // a protocol 1.14 host
+            Difficulty = Difficulties.Read(r);
+            Events = (DateEvents)r.ReadByte();
+            Game = GameCapabilities.Read(r);
         }
     }
 
@@ -201,6 +217,10 @@ namespace WTTG2MP.Core.Protocol
         public GamePhase Phase;
         public bool LeetMode;
         public bool Paused;
+        /// <summary>Protocol 1.15 (from <see cref="LeetMode"/> with an older host).</summary>
+        public GameDifficulty Difficulty;
+        /// <summary>Protocol 1.15 (null from an older host).</summary>
+        public DateEvents? Events;
 
         public MsgType Type { get { return MsgType.PhaseChanged; } }
 
@@ -209,6 +229,8 @@ namespace WTTG2MP.Core.Protocol
             w.Write((byte)Phase);
             w.Write(LeetMode);
             w.Write(Paused);
+            w.Write((byte)Difficulty);
+            w.Write((byte)(Events ?? DateEvents.None));
         }
 
         public void Read(BinaryReader r)
@@ -216,6 +238,11 @@ namespace WTTG2MP.Core.Protocol
             Phase = (GamePhase)r.ReadByte();
             LeetMode = r.ReadBoolean();
             Paused = r.ReadBoolean();
+            Difficulty = LeetMode ? GameDifficulty.Leet : GameDifficulty.Normal;
+            Events = null;
+            if (r.BaseStream.Position >= r.BaseStream.Length) return; // a protocol 1.14 host
+            Difficulty = Difficulties.Read(r);
+            Events = (DateEvents)r.ReadByte();
         }
     }
 

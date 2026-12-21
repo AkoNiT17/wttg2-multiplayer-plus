@@ -20,7 +20,7 @@ The solo test has one world, so it says nothing about syncing.
 
 ### Known to break with two players
 
-Found by reading the code; none has been seen in play yet.
+Found by reading the code; none has been seen in play yet. P0 (R148) addresses all five; the test with two people is still to come.
 
 1. **A new killer disconnects the guest.** WTTG2+ numbers its enemies above the original `ENEMY_STATE` values. The guest
    refuses any value above `WorldState.MaxEnemyState` (6) as a protocol error and drops the connection. The full snapshot sent on
@@ -186,7 +186,7 @@ original cards.
 Size is relative: S, M, L. Each phase ends with a build that can be merged. "Test" is what must be seen by two people, on top of
 unit tests and the hook check on both games.
 
-### P0. Two players on WTTG2+ without breaking (M) - next
+### P0. Two players on WTTG2+ without breaking (M) - built, not yet played (R148)
 
 - Fix the enemy state range (section 1, item 1) and send all active enemies.
 - Hold back the guest's Bomb Maker, Kidnapper, Executioner, Tanner, Delfalco, new Noir, phone, laser, keypad timer, Swan, new

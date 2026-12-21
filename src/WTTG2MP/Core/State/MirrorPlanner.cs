@@ -174,11 +174,13 @@ namespace WTTG2MP.Core.State
             if (target.HasClock && (!actual.HasClock || actual.Hour != target.Hour || actual.Minute != target.Minute))
                 into.Add(new MirrorAction { Kind = MirrorActionKind.SetClock });
             if (actual.PowerLockedOut != target.PowerLockedOut) into.Add(new MirrorAction { Kind = MirrorActionKind.SetLockedOut });
-            if (actual.EnemyState != target.EnemyState) into.Add(new MirrorAction { Kind = MirrorActionKind.SetEnemyState });
+            if (!SameEnemies(actual, target)) into.Add(new MirrorAction { Kind = MirrorActionKind.SetEnemyState });
             pending.Remove(MirrorKeys.Clock);
             pending.Remove(MirrorKeys.LockedOut);
             pending.Remove(MirrorKeys.Enemy);
         }
+
+        static bool SameEnemies(WorldState a, WorldState b) { return a.EnemyState == b.EnemyState && a.MoreEnemies == b.MoreEnemies; }
 
         /// <summary>The part named by <paramref name="key"/> already matches the target.</summary>
         public static bool IsSatisfied(string key, WorldState target, MirrorObservation obs)
@@ -186,7 +188,7 @@ namespace WTTG2MP.Core.State
             WorldState actual = obs.Actual;
             if (key == MirrorKeys.Power) return actual.PowerOn == target.PowerOn;
             if (key == MirrorKeys.LockedOut) return actual.PowerLockedOut == target.PowerLockedOut;
-            if (key == MirrorKeys.Enemy) return actual.EnemyState == target.EnemyState;
+            if (key == MirrorKeys.Enemy) return SameEnemies(actual, target);
             if (key == MirrorKeys.Clock) return !target.HasClock || (actual.HasClock && actual.Hour == target.Hour && actual.Minute == target.Minute);
             int lightId;
             if (MirrorKeys.TryLight(key, out lightId))

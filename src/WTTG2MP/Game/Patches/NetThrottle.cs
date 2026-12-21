@@ -5,7 +5,7 @@ using WTTG2MP.Core.Director;
 namespace WTTG2MP.Game.Patches
 {
     /// <summary>
-    /// The director's "Slow internet" card and the matching cheat (protocol 1.15): while active, every browser page load the
+    /// The director's "Slow internet" card and the matching cheat (protocol 1.16): while active, every browser page load the
     /// game's WifiManager computes is multiplied by <see cref="DirectorDeck.SlowInternetFactor"/> for
     /// <see cref="DirectorDeck.SlowInternetSeconds"/>. The delay is read when a navigation starts, so a page already loading
     /// keeps its own time. Time.time (scaled) is the game's loading clock, so pausing the game holds the remaining time too.

@@ -115,6 +115,7 @@ namespace WTTG2MP.Game.Mirror
             PowerBehaviour pb = EnvironmentManager.PowerBehaviour;
             s.PowerLockedOut = GameCompat.PowerLockedOut;
             s.EnemyState = (byte)GameCompat.EnemyState;
+            s.MoreEnemies = GameCompat.Enemies & ~EnemySet.Of(s.EnemyState);
             StageManager sm = GameManager.StageManager;
             s.ThreatsActivated = sm != null && StageThreats(sm);
 
@@ -173,7 +174,7 @@ namespace WTTG2MP.Game.Mirror
                     GameCompat.SetPowerLockedOut(target.PowerLockedOut, ENEMY_STATE.IDLE);
                     break;
                 case MirrorActionKind.SetEnemyState:
-                    GameCompat.EnemyState = (ENEMY_STATE)target.EnemyState;
+                    GameCompat.SetEnemies((ENEMY_STATE)target.EnemyState, target.AllEnemies);
                     break;
             }
         }

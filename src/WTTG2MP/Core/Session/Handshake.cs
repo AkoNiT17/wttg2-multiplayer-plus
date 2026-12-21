@@ -30,6 +30,8 @@ namespace WTTG2MP.Core.Session
         public ModeId Mode;
         /// <summary>The host runs mode E's "Operator + anomalies" variant (the guest then needs protocol 1.5).</summary>
         public bool Anomalies;
+        /// <summary>The host's game runs with WTTG2+ (the guest then needs protocol 1.15 in every mode).</summary>
+        public bool Plus;
         /// <summary>True while the guest slot is taken (connected, or lost and waiting for a resume).</summary>
         public bool SlotTaken;
         /// <summary>True while the slot's guest is connected right now (not lost).</summary>
@@ -85,11 +87,11 @@ namespace WTTG2MP.Core.Session
                 d.Detail = "host mode " + ProtocolInfo.ModeName(host.Mode) + ", guest asked for " + ProtocolInfo.ModeName(hello.Mode);
                 return d;
             }
-            ushort needed = ProtocolInfo.RequiredGuestMinor(host.Mode, host.Anomalies);
+            ushort needed = ProtocolInfo.RequiredGuestMinor(host.Mode, host.Anomalies, host.Plus);
             if (hello.ProtoMinor < needed)
             {
                 d.Reject = RejectReason.ProtocolMismatch;
-                d.Detail = "mode " + ProtocolInfo.ModeName(host.Mode, host.Anomalies) + " needs protocol 1." + needed + " on the guest, it has 1." + hello.ProtoMinor + " (update the mod)";
+                d.Detail = "mode " + ProtocolInfo.ModeName(host.Mode, host.Anomalies) + (host.Plus ? " on WTTG2+" : "") + " needs protocol 1." + needed + " on the guest, it has 1." + hello.ProtoMinor + " (update the mod)";
                 return d;
             }
             if (host.SlotTaken)

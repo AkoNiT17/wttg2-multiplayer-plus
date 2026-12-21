@@ -268,9 +268,25 @@ namespace WTTG2MP.Core.Tests
             DirectorRun run2 = Rich(out now);
             Assert.True(Play(run2, DirectorCard.Blackout, DirectorTrigger.Now, off, now).Accepted);
 
+            // leaving the PC also lifts it, even with the browser still open on the site (an Outside trap fires then)
+            byte id;
+            DirectorWorld away = Open();
+            away.OnRuleOfThree = true;
+            away.AtPc = false;
+            away.Place = GuardPlace.Hallway8;
+            DirectorRun run3 = Rich(out now);
+            Assert.True(Play(run3, DirectorCard.Blackout, DirectorTrigger.Now, away, now).Accepted);
+            DirectorRun outsideRun = Rich(out now);
+            Assert.True(outsideRun.Play(DirectorCard.Blackout, DirectorTrigger.Outside, null, on, now, new List<DirectorEvent>(), out id).Accepted);
+            var outTr = new Runner();
+            var ev3 = new List<DirectorEvent>();
+            outsideRun.Tick(now + 1.6, away, outTr.Run, ev3); // the trigger starts holding outside
+            outsideRun.Tick(now + 2.0, away, outTr.Run, ev3);
+            outsideRun.Tick(now + 2.7, away, outTr.Run, ev3); // held 1 s: fires although the site is still open
+            Assert.Equal(new[] { DirectorCard.Blackout }, outTr.Ran.ToArray());
+
             // a trap may be armed while on the site (it waits and fires only when the site is left)
             DirectorRun trapRun = Rich(out now);
-            byte id;
             var ev2 = new List<DirectorEvent>();
             Assert.True(trapRun.Play(DirectorCard.Blackout, DirectorTrigger.AtPc, null, on, now, ev2, out id).Accepted);
             Assert.True(trapRun.HasTrap(DirectorCard.Blackout));
@@ -281,6 +297,20 @@ namespace WTTG2MP.Core.Tests
             trapRun.Tick(now + 2.5, off, tr.Run, ev2);
             trapRun.Tick(now + 2.6, off, tr.Run, ev2);
             Assert.Equal(new[] { DirectorCard.Blackout }, tr.Ran.ToArray());
+        }
+
+        [Fact]
+        public void Rule_Of_Three_names_include_the_wttg2plus_puzzle_variants()
+        {
+            Assert.True(DirectorDeck.IsRuleOfThreeSite("The Rule Of Three", "thethree", false));
+            Assert.True(DirectorDeck.IsRuleOfThreeSite(null, "thethree", false));
+            Assert.False(DirectorDeck.IsRuleOfThreeSite("Chosen Awake", "", false));
+            Assert.False(DirectorDeck.IsRuleOfThreeSite("Claffis", "", false));
+            Assert.True(DirectorDeck.IsRuleOfThreeSite("Claffis", "", true));
+            Assert.True(DirectorDeck.IsRuleOfThreeSite(null, "Claffis", true));
+            Assert.True(DirectorDeck.IsRuleOfThreeSite("ChosenAwake", "", true));
+            Assert.True(DirectorDeck.IsRuleOfThreeSite("Chosen Awake", "", true));
+            Assert.False(DirectorDeck.IsRuleOfThreeSite("Other site", "other", true));
         }
 
         [Fact]
@@ -1108,6 +1138,8 @@ namespace WTTG2MP.Core.Tests
             var settingsLen = new MemoryStream();
             new DirectorSettings().Write(new BinaryWriter(settingsLen));
             new Versus.VersusSettings().Write(new BinaryWriter(settingsLen)); // the 1.12 tail after it
+            settingsLen.Write(new byte[2], 0, 2); // the 1.15 difficulty and date events
+            new GameCapabilities().Write(new BinaryWriter(settingsLen));
             byte[] old = new byte[all.Length - settingsLen.ToArray().Length];
             Array.Copy(all, old, old.Length);
             MsgType t;
@@ -1119,7 +1151,7 @@ namespace WTTG2MP.Core.Tests
         [Fact]
         public void Mode_B_needs_a_guest_with_protocol_1_16_and_E_and_A_are_unchanged()
         {
-            Assert.True(ProtocolInfo.ProtoMinor >= 16); // 1.16 added the Rule Of Three refusal reason
+            Assert.True(ProtocolInfo.ProtoMinor >= 16); // 1.16 added Slow internet and the Rule Of Three refusal reason
             Assert.Equal(16, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false));
             Assert.Equal(8, ProtocolInfo.RequiredGuestMinor(ModeId.Guard, false));
             Assert.Equal(4, ProtocolInfo.RequiredGuestMinor(ModeId.Operator, false));

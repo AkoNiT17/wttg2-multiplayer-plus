@@ -20,7 +20,7 @@ namespace WTTG2MP.Core.Cheats
         Breather = 17,
         HackAttack = 18,
         Virus = 19,
-        /// <summary>Protocol 1.15: page loads are 1.5x slower for 30 s (the director's "Slow internet" card).</summary>
+        /// <summary>Protocol 1.16: page loads are 1.5x slower for 30 s (the director's "Slow internet" card).</summary>
         SlowInternet = 20,
         SkipTime = 30,
         FreeItem = 40,

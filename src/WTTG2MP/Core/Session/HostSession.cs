@@ -37,7 +37,9 @@ namespace WTTG2MP.Core.Session
         /// <summary>True once the guest reported that its world is live (Ready), reset on every (re)join.</summary>
         public bool GuestReady { get; private set; }
         public GamePhase Phase { get; private set; }
-        public bool LeetMode { get; private set; }
+        public GameDifficulty Difficulty { get; private set; }
+        public DateEvents Events { get; private set; }
+        public bool LeetMode { get { return Difficulty == GameDifficulty.Leet; } }
         public bool Paused { get; private set; }
 
         public double RttMs { get { return heartbeat.RttMs; } }
@@ -134,11 +136,23 @@ namespace WTTG2MP.Core.Session
         /// <summary>Records the host's phase and tells the guest when it changed.</summary>
         public void SetPhase(GamePhase phase, bool leetMode, bool paused)
         {
-            if (phase == Phase && leetMode == LeetMode && paused == Paused) return;
+            SetPhase(phase, leetMode ? GameDifficulty.Leet : GameDifficulty.Normal, DateEvents.None, paused);
+        }
+
+        /// <summary>The same with the difficulty and the date events the guest's world must load with (protocol 1.15).</summary>
+        public void SetPhase(GamePhase phase, GameDifficulty difficulty, DateEvents events, bool paused)
+        {
+            if (phase == Phase && difficulty == Difficulty && events == Events && paused == Paused) return;
             Phase = phase;
-            LeetMode = leetMode;
+            Difficulty = difficulty;
+            Events = events;
             Paused = paused;
-            Send(new PhaseChangedMsg { Phase = phase, LeetMode = leetMode, Paused = paused });
+            Send(PhaseMessage());
+        }
+
+        PhaseChangedMsg PhaseMessage()
+        {
+            return new PhaseChangedMsg { Phase = Phase, LeetMode = LeetMode, Paused = Paused, Difficulty = Difficulty, Events = Events };
         }
 
         public void Tick()
@@ -237,6 +251,7 @@ namespace WTTG2MP.Core.Session
                 PasswordHash = PasswordHash.Compute(Config.Password),
                 Mode = Config.Mode,
                 Anomalies = Config.Mode == ModeId.Operator && Config.Anomalies != null && Config.Anomalies.On,
+                Plus = Config.Game != null && Config.Game.Plus,
                 SlotTaken = slot.Taken,
                 SlotConnected = slot.Taken && !slot.Lost,
                 SlotToken = slot.Token,
@@ -291,9 +306,12 @@ namespace WTTG2MP.Core.Session
                 Cheats = Config.Cheats,
                 Director = Config.Director != null ? Config.Director.Clone() : new Director.DirectorSettings(),
                 Versus = Config.Versus != null ? Config.Versus.Clone() : new Versus.VersusSettings(),
+                Difficulty = Difficulty,
+                Events = Events,
+                Game = Config.Game != null ? Config.Game.Clone() : new GameCapabilities(),
             });
             // The phase in Welcome has no pause flag; follow up when paused.
-            if (Paused) SendTo(conn, new PhaseChangedMsg { Phase = Phase, LeetMode = LeetMode, Paused = true });
+            if (Paused) SendTo(conn, PhaseMessage());
             Info((d.Resume ? "guest resumed: " : "guest joined: ") + hello.PlayerName);
             if (GuestJoined != null) GuestJoined(d.Resume);
         }

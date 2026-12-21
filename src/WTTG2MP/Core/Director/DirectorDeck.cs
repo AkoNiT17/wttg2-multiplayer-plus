@@ -83,6 +83,35 @@ namespace WTTG2MP.Core.Director
 
         public static bool Known(DirectorCard c) { return ById.ContainsKey(c); }
 
+        /// <summary>
+        /// Whether a website (page title and document root) is the site "The Rule Of Three". WTTG2+ can replace that puzzle
+        /// site with "Claffis" or "ChosenAwake"; those count only on WTTG2+ (<paramref name="plus"/>), so the original game's
+        /// own "Chosen Awake" page is untouched.
+        /// </summary>
+        public static bool IsRuleOfThreeSite(string title, string root, bool plus)
+        {
+            if (SiteNameIs(title, "The Rule Of Three") || SiteNameIs(root, "thethree")) return true;
+            if (!plus) return false;
+            return SiteNameIs(title, "Claffis") || SiteNameIs(root, "Claffis")
+                || SiteNameIs(title, "ChosenAwake") || SiteNameIs(root, "ChosenAwake");
+        }
+
+        /// <summary>Names compared without case or spaces: "Chosen Awake" and "ChosenAwake" are the same page.</summary>
+        static bool SiteNameIs(string value, string want)
+        {
+            if (value == null) return false;
+            int i = 0, j = 0;
+            while (true)
+            {
+                while (i < value.Length && char.IsWhiteSpace(value[i])) i++;
+                while (j < want.Length && char.IsWhiteSpace(want[j])) j++;
+                if (i == value.Length || j == want.Length) return i == value.Length && j == want.Length;
+                if (char.ToLowerInvariant(value[i]) != char.ToLowerInvariant(want[j])) return false;
+                i++;
+                j++;
+            }
+        }
+
         public static string TriggerText(DirectorTrigger t)
         {
             switch (t)

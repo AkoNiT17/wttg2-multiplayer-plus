@@ -846,7 +846,7 @@ linear light, so a dark layer at 97 % alpha still lets a bright scene through as
 and title bar are therefore opaque, with a dim backdrop over the console; the translucent console panels stay (their
 look is intended), but the glitch bands and the grain are kept inside the camera view so they never sit under the
 panels' text and buttons. Map area names move to a free spot of their box or hide when a camera icon or a marker
-covers them. Long PC lines are cut with a measured "тАж", and the event log is a time column plus wrapping text.
+covers them. Long PC lines are cut with a measured "…", and the event log is a time column plus wrapping text.
 
 ## Operator + anomalies: design decisions (11 Oct 2026, planning)
 
@@ -1971,7 +1971,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   Knock sent, 1 point"); `auto mode ON` / `OFF` are events too (phases 12, 13). The summary gains `RobotCards` and `AutoSeconds`
   ("Robot director: 5 of the cards, auto mode on for 12:30"). The winner rule is unchanged (`ResultOf`).
 - **Both screens.** The director's console: the button shows `AUTO: ON/OFF` (blinking while on), the budget label ends with
-  `┬╖ ROBOT`, SEND reads `ROBOT PLAYS`, the answer line says the robot is playing. The hacker's screen (HostToasts): one small tag at
+  `· ROBOT`, SEND reads `ROBOT PLAYS`, the answer line says the robot is playing. The hacker's screen (HostToasts): one small tag at
   the top left, `ROBOT DIRECTOR IS PLAYING`; the deck, budget and traps stay on the director's screen as before.
 - **Wire**: protocol **1.10** (`RequiredGuestMinor(Director)` 10: an older director would meet the new event phases): `DirectorAuto`
   0x8A, `AutoOn` appended to the state (read only when present), `Robot` appended to the event, summary format 2 (robot fields at
@@ -2002,7 +2002,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   follows, without the hack and 1337 extras, and right after a load.
 - **Nothing the hacker could not know**: both are plain counts; no site is marked as holding a key, the visit log is unchanged, and
   the "found a key" log line now comes only with a real find. Every console with the HACKER'S PC panel (modes E, A, B: the operator
-  console in all three roles) shows `keys found 2/8 ┬╖ key sites visited 3/8` under the status row (tooltip explains both); the
+  console in all three roles) shows `keys found 2/8 · key sites visited 3/8` under the status row (tooltip explains both); the
   status row's key number and the guard's hacker feed show keys found (the feed adds the key sites). The director's summary
   "keys" is keys found too.
 - **Wire**: `PcState` format 2 appends `KeySites` (a format 1 state reads as 0 key sites; an older reader ignores the trailing
@@ -2058,7 +2058,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   ("Web Assistant (fan tool; the panel is F6)"). The window locks the player's controls and frees the cursor through `GameLock` like the
   cheat window, and closes when the world starts or ends or when a threat starts or ends (so its lock never outlives the state it
   was taken in). It is not locked for the Operator's console (the cursor is free there).
-- **Keys tab** (first priority): the keys of the world the hacker has really been shown, with number and hash value, "keys found n/8 ┬╖
+- **Keys tab** (first priority): the keys of the world the hacker has really been shown, with number and hash value, "keys found n/8 ·
   key sites visited m/8" and a copy button (`N - hash` per line, `GUIUtility.systemCopyBuffer`). It reuses the 0.13.3 `KeyTally` (R112); the
   hashes come from the game's key list (`TheCloud.keys`, key N at index N-1, as the key files and pages write them). Because the panel must
   also work in single player, `KeyWatch` no longer counts only for a host: it counts in every world of the process's own
@@ -2879,15 +2879,37 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - The director cannot draw tarot cards for the hacker. The hacker's own draws are shown to the director.
 - The new director console replaces the old one in the original game too: one console for both.
 
-### R156. Director card "Slow internet" (owner request 21 Dec 2026, protocol 1.15)
+### R148. Two players on WTTG2+, first step: P0 of `plus-plan.md` (21 Dec 2026, protocol 1.15)
+- **Enemies.** The enemy state may be any value up to 31, and the other active enemies follow as a bit set at the end of `EnemyMutex` and
+  `FullSnapshot`. The mirror holds exactly the host's set. The board and the threat tracker look at the whole set, so an enemy behind
+  another one is not missed.
+- **Difficulty and date events** go at the end of Welcome and of the phase message, which the guest has before its world loads. The guest's
+  own date events come back at the title screen.
+- **Capabilities** (Welcome): which enemies and parts the host's game has. Nothing depends on them yet; P1 and P4 will.
+- **An older guest** is refused by a WTTG2+ host in every mode. With the original game the required versions stay as they were.
+- **Hacker Mode** is refused: its button does nothing while a session is on, hosting is refused from within it, and a guest does not follow a
+  host that is in it. The lobby window says why.
+- **The guest's kill-switch** covers WTTG2+'s managers, phone, laser, keypad timer, Swan, forced hacks and Twitch. A mirrored night counts in
+  no statistics, trophies or achievements there. The Halloween event's own start is skipped on the guest too, because its blackout
+  locks the light switches the mirror uses; so the guest does not see its pumpkin.
+- **The guard's dead drop roll** (mode A) always brings the Breather himself. WTTG2+'s rotation could bring the new Noir or Delfalco, who
+  would wait for the hacker, not for the guard.
+- **Banner:** WTTG2+'s enemies are named ("Tanner is here"). LOCKED is not "the night is over" there, because a tarot card also locks the
+  enemies for a while.
+- Not run in the game yet. Smoke scenario: `plus` (sets the enemy states, not the real visits). Core tests: `PlusSessionTests`.
+
+### R156. Director card "Slow internet" (owner request 21 Dec 2026, protocol 1.16)
 - The owner asked whether the director could change the hacker's internet speed for a short time and chose: cooldown 200 s,
   multiplier 1.5 (first 2.0, changed by the owner the same day) and the card right after "Message" in the deck. New card
-  `DirectorCard.SlowInternet` (wire value 13, protocol 1.15): "Slow internet", cost 2, cooldown
+  `DirectorCard.SlowInternet` (wire value 13, protocol 1.16): "Slow internet", cost 2, cooldown
   200 s, `CardKind.Nuisance`, triggers Now / At PC / Online, needs the hacker online at the PC (the card's `Standing` and
   `Situational` gates: `Offline`, `NotAtPc`), not a `Threat`: it waits for the opening grace and the any-respite like the
   virus, but takes no enemy mutex and may overlap another threat. The robot director gives it the virus's appetite curve
   (none early, `0.5 + 0.5 * p` after progress 0.08). The card is in `DirectorDeck.All`, so the deck window and mode D's
   attack window (Rival.exe) list it; its default versus price is 2 x 10 = 20 DOS coins.
+- Shortcut keys: because the card is third, every later card shifts by one key (False police alert is R, ..., Cult is P)
+  and Lucas, now the eleventh card, has no key. Accepted (review 22 Dec 2026) as the consequence of the owner's requested
+  position right after Message.
 - Game: the only "internet speed" the game has is the browser page loading delay (`WifiManager.GenereatePageLoadingTime`,
   read when a navigation starts by `AnnBehaviour.GotoURL`). `Patches/NetThrottle` keeps an active window (30 s, scaled
   `Time.time`, so pausing holds it) and a Harmony postfix on that method multiplies its result by
@@ -2899,13 +2921,16 @@ every console, the Assistant, the director's summary and the rival panel read). 
   online) runs the same `NetThrottle.Apply()`. The director's card runs it through `CheatActions.Run` like the other cards
   (R72). A short `Connection throttled` line is not shown to the hacker: the slowed loading bar is the sign; the card's
   event line reaches the director and the logs.
-- Protocol: `ProtoMinor` 15 (new `DirectorCard` value is in every `DirectorState`'s card list; an older reader rejects it as
-  an unknown card). `RequiredGuestMinor(Director)` and `RequiredGuestMinor(Versus)` are 15. Other modes are unchanged.
+- Protocol: `ProtoMinor` 16: main's 1.15 is WTTG2+ with two players, so both this card (the new `DirectorCard` value is in
+  every `DirectorState`'s card list; an older reader rejects it as an unknown card) and R157's reason share 1.16.
+  `RequiredGuestMinor(Director)` and `RequiredGuestMinor(Versus)` are 16. A WTTG2+ host needs `Math.Max(15, mode minimum)`,
+  so modes B and D stay 16 there and the other modes need 15. Other modes on the original game are unchanged.
 - Tests: `DirectorTests` (cost 2, cooldown 200, nuisance, triggers, grace refusal, online/at-pc gates, cooldown after the
-  fire, the trap, position right after Message, factor 1.5 and 30 s constants, protocol 1.15 handshake), `CheatTests` (table
-  entry, 200 s cooldown, no amount), `VersusTests` (protocol 1.15, versus default price through `VersusPrices`), `UiTests`
-  (the new gauge icon draws and differs). `SmokeRunner.Cheats` checks the effect and resets it after the cheat so the
-  smoke's own pages are not slowed. Built and unit-tested (965/965); not yet tried in the running game.
+  fire, the trap, position right after Message, factor 1.5 and 30 s constants, protocol 1.16 handshake), `CheatTests` (table
+  entry, 200 s cooldown, no amount), `VersusTests` (protocol 1.16 on the original game and on WTTG2+ for modes B and D,
+  versus default price through `VersusPrices`), `UiTests` (the new gauge icon draws and differs). `SmokeRunner.Cheats` plays
+  the cheat in the cheats scenario (refused offline, then accepted once the hacker is online), checks the effect and resets
+  it after the cheat so the smoke's own pages are not slowed. Built and unit-tested (974/974); not yet tried in the running game.
 
 ### R157. Director: Blackout is refused while the hacker is on "The Rule Of Three" (owner request 21 Dec 2026, protocol 1.16)
 - The owner asked to make it impossible for the director to play Blackout while the hacker is on the site "The Rule Of
@@ -2913,18 +2938,23 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - Core: `DirectorWorld.OnRuleOfThree` (the host's world read); `DirectorReason.OnRuleOfThree` = 40 (appended) with the
   long text "the hacker is on The Rule Of Three" and the short deck line "on Rule Of Three". The gate is in
   `Situational` for `DirectorCard.Blackout` after the power and lock-out gates: a "Now" play and the status line are
-  refused (`OnRuleOfThree`, no points taken); a trap can still be armed, and its fire waits while the site is open, then
-  fires once the hacker leaves it. Every other card is unchanged. The Blackout card's help names the restriction.
-- Game: `DirectorEngine.OnRuleOfThreeSite()` reads the existing host-side members (`TheCloud.curWebsiteDef`, the browser
-  window's `Window` and `IAmMinned`, as the operator's PC intel already does). The site counts only while the browser window
-  is open; minimizing it does not lift the refusal (the owner's follow-up: the hacker is still on the site). Closing the
-  browser or navigating to another page lifts the refusal at once.
+  refused (`OnRuleOfThree`, no points taken) while `OnRuleOfThree && AtPc`. Away from the PC the site open in the
+  background does not block it, so an "Outside" trap fires when the hacker is outside instead of expiring for half the
+  points. A trap can still be armed, and its fire waits while the hacker is at the PC on the site, then fires once he
+  leaves the site or the PC. Every other card is unchanged. The Blackout card's help names the restriction.
+- Game: `DirectorEngine.OnRuleOfThreeSite()` reads the existing host-side members `TheCloud.curWebsiteDef` and the browser
+  window (`AnnBehaviour.Window.activeSelf`); it does not read `IAmMinned`, so a minimized browser keeps `activeSelf` true
+  and still counts as open. The site is matched through `DirectorDeck.IsRuleOfThreeSite(title, root, GameCompat.Plus)`:
+  "The Rule Of Three" / document root "thethree", and on WTTG2+ also its puzzle variants "Claffis" and "Chosen Awake" /
+  "ChosenAwake" (the original game's own "Chosen Awake" page is not affected). Closing the browser, navigating to another
+  page or leaving the PC lifts the refusal at once.
   Mode B and mode D use the same `DirectorRun`, so the rival's Blackout in Rival.exe is refused too. No new hook target
   (the fields are already in `HookTargets` for PC intel).
-- Wire: protocol 1.16 (the new reason value is sent in `DirectorState` card lines; an older director or versus guest
-  rejects an unknown reason). `RequiredGuestMinor(Director)` and `RequiredGuestMinor(Versus)` are 16; other modes are
-  unchanged.
+- Wire: protocol 1.16, shared with R156's Slow internet card (the reason value is sent in `DirectorState` card lines; an
+  older director or versus guest rejects an unknown reason). `RequiredGuestMinor(Director)` and `RequiredGuestMinor(Versus)`
+  are 16 on the original game and on WTTG2+ (a WTTG2+ host takes `Math.Max(15, mode minimum)`); other modes are unchanged.
 - Tests: `DirectorTests` (the gate in the gate table, refusal of Now with free refusal, the text and short line, another
-  card allowed on the same world, allowed again off the site, trap armed on the site and fired only after leaving; the
-  protocol 1.16 handshake and lobby check), `VersusTests` (protocol 1.16). Built and unit-tested (965/965); not yet tried
-  in the running game.
+  card allowed on the same world, allowed again off the site and off the PC, trap armed on the site and fired only after
+  leaving, the "Claffis"/"Chosen Awake" name aliases on WTTG2+ only; the protocol 1.16 handshake and lobby check),
+  `VersusTests` (protocol 1.16 and a WTTG2+ host requiring 1.16 in modes B and D). Built and unit-tested (974/974); not yet
+  tried in the running game.

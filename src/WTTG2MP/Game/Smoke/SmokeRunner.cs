@@ -54,6 +54,8 @@ namespace WTTG2MP.Game.Smoke
                 case "mirror-host": steps = MirrorHost(); break;
                 case "mirror-guest": steps = MirrorGuest(); break;
                 case "soak-host": steps = SoakHost(); break;
+                case "plus-host": steps = PlusHostSmoke(); break;
+                case "plus-guest": steps = PlusGuestSmoke(); break;
                 case "soak-guest": steps = SoakGuest(); break;
                 case "cameras": steps = CameraDump(); break;
                 case "survey": steps = Survey(); break;
@@ -95,6 +97,7 @@ namespace WTTG2MP.Game.Smoke
             }
             if (scenario.StartsWith("operator", StringComparison.Ordinal)) globalTimeout = 600f;
             if (scenario.StartsWith("assistant", StringComparison.Ordinal)) globalTimeout = 600f;
+            if (scenario.StartsWith("plus", StringComparison.Ordinal)) globalTimeout = 840f;
             if (scenario.StartsWith("intel", StringComparison.Ordinal)) globalTimeout = 720f;
             if (scenario.StartsWith("threats", StringComparison.Ordinal)) globalTimeout = 1000f;
             if (scenario.StartsWith("breather", StringComparison.Ordinal)) globalTimeout = 720f;
