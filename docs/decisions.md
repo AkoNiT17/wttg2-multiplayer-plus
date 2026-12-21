@@ -2916,3 +2916,15 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - Also the F8 button of R149 is called "Interface Colours" (owner request). Tests: defaults count 26, four pages, every
   built floor has exactly one stairwell camera, the 24-camera file is recognised for the upgrade. Built and unit-tested;
   the two new camera views have not yet been looked at in the game.
+
+### R151. Main's Stairwell cloned to the Stairs page as Stairs floor 8 (owner request 21 Dec 2026)
+- The owner asked to clone "Stairwell" (Main's floor 8 stairwell camera, old nine cameras) into the Stairs page. A new
+  default "Stairs floor 8" is the same place and view (26.0, 43.0, -10.5; pitch 25, yaw 37, fov 85; building power) on
+  the Stairs page, between Stairs top and Stairs middle, so the Stairs page has all six built floors: 10, 8, 6, 5, 3, 1.
+  Main keeps "Stairwell" unchanged, the old nine first cameras are untouched. Total default cameras: 27 (Main 9,
+  Floors 6, Lobby & street 6, Stairs 6).
+- A camera file still holding exactly the untouched 26 defaults of R150 (`CameraTable.DefaultsBeforeFloor8Clone()`) or
+  the 24 of 0.15.2 is replaced by the new defaults on load; edited and picked files stay as they are.
+- Tests: defaults count 27, Stairs page 6, every built floor on the Stairs page has exactly one camera, Stairs floor 8 is
+  the same place as Main's Stairwell, the 26-camera file is recognised for the upgrade. Built and unit-tested; the clone
+  has not been looked at in the game yet.

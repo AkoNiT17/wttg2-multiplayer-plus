@@ -6,6 +6,7 @@ namespace WTTG2MP.Core.Config
     /// The operator's default cameras (our own data: spots picked with the <c>cameras</c> and <c>survey</c> smokes, see
     /// docs/building-survey.md). They are written to BepInEx/config/wttg2mp.cameras.cfg on first use; that file is the
     /// place to tweak them. Page "Main" is the nine cameras of 0.4-0.6 in their old order (keys 1-9 as before).
+    /// Since R150 the stairwell cameras have their own page "Stairs", with one camera on every built floor.
     /// </summary>
     public static class CameraTable
     {
@@ -52,15 +53,27 @@ namespace WTTG2MP.Core.Config
                 new AnchorSpec("Alley (from the street)", 4.0f, 4.0f, 200.5f, 15f, 95f, 80f, 0, O, PageGround),
                 new AnchorSpec("Alley east end", 37.1f, 5.2f, 200.0f, 15f, -90f, 80f, 0, O, PageGround),
 
-                // Stairs: the stairwell shaft seen from the landing of every built floor (R150): top on floor 10,
-                // middle on floor 6, and the new ones on floors 5 and 3, all like the others at the west wall looking
-                // across the flights; bottom on floor 1 (floor 8's stairwell camera is "Stairwell" on Main).
+                // Stairs: the stairwell shaft seen from the landing of every built floor (R150, R151): top on floor 10,
+                // the clone of Main's "Stairwell" on floor 8, middle on floor 6, and the new ones on floors 5 and 3, all
+                // like the others at the west wall looking across the flights; bottom on floor 1.
                 new AnchorSpec("Stairs top", 26.0f, 54.3f, -10.5f, 25f, 37f, 85f, 10, O, PageStairs),
+                new AnchorSpec("Stairs floor 8", 26.0f, 43.0f, -10.5f, 25f, 37f, 85f, 8, O, PageStairs),
                 new AnchorSpec("Stairs middle", 26.0f, 31.7f, -10.5f, 25f, 37f, 85f, 6, O, PageStairs),
                 new AnchorSpec("Stairs floor 5", 26.0f, 26.02f, -10.5f, 25f, 37f, 85f, 5, O, PageStairs),
                 new AnchorSpec("Stairs floor 3", 26.0f, 14.71f, -10.5f, 25f, 37f, 85f, 3, O, PageStairs),
                 new AnchorSpec("Stairs bottom", 26.0f, 3.4f, -10.5f, 25f, 37f, 85f, 1, O, PageStairs),
             };
+        }
+
+        /// <summary>
+        /// The 26 defaults of R150, before "Stairs floor 8" (the clone of Main's "Stairwell") was added to the Stairs page:
+        /// a camera file that still holds exactly them is replaced by <see cref="Defaults"/> too.
+        /// </summary>
+        public static List<AnchorSpec> DefaultsBeforeFloor8Clone()
+        {
+            List<AnchorSpec> list = Defaults();
+            list.RemoveAll(a => a.Name == "Stairs floor 8");
+            return list;
         }
 
         /// <summary>

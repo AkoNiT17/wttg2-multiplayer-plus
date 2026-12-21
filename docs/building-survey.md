@@ -102,7 +102,7 @@ every camera is checked against the scene's colliders by the `building` and `cam
 | Main | Dead drop alley | street | building | (16.0, 4.0, 200.5) | 18 / 106 / 75 |
 | Floors | Hall 10, 6, 5, 3, 1 | 10, 6, 5, 3, 1 | building | (24.1, floor + 2.45, -5.5), the stairwell end | 12 / -86 / 80 (towards the elevator) |
 | Floors | Hall 8 (elevator end) | 8 | breaker | (-25.9, 42.05, -5.5) | 12 / 94 / 80 |
-| Stairs | Stairs top / middle / floor 5 / floor 3 / bottom | 10 / 6 / 5 / 3 / 1 | building | (26.0, 54.3 / 31.7 / 26.02 / 14.71 / 3.4, -10.5) | 25 / 37 / 85 |
+| Stairs | Stairs top / floor 8 / middle / floor 5 / floor 3 / bottom | 10 / 8 / 6 / 5 / 3 / 1 | building | (26.0, 54.3 / 43.0 / 31.7 / 26.02 / 14.71 / 3.4, -10.5) | 25 / 37 / 85 |
 | Lobby & street | Lobby wide | 1 | building | (6.1, 2.95, -26.5), a ceiling dome | 15 / -45 / 85 |
 | Lobby & street | Lobby entrance | 1 | building | (2.9, 2.95, -15.8), a ceiling dome | 10 / -162 / 80 |
 | Lobby & street | Balcony | 8 | building | (3.0, 42.7, 6.3), inside the `Outside` LOD box | 25 / -110 / 90 |

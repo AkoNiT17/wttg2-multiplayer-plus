@@ -42,7 +42,7 @@ or deleted.
 
 The guest has no body and runs a **security console**:
 
-- **26 cameras** on four pages (Main, Floors, Lobby & street and Stairs: the apartment, every built floor, the stairwell
+- **27 cameras** on four pages (Main, Floors, Lobby & street and Stairs: the apartment, every built floor, the stairwell
   from every built floor's landing, the lobby, balcony, maintenance room and the dead drop alley), with a CCTV look:
   REC, time stamp, scanlines, "NO SIGNAL" in a blackout.
 - **Infrared night vision**: a camera whose area is dark but powered switches to a grainy grey-green IR picture by itself.
