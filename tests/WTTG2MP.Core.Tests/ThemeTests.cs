@@ -41,7 +41,7 @@ namespace WTTG2MP.Core.Tests
         [Fact]
         public void Default_colours_are_the_main_palette_before_the_green_theme()
         {
-            // R152: only the colours went back to main; the settings window and every other feature stay
+            // R153: only the colours went back to main; the settings window and every other feature stay
             Assert.Equal("#161616EB", Palette.Glass.RgbaHex());
             Assert.Equal("#0E0E0EF2", Palette.GlassDeep.RgbaHex());
             Assert.Equal("#2C2C2C99", Palette.GlassLight.RgbaHex());

@@ -169,7 +169,7 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal(0, CameraTable.Migrate(prev));
             foreach (AnchorSpec a in CameraTable.Defaults())
                 if (!prev.Exists(p => p.Name == a.Name)) Assert.True(a.Name.StartsWith("Stairs "), a.Name);
-            // the 26 defaults of R150, before the floor 8 clone of Main's Stairwell: only that one camera holds the difference
+            // the 26 defaults of R151, before the floor 8 clone of Main's Stairwell: only that one camera holds the difference
             List<AnchorSpec> prev26 = CameraTable.DefaultsBeforeFloor8Clone();
             Assert.Equal(26, prev26.Count);
             Assert.False(AnchorFile.SameList(prev, prev26));

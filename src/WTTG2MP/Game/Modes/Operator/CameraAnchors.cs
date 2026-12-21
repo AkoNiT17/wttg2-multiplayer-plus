@@ -52,7 +52,7 @@ namespace WTTG2MP.Game.Modes.Operator
                     }
                     else if (AnchorFile.SameList(list, CameraTable.PreviousDefaults()) || AnchorFile.SameList(list, CameraTable.DefaultsBeforeFloor8Clone()))
                     {
-                        // still the untouched 24 defaults of 0.15.2 or the 26 of R150: take the stairwell cameras, the Stairs page and its floor 8 clone (R150, R151)
+                        // still the untouched 24 defaults of 0.15.2 or the 26 of R151: take the stairwell cameras, the Stairs page and its floor 8 clone (R151, R152)
                         File.WriteAllText(path, AnchorFile.Format(Defaults(), Header));
                         MpLog.Info(FileName + ": the untouched older default cameras were replaced by the " + Defaults().Count + " default cameras");
                         result = Defaults();

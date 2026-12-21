@@ -6,7 +6,7 @@ namespace WTTG2MP.Core.Config
     /// The operator's default cameras (our own data: spots picked with the <c>cameras</c> and <c>survey</c> smokes, see
     /// docs/building-survey.md). They are written to BepInEx/config/wttg2mp.cameras.cfg on first use; that file is the
     /// place to tweak them. Page "Main" is the nine cameras of 0.4-0.6 in their old order (keys 1-9 as before).
-    /// Since R150 the stairwell cameras have their own page "Stairs", with one camera on every built floor.
+    /// Since R151 the stairwell cameras have their own page "Stairs", with one camera on every built floor.
     /// </summary>
     public static class CameraTable
     {
@@ -35,7 +35,7 @@ namespace WTTG2MP.Core.Config
                 new AnchorSpec("Dead drop alley", 16f, 4.0f, 200.5f, 18f, 106f, 75f, 0, O, PageMain),
 
                 // Floors: every modelled corridor from its stairwell end (the elevator doors at the far end) and the corridor
-                // of floor 8 from the elevator end. The stairwell cameras have their own page (R150).
+                // of floor 8 from the elevator end. The stairwell cameras have their own page (R151).
                 new AnchorSpec("Hall 10", 24.1f, 53.35f, -5.5f, 12f, -86f, 80f, 10, O, PageFloors),
                 new AnchorSpec("Hall 8 (elevator end)", -25.9f, 42.05f, -5.5f, 12f, 94f, 80f, 8, B, PageFloors),
                 new AnchorSpec("Hall 6", 24.1f, 30.7f, -5.5f, 12f, -86f, 80f, 6, O, PageFloors),
@@ -53,7 +53,7 @@ namespace WTTG2MP.Core.Config
                 new AnchorSpec("Alley (from the street)", 4.0f, 4.0f, 200.5f, 15f, 95f, 80f, 0, O, PageGround),
                 new AnchorSpec("Alley east end", 37.1f, 5.2f, 200.0f, 15f, -90f, 80f, 0, O, PageGround),
 
-                // Stairs: the stairwell shaft seen from the landing of every built floor (R150, R151): top on floor 10,
+                // Stairs: the stairwell shaft seen from the landing of every built floor (R151, R152): top on floor 10,
                 // the clone of Main's "Stairwell" on floor 8, middle on floor 6, and the new ones on floors 5 and 3, all
                 // like the others at the west wall looking across the flights; bottom on floor 1.
                 new AnchorSpec("Stairs top", 26.0f, 54.3f, -10.5f, 25f, 37f, 85f, 10, O, PageStairs),
@@ -66,7 +66,7 @@ namespace WTTG2MP.Core.Config
         }
 
         /// <summary>
-        /// The 26 defaults of R150, before "Stairs floor 8" (the clone of Main's "Stairwell") was added to the Stairs page:
+        /// The 26 defaults of R151, before "Stairs floor 8" (the clone of Main's "Stairwell") was added to the Stairs page:
         /// a camera file that still holds exactly them is replaced by <see cref="Defaults"/> too.
         /// </summary>
         public static List<AnchorSpec> DefaultsBeforeFloor8Clone()
@@ -77,7 +77,7 @@ namespace WTTG2MP.Core.Config
         }
 
         /// <summary>
-        /// The 24 defaults before the stairwell cameras of 21 Dec 2026 (R150), in their old order and pages: a camera file
+        /// The 24 defaults before the stairwell cameras of 21 Dec 2026 (R151), in their old order and pages: a camera file
         /// that still holds exactly them is replaced by <see cref="Defaults"/>.
         /// </summary>
         public static List<AnchorSpec> PreviousDefaults()

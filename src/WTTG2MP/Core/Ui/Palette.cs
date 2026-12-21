@@ -159,7 +159,7 @@ namespace WTTG2MP.Core.Ui
     /// </summary>
     public static class Palette
     {
-        // The default colours are those of main before the green theme (owner request 21 Dec 2026, R152): the game's orange
+        // The default colours are those of main before the green theme (owner request 21 Dec 2026, R153): the game's orange
         // accent on flat near-black surfaces. Only the defaults are restored; the settings window still lets every colour
         // be changed and saved in [Theme].
         public static UiColor Glass = UiColor.Hex("#161616EB");       // panel body
