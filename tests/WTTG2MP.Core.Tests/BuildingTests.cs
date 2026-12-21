@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using WTTG2MP.Core.Config;
 using WTTG2MP.Core.State;
@@ -313,6 +314,43 @@ namespace WTTG2MP.Core.Tests
             Assert.True(hall6.FacesLeft, "Hall 6 looks west, towards the elevator");
             Assert.Equal(hall6.Camera, BuildingMapLayout.CameraAt(icons, hall6.U + 2f, hall6.V - 1f, 8f));
             Assert.Equal(-1, BuildingMapLayout.CameraAt(icons, -50f, -50f, 8f));
+        }
+
+        [Fact]
+        public void Camera_icons_never_cover_each_other_on_the_map()
+        {
+            List<AnchorSpec> cams = CameraTable.Defaults();
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            Assert.Equal(cams.Count, icons.Count);
+            float fp = BuildingMapLayout.IconFootprint, eps = 0.01f;
+            foreach (MapCameraIcon ic in icons)
+            {
+                Assert.InRange(ic.U, fp * 0.5f, Map.Width - fp * 0.5f);
+                Assert.InRange(ic.V, 0f, Map.Height);
+                Assert.Equal(ic.Camera, BuildingMapLayout.CameraAt(icons, ic.U, ic.V, 8f));
+            }
+            for (int i = 0; i < icons.Count; i++)
+                for (int j = i + 1; j < icons.Count; j++)
+                {
+                    bool apart = Math.Abs(icons[i].U - icons[j].U) >= fp - eps || Math.Abs(icons[i].V - icons[j].V) >= fp - eps;
+                    Assert.True(apart, cams[icons[i].Camera].Name + " (" + icons[i].U + "," + icons[i].V + ") covers "
+                        + cams[icons[j].Camera].Name + " (" + icons[j].U + "," + icons[j].V + ")");
+                }
+        }
+
+        [Fact]
+        public void Cameras_of_one_room_are_fanned_out_around_their_spots()
+        {
+            // Desk and Bathroom both sit in the apartment's Rooms band and land almost on the same map point.
+            List<AnchorSpec> cams = CameraTable.Defaults();
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            MapCameraIcon desk = icons[cams.FindIndex(a => a.Name == "Desk")];
+            MapCameraIcon bath = icons[cams.FindIndex(a => a.Name == "Bathroom")];
+            MapCameraIcon main = icons[cams.FindIndex(a => a.Name == "Main room")];
+            Assert.Equal(desk.V, bath.V, 3);
+            Assert.True(Math.Abs(desk.U - bath.U) >= BuildingMapLayout.IconFootprint - 0.01f, "desk " + desk.U + " bath " + bath.U);
+            Assert.True(Math.Abs(desk.U - 182f) < 6f && Math.Abs(bath.U - 193.16f) < 6f, "each stays near its own spot, not pushed far aside");
+            Assert.InRange(main.U, 122.1f, 122.2f); // a lone camera keeps its projected spot
         }
     }
 

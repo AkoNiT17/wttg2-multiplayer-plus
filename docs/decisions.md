@@ -2963,3 +2963,16 @@ every console, the Assistant, the director's summary and the rival panel read). 
   Awake"); the engine puts it in `DirectorWorld.RuleOfThreeSite` and the gate sends it as the verdict's detail, so the texts
   read "the hacker is on Claffis" / "on Claffis" (The Rule Of Three keeps "on Rule Of Three"). No wire change: the card
   line's detail string already exists; a guest on the previous 1.16 build still shows the fixed Rule Of Three text.
+
+## Camera icons no longer cover each other on the map (21 Dec 2026)
+
+### R147. Map camera icons are spread sideways instead of overlapping (owner report 21 Dec 2026)
+- Several cameras of one floor share a map lane (the apartment's Desk and Bathroom are both in floor 8's Rooms band, the
+  lobby cameras in floor 1's Rooms band), and a corridor camera at the stairwell end meets the stairwell camera of the
+  same floor. All of them projected to nearly the same point, so their 16-unit icons covered each other.
+- `BuildingMapLayout.CameraIcons` now runs a spreading pass after projecting: icons whose footprints overlap vertically
+  (a run of neighbours top to bottom, `IconFootprint` 18 units: the 16 drawn plus a 2-unit gap) are sorted by their raw
+  U and placed at least 18 units apart, as close to their raw spots as possible (pool-adjacent-violators on the anchors
+  U - k * step), then the run is shifted inside the map width. A lone icon keeps its exact projected spot.
+- The drawn icon, the click test (`CameraAt`) and the area-label avoidance all read the spread positions. Core tests:
+  `Camera_icons_never_cover_each_other_on_the_map` and `Cameras_of_one_room_are_fanned_out_around_their_spots`.

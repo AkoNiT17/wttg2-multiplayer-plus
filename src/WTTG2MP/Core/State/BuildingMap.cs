@@ -263,6 +263,9 @@ namespace WTTG2MP.Core.State
             return true;
         }
 
+        /// <summary>The space a camera icon takes on the map (16 units drawn plus a 2-unit gap): neighbours stay this far apart.</summary>
+        public const float IconFootprint = 18f;
+
         public List<MapCameraIcon> CameraIcons(IList<AnchorSpec> cams)
         {
             var list = new List<MapCameraIcon>();
@@ -272,7 +275,78 @@ namespace WTTG2MP.Core.State
                 if (!Project(cams[i].X, cams[i].Y, cams[i].Z, BuildingModel.LocNone, out u, out v)) continue;
                 list.Add(new MapCameraIcon { Camera = i, U = u, V = v, FacesLeft = Math.Sin(cams[i].Yaw * Math.PI / 180.0) < 0 });
             }
+            SpreadCameraIcons(list);
             return list;
+        }
+
+        /// <summary>
+        /// Keeps camera icons from covering each other. Several cameras of one floor share a lane (the apartment's rooms,
+        /// the lobby) or a corridor camera meets a stairwell one, so their icons would land on the same spot. Icons whose
+        /// footprints overlap vertically (a run of neighbours, top to bottom) are spread sideways in their left-to-right
+        /// order around their true spots, <see cref="IconFootprint"/> apart and inside the map width. A lone icon keeps its
+        /// exact projected spot; a run that fits keeps its icons as close to theirs as the spacing allows.
+        /// </summary>
+        void SpreadCameraIcons(List<MapCameraIcon> icons)
+        {
+            int n = icons.Count;
+            if (n < 2) return;
+            var byV = new List<int>(n);
+            for (int i = 0; i < n; i++) byV.Add(i);
+            byV.Sort((a, b) =>
+            {
+                int c = icons[a].V.CompareTo(icons[b].V);
+                return c != 0 ? c : icons[a].U.CompareTo(icons[b].U);
+            });
+            int start = 0;
+            while (start < n)
+            {
+                int end = start + 1;
+                while (end < n && icons[byV[end]].V - icons[byV[end - 1]].V < IconFootprint) end++;
+                SpreadRun(icons, byV, start, end - start);
+                start = end;
+            }
+        }
+
+        /// <summary>
+        /// One row of icons: sorts them by U and gives each the nearest position to its raw U with at least
+        /// <see cref="IconFootprint"/> between neighbours (pool-adjacent-violators on the anchors U - k * step), then shifts
+        /// the whole run inside [half, Width - half].
+        /// </summary>
+        void SpreadRun(List<MapCameraIcon> icons, List<int> byV, int first, int count)
+        {
+            var run = byV.GetRange(first, count);
+            run.Sort((a, b) => icons[a].U.CompareTo(icons[b].U));
+            var from = new List<int>();
+            var to = new List<int>();
+            var anchor = new List<float>();
+            for (int k = 0; k < count; k++)
+            {
+                from.Add(k);
+                to.Add(k);
+                anchor.Add(icons[run[k]].U - k * IconFootprint);
+                while (anchor.Count > 1 && anchor[anchor.Count - 2] > anchor[anchor.Count - 1])
+                {
+                    int b = anchor.Count - 1;
+                    float n1 = to[b - 1] - from[b - 1] + 1, n2 = to[b] - from[b] + 1;
+                    anchor[b - 1] = (anchor[b - 1] * n1 + anchor[b] * n2) / (n1 + n2);
+                    to[b - 1] = to[b];
+                    anchor.RemoveAt(b);
+                    from.RemoveAt(b);
+                    to.RemoveAt(b);
+                }
+            }
+            var pos = new float[count];
+            for (int b = 0; b < anchor.Count; b++)
+                for (int k = from[b]; k <= to[b]; k++) pos[k] = anchor[b] + k * IconFootprint;
+            float half = IconFootprint * 0.5f, shift = 0f;
+            if (pos[0] < half) shift = half - pos[0];
+            if (pos[count - 1] + shift > Width - half) shift -= pos[count - 1] + shift - (Width - half);
+            for (int k = 0; k < count; k++)
+            {
+                MapCameraIcon ic = icons[run[k]];
+                ic.U = pos[k] + shift;
+                icons[run[k]] = ic;
+            }
         }
 
         /// <summary>The camera icon under a click (nearest within <paramref name="radius"/>), -1 when none.</summary>
