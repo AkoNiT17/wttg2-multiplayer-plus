@@ -1,5 +1,6 @@
 # Never commit game code or game files (decompiled sources stay outside the repository)
 decompiled/
+.cache-tools/
 *.dll
 *.pdb
 *.exe
@@ -18,3 +19,6 @@ GamePaths.props
 
 # Packages built by tools/package.ps1
 dist/
+
+# Reference pictures of the game (not ours to publish)
+/reference/

@@ -6,6 +6,7 @@
 - `building-survey.md`: what the game world contains, measured in the running game, for the operator cameras.
 - `mode-d-switch-list.md`: how the host/guest checks were split for mode D (two own worlds).
 - `release/known-issues.md`: the honest list of what is and is not tested.
+- `decompile.md`: the local (gitignored) decompile of the game in `.cache-tools/`, how to regenerate it and how to use it.
 
 These documents were written during development of a then-private project and are kept as they were. Some of them refer to
 working notes that are **not part of this public repository**:
