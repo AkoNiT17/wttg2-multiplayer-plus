@@ -46,25 +46,28 @@ namespace WTTG2MP.Game
             l.Add(Patch(typeof(TitleManager), "loadGame", "force an isolated world whenever a guest starts a game",
                 typeof(SavePatches), "LoadGamePrefix", null));
             l.Add(Field(typeof(DataManager), "_dataLookUp", "replaced by an empty lookup for isolated worlds"));
+            l.Add(Field(typeof(DataManager), "_gameFileName", "the save file (the smoke's untouched-save check)"));
+            l.Add(GameCompat.Plus ? Method(GameCompat.PlusMenuType, "DismissMenu", "auto start: the title menu goes away")
+                : Method(typeof(TitleMainMenuHook), "Dismiss", "auto start: the title menu goes away"));
             l.Add(Field(typeof(DataManager), "_continueFile", "set false for isolated worlds"));
             // mode D (plan M8 + M9 step 2): the remote pause raises the game's own pause events (not patched); its menu is hidden
             l.Add(Field(typeof(PauseManager), "GamePaused", "versus: the rival's pause raises the game's pause event"));
             l.Add(Field(typeof(PauseManager), "GameUnPaused", "versus: the end of the rival's pause raises the game's unpause event"));
             l.Add(Field(typeof(PauseMenuHook), "Ins", "versus: the game's pause menu hidden under the rival's pause card"));
             // mode D's coin guard (owner answer 10 Nov 2026, review M8 H-1): the ledger follows the game's own coin paths
-            l.Add(Patch(typeof(CurrencyManager), "SetCurrency", "versus: the coin guard follows the stage's coins",
+            l.Add(Patch(GameCompat.CurrencyType, "SetCurrency", "versus: the coin guard follows the stage's coins",
                 typeof(Modes.Versus.CoinGuard), "SetPrefix", null));
-            l.Add(Patch(typeof(CurrencyManager), "AddCurrency", "versus: the coin guard follows the game's (and the refunds') coins",
+            l.Add(Patch(GameCompat.CurrencyType, "AddCurrency", "versus: the coin guard follows the game's (and the refunds') coins",
                 typeof(Modes.Versus.CoinGuard), "AddPrefix", null));
-            l.Add(Patch(typeof(CurrencyManager), "RemoveCurrency", "versus: the coin guard follows purchases, losses and payments",
+            l.Add(Patch(GameCompat.CurrencyType, "RemoveCurrency", "versus: the coin guard follows purchases, losses and payments",
                 typeof(Modes.Versus.CoinGuard), "RemovePrefix", null));
-            l.Add(Patch(typeof(CurrencyManager), "AddPendingCurrency", "versus: the coin guard follows the remote VPNs' coins",
+            l.Add(Patch(GameCompat.CurrencyType, "AddPendingCurrency", "versus: the coin guard follows the remote VPNs' coins",
                 typeof(Modes.Versus.CoinGuard), "PendingPrefix", null));
-            l.Add(Patch(typeof(CurrencyManager), "processPendingCurrency", "versus: the coin guard follows the pending coins' payment",
+            l.Add(Patch(GameCompat.CurrencyType, "processPendingCurrency", "versus: the coin guard follows the pending coins' payment",
                 typeof(Modes.Versus.CoinGuard), "PayPendingPrefix", null));
-            l.Add(Field(typeof(CurrencyManager), "_currentCurrenyAMT", "versus smoke: a trainer's write of the coin counter"));
-            l.Add(Field(typeof(CurrencyManager), "_pendingCurrencyAMT", "versus: the pending coins the game's tick pays"));
-            l.Add(Method(typeof(CurrencyManager), "updateCurrencyText", "versus: the coin counter's text rolls back after a take-back"));
+            l.Add(Field(GameCompat.CurrencyType, "_currentCurrenyAMT", "versus smoke: a trainer's write of the coin counter"));
+            l.Add(Field(GameCompat.CurrencyType, "_pendingCurrencyAMT", "versus: the pending coins the game's tick pays"));
+            l.Add(Method(GameCompat.CurrencyType, "updateCurrencyText", "versus: the coin counter's text rolls back after a take-back"));
             // mode D's police tip-off (owner answer 10 Nov 2026, review M8 H-2): the roll at the trace's end, chance raised once
             l.Add(PatchBoth(typeof(PoliceManager), "attemptAttack", "versus: a tipped-off police roll at the trace's end",
                 typeof(Modes.Versus.PoliceTipOff), "AttemptPrefix", "AttemptPostfix"));
@@ -76,8 +79,9 @@ namespace WTTG2MP.Game
                 typeof(CursorPatches), "DisableCursorPrefix", null));
 
             // The game's microphone check: off in a session unless the host's switch (owner answer 23 Oct 2026).
-            l.Add(Patch(typeof(MicManager), "gameLive", "the game opens the microphone only with the Mic option: off in a session",
-                typeof(MicCheck), "GameLivePrefix", null));
+            if (!GameCompat.Plus) // WTTG2+ removed the microphone check
+                l.Add(Patch(typeof(MicManager), "gameLive", "the game opens the microphone only with the Mic option: off in a session",
+                    typeof(MicCheck), "GameLivePrefix", null));
             l.Add(new HookTarget
             {
                 Id = "DataManager.WriteOptionData",
@@ -138,10 +142,13 @@ namespace WTTG2MP.Game
             Skip(l, typeof(HitManManager), "keyWasDiscovered", "guest keys do not arm the hitman");
             Skip(l, typeof(HitManManager), "threatsActivated", "threat grace timer");
             Skip(l, typeof(CultManager), "attemptSpawn", "no cult normal spawn on the guest");
-            Skip(l, typeof(TutorialManager), "presentStartCall", "no tutorial call from Adam on the guest (nobody can answer it, it rang for ever)");
-            Skip(l, typeof(TutorialManager), "PresentProductCall", "no product tutorial call on the guest");
+            if (!GameCompat.Plus) // WTTG2+ removed the calls
+            {
+                Skip(l, typeof(TutorialManager), "presentStartCall", "no tutorial call from Adam on the guest (nobody can answer it, it rang for ever)");
+                Skip(l, typeof(TutorialManager), "PresentProductCall", "no product tutorial call on the guest");
+            }
             Skip(l, typeof(CultManager), "powerWentOff", "no cult dark spawn on the guest");
-            Skip(l, typeof(CultManager), "attemptLightJump", "no cult lights-out jump on the guest");
+            if (!GameCompat.Plus) Skip(l, typeof(CultManager), "attemptLightJump", "no cult lights-out jump on the guest");
             Skip(l, typeof(CultManager), "threatsActivated", "threat grace timer (also the forced-spawn timer)");
             Skip(l, typeof(CultManager), "keyWasDiscovered", "guest keys do not arm the cult");
             Skip(l, typeof(DollMakerManager), "triggerDollMakerSpawn", "no doll maker visit on the guest");
@@ -167,7 +174,7 @@ namespace WTTG2MP.Game
             l.Add(Patch(typeof(PowerBehaviour), "SwitchPowerOn", "host: a power-on by the breaker is replayed with the breaker",
                 typeof(PowerPatches), "SwitchPowerOnPostfix", "postfix"));
             l.Add(Property(typeof(LookUp), "Doors", "door ids = LookUp.Doors field names"));
-            l.Add(Field(typeof(DoorTrigger), "amOpend", "door open state"));
+            l.Add(Field(typeof(DoorTrigger), GameCompat.DoorOpenField, "door open state"));
             l.Add(Field(typeof(DoorTrigger), "amBusy", "door animation state"));
             l.Add(Property(typeof(DoorTrigger), "Locked", "door lock state"));
             l.Add(Method(typeof(DoorTrigger), "rightClickAction", "guest replays a lock toggle"));
@@ -182,7 +189,14 @@ namespace WTTG2MP.Game
             l.Add(Method(typeof(PowerBehaviour), "ForcePowerOn", "guest replays a power-on"));
             l.Add(Field(typeof(PowerBehaviour), "LockedOut", "power lock-out mirrored"));
             l.Add(Property(typeof(EnvironmentManager), "PowerState", "power state"));
-            l.Add(Field(typeof(EnemyManager), "State", "enemy mutex mirrored"));
+            if (GameCompat.Plus)
+            {
+                foreach (string f in new[] { "HasEnemyState", "AddEnemyState", "RemoveEnemyState", "IsEnemyStateLocked", "LockEnemyState", "UnlockEnemyState" })
+                    l.Add(Method(GameCompat.EnemyStateType, f, "WTTG2+: enemy mutex mirrored"));
+                foreach (string f in new[] { "IsLocked", "AddPowerStateLock", "RemovePowerStateLock" })
+                    l.Add(Method(GameCompat.PowerStateType, f, "WTTG2+: power lock-out mirrored"));
+            }
+            else l.Add(Field(typeof(EnemyManager), "State", "enemy mutex mirrored"));
             l.Add(Field(typeof(TimeKeeper), "gameHour", "guest clock written from the host"));
             l.Add(Field(typeof(TimeKeeper), "gameMin", "guest clock written from the host"));
             l.Add(Field(typeof(TimeKeeper), "curTimeStamp", "guest clock written from the host"));
@@ -221,12 +235,13 @@ namespace WTTG2MP.Game
             l.Add(Patch(typeof(BreatherManager), "TriggerSafeDeSpawn", "host: breather gone (operator log)",
                 typeof(OperatorFeed), "BreatherSafeDeSpawnPostfix", "postfix"));
             l.Add(Property(typeof(StateManager), "BeingHacked", "host: the hacker is being hacked (operator status)"));
-            l.Add(new HookTarget
-            {
-                Id = "InventoryManager.GetProductCount(HARDWARE_PRODUCTS)()",
-                Purpose = "host: police scanner owned (operator banner)",
-                Resolve = () => AccessTools.Method(typeof(InventoryManager), "GetProductCount", new[] { typeof(HARDWARE_PRODUCTS) }),
-            });
+            if (!GameCompat.Plus)
+                l.Add(new HookTarget
+                {
+                    Id = "InventoryManager.GetProductCount(HARDWARE_PRODUCTS)()",
+                    Purpose = "host: police scanner owned (operator banner)",
+                    Resolve = () => AccessTools.Method(typeof(InventoryManager), "GetProductCount", new[] { typeof(HARDWARE_PRODUCTS) }),
+                });
             foreach (string f in new[] { "renderers", "lights", "interactiveLights", "bounds", "cullDistance" })
                 l.Add(Field(typeof(DistanceLOD), f, "operator feeds show areas the game hides by distance from Camera.main"));
             l.Add(Method(typeof(PowerBehaviour), "SwitchPowerOn", "host: operator flips the breaker on"));
@@ -333,7 +348,7 @@ namespace WTTG2MP.Game
             l.Add(Field(typeof(WebSiteDefinition), "WindowTime", "host: which part of the hour"));
             l.Add(Field(typeof(ComputerPowerHook), "Ins", "host: the PC is on"));
             l.Add(Method(typeof(WifiManager), "GetCurrentConnectedNetwork", "host: the hacker's wifi network"));
-            l.Add(Field(typeof(PoliceManager), "threatsActive", "host: the police trace runs only once the threats began"));
+            if (!GameCompat.Plus) l.Add(Field(typeof(PoliceManager), "threatsActive", "host: the police trace runs only once the threats began"));
             l.Add(Field(typeof(StageManager), "threatTimerActive", "host: the game's timer to the threats runs"));
             l.Add(Field(typeof(StageManager), "threatTimeStamp", "host: the game's timer to the threats"));
             l.Add(Field(typeof(StageManager), "threatWindow", "host: the game's timer to the threats"));
@@ -343,7 +358,7 @@ namespace WTTG2MP.Game
             l.Add(Field(typeof(PoliceManager), "currentActiveWifiNetwork", "host: the traced network"));
             l.Add(Field(typeof(PoliceManager), "hotNetworks", "host: a network left recently keeps its trace time"));
             l.Add(Field(typeof(BreatherManager), "keyDiscoveryCount", "host: keys found (the counter that always counts)"));
-            l.Add(Property(typeof(CurrencyManager), "CurrentCurrency", "host: the hacker's DOS coins"));
+            l.Add(Property(GameCompat.CurrencyType, "CurrentCurrency", "host: the hacker's DOS coins"));
 
             // Operator + anomalies (host): the threats the danger limit sends, the coins, the hitman's re-arm after our visit.
             l.Add(new HookTarget
@@ -361,7 +376,7 @@ namespace WTTG2MP.Game
             l.Add(Method(typeof(HackerManager), "triggerHack", "host: the danger limit sends a hacker attack (the VPN still rolls)"));
             l.Add(Property(typeof(HackerManager), "OpenForHacks", "host: a hack may be sent (gate)"));
             l.Add(Property(typeof(GameManager), "HackerManager", "host: the hacker attack's manager"));
-            l.Add(Method(typeof(CurrencyManager), "AddCurrency", "host: DOS coins for the hacker per correct report"));
+            l.Add(Method(GameCompat.CurrencyType, "AddCurrency", "host: DOS coins for the hacker per correct report"));
             l.Add(Field(typeof(DoorTrigger), "DoorTransform", "anomalies: a door target's own door (open doors end a Door anomaly)"));
 
             // Cheats (host or single player; Game/Cheats): the game's own entry points and the "no threats" switch.
@@ -372,7 +387,7 @@ namespace WTTG2MP.Game
                 Resolve = () => AccessTools.Method(typeof(CultManager), "DeSpawn"),
                 Postfix = AccessTools.Method(typeof(Modes.Operator.Anomalies.Escalation), "CultDeSpawnPostfix"),
             });
-            foreach (string m in new[] { "attemptSpawn", "powerWentOff", "attemptLightJump" })
+            foreach (string m in GameCompat.Plus ? new[] { "attemptSpawn", "powerWentOff" } : new[] { "attemptSpawn", "powerWentOff", "attemptLightJump" })
                 l.Add(new HookTarget
                 {
                     Id = "CultManager." + m + " (no threats)",
@@ -401,7 +416,7 @@ namespace WTTG2MP.Game
             l.Add(Method(typeof(ShadowProductObject), "RefreshMe", "cheats: an open shop shows a free delivery as shipped"));
             l.Add(Field(typeof(HackerManager), "fireWindowTimeStamp", "cheats: no threats holds the hacker attack"));
             l.Add(Field(typeof(HackerManager), "fireWindowActive", "cheats: a hacker attack now"));
-            foreach (string f in new[] { "delayTimeStamp", "delayWindow", "markerTimeStamp", "markerWindow", "delayActive", "dollMakerReleased", "dollMakerActivated", "myDollMakerData" })
+            foreach (string f in new[] { "delayTimeStamp", "delayWindow", "markerTimeStamp", "markerWindow", "delayActive", GameCompat.DollReleasedField, "dollMakerActivated", "myDollMakerData" })
                 l.Add(Field(typeof(DollMakerManager), f, "cheats: the doll maker now (only before his quest)"));
             l.Add(Method(typeof(DollMakerManager), "triggerDollMakerSpawn", "cheats: the doll maker now"));
             l.Add(Method(typeof(DollMakerManager), "ReleaseTheDollMaker", "cheats: the doll maker now"));
@@ -409,7 +424,6 @@ namespace WTTG2MP.Game
             l.Add(Field(typeof(BreatherManager), "firstProductWasPickedUp", "cheats: the breather comes after the first delivery"));
             l.Add(Method(typeof(HitManManager), "stageHitmanPatrol", "cheats: the hitman now"));
             l.Add(Method(typeof(VirusManager), "ForceVirus", "cheats: a virus"));
-            l.Add(Field(typeof(VirusManager), "Ins", "cheats: a virus"));
             foreach (string f in new[] { "gameHour", "gameMin", "curTimeStamp", "myTimeData" })
                 l.Add(Field(typeof(TimeKeeper), f, "cheats: skip time"));
             l.Add(Method(typeof(TimeKeeper), "GetCurrentTimeString", "cheats: skip time"));
@@ -455,8 +469,8 @@ namespace WTTG2MP.Game
             // 0.14.1: the Wifi helper, Tenants, Threats and Lucas trainer tabs
             l.Add(Field(typeof(WifiManager), "wifiHotSpots", "assistant: the dongle spots with the networks each reaches"));
             l.Add(Method(typeof(WifiManager), "GetCurrentWifiNetworks", "assistant: the networks in range of the dongle now"));
-            l.Add(Method(typeof(InventoryManager), "GetWifiBoostLevel", "assistant: the bars the dongle adds"));
-            l.Add(Property(typeof(DataManager), "LeetMode", "assistant: the difficulty"));
+            l.Add(GameCompat.Plus ? Property(typeof(InventoryManager), "WifiDongleLevel", "assistant: the bars the dongle adds") : Method(typeof(InventoryManager), "GetWifiBoostLevel", "assistant: the bars the dongle adds"));
+            l.Add(Property(GameCompat.LeetType, "LeetMode", "assistant: the difficulty"));
             l.Add(Field(typeof(WifiHotspotObject), "myWifiNetworks", "assistant: the networks of one dongle spot"));
             l.Add(Field(typeof(WifiHotspotObject), "HighlightBase", "assistant: where a dongle spot is (its room)"));
             foreach (string f in new[] { "networkTrackRate", "networkTrackProbability", "networkChannel", "networkStrength", "networkRandPortStart", "networkRandPortEnd",
@@ -481,7 +495,7 @@ namespace WTTG2MP.Game
                 l.Add(Field(typeof(SoundLookUp), f, "assistant: a sound of the Lucas trainer"));
             l.Add(Field(typeof(WebPageDefinition), "KeyDiscoverMode", "host: a key sound on a click-to-show page"));
             l.Add(Method(typeof(TheCloud), "CheckIfSiteWasTapped", "host: a key sound on a tapped page"));
-            l.Add(Method(typeof(CurrencyManager), "RemoveCurrency", "cheats: remove coins"));
+            l.Add(Method(GameCompat.CurrencyType, "RemoveCurrency", "cheats: remove coins"));
 
             // Mode A (M5): the guard's clicks on shared things are requests to the host (guest prefixes, Patches/GuestInteractions.cs);
             // the mirror's own replays pass. The host's doors measure the guard too before they close.
@@ -518,7 +532,7 @@ namespace WTTG2MP.Game
                 l.Add(Field(typeof(DroneBehaviour), f, "mode A: a box waiting for the drone or carried by it is not landed"));
             foreach (string f in new[] { "currentActiveMotionSensor", "myData", "MotionSensorPlaced", "MotionSensorWasReturned" })
                 l.Add(Field(typeof(MotionSensorManager), f, "mode A: the motion sensors the guard carries and places"));
-            foreach (string f in new[] { "amPlaced", "myMeshRenderer", "myInteractionHook" })
+            foreach (string f in new[] { GameCompat.SensorPlacedField, "myMeshRenderer", "myInteractionHook" })
                 l.Add(Field(typeof(MotionSensorObject), f, "mode A: a motion sensor shown, hidden or placed"));
             l.Add(Method(typeof(MotionSensorObject), "enterPlacementMode", "guest, mode A: the guard picks up a sensor"));
             l.Add(Method(typeof(MotionSensorObject), "SetPlaceMe", "mode A: a sensor placed like a saved one"));

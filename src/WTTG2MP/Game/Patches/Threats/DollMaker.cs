@@ -28,7 +28,7 @@ namespace WTTG2MP.Game.Patches.Threats
         public static bool SpawnPrefix(DollMakerManager __instance)
         {
             if (!OperatorFeed.HostActive() || __instance == null) return true;
-            if (EnemyManager.State != ENEMY_STATE.IDLE || EnvironmentManager.PowerState != POWER_STATE.ON) return true; // the game retries itself
+            if (GameCompat.EnemyState != ENEMY_STATE.IDLE || EnvironmentManager.PowerState != POWER_STATE.ON) return true; // the game retries itself
             if (StateManager.PlayerState == PLAYER_STATE.COMPUTER) return true;
             DelayWindow(__instance) = RetrySeconds;
             DelayStamp(__instance) = Time.time;
@@ -104,6 +104,8 @@ namespace WTTG2MP.Game.Patches.Threats
         /// </summary>
         public static string Backing(ENEMY_STATE state)
         {
+            // WTTG2+ has enemies, figures and power locks this class does not know: there only the doll maker's visit can be judged
+            if (GameCompat.Plus && state != ENEMY_STATE.DOLL_MAKER) return "WTTG2+ (" + state + ")";
             DollMakerManager dm = EnemyManager.DollMakerManager;
             if ((state == ENEMY_STATE.DOLL_MAKER || state == ENEMY_STATE.IDLE) && dm != null && DoorLight(dm) != null && DoorLight(dm).enabled)
                 return "the doll maker's door light";
@@ -126,7 +128,7 @@ namespace WTTG2MP.Game.Patches.Threats
         static string WaitingOnHacker()
         {
             if (EnvironmentManager.PowerState != POWER_STATE.ON) return "the power is off";
-            if (EnemyManager.State == ENEMY_STATE.DOLL_MAKER
+            if (GameCompat.EnemyState == ENEMY_STATE.DOLL_MAKER
                 && (StateManager.PlayerLocation == PLAYER_LOCATION.DEAD_DROP || StateManager.PlayerLocation == PLAYER_LOCATION.DEAD_DROP_ROOM)) return "the doll maker's marker visit at the dead drop";
             DollMakerManager dm = EnemyManager.DollMakerManager;
             EnemyHotZoneTrigger trigger = dm != null ? WarningTrigger(dm) : null;
@@ -139,9 +141,10 @@ namespace WTTG2MP.Game.Patches.Threats
         /// </summary>
         public static string Release()
         {
-            string what = "enemy state " + EnemyManager.State + ", lock-out " + EnvironmentManager.PowerBehaviour.LockedOut + ", save lock " + DataManager.LockSave;
+            ENEMY_STATE held = GameCompat.EnemyState;
+            string what = "enemy state " + held + ", lock-out " + GameCompat.PowerLockedOut + ", save lock " + DataManager.LockSave;
             DollMakerManager dm = EnemyManager.DollMakerManager;
-            if (dm != null && EnemyManager.State == ENEMY_STATE.DOLL_MAKER && computerController.Ins != null)
+            if (dm != null && GameCompat.EnemyState == ENEMY_STATE.DOLL_MAKER && computerController.Ins != null)
             {
                 CustomEvent enter = computerController.Ins.EnterEvents;
                 int before = enter.Count;
@@ -162,8 +165,8 @@ namespace WTTG2MP.Game.Patches.Threats
                     what += ", his visit re-armed";
                 }
             }
-            EnemyManager.State = ENEMY_STATE.IDLE;
-            EnvironmentManager.PowerBehaviour.LockedOut = false;
+            GameCompat.EnemyState = ENEMY_STATE.IDLE;
+            GameCompat.SetPowerLockedOut(false, held);
             DataManager.LockSave = false;
             return what;
         }

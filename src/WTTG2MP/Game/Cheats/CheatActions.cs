@@ -28,7 +28,6 @@ namespace WTTG2MP.Game.Cheats
         static readonly AccessTools.FieldRef<PoliceManager, float> PoliceStamp = AccessTools.FieldRefAccess<PoliceManager, float>("triggerTimeStamp");
         static readonly AccessTools.FieldRef<PoliceManager, float> PoliceWindow = AccessTools.FieldRefAccess<PoliceManager, float>("triggerTimeWindow");
         static readonly AccessTools.FieldRef<PoliceManager, bool> PoliceTraceOn = AccessTools.FieldRefAccess<PoliceManager, bool>("triggerActive");
-        static readonly AccessTools.FieldRef<PoliceManager, bool> PoliceThreats = AccessTools.FieldRefAccess<PoliceManager, bool>("threatsActive");
         static readonly AccessTools.FieldRef<PoliceManager, WifiNetworkDefinition> PoliceNetwork = AccessTools.FieldRefAccess<PoliceManager, WifiNetworkDefinition>("currentActiveWifiNetwork");
         static readonly AccessTools.FieldRef<PowerBehaviour, float> PowerStamp = AccessTools.FieldRefAccess<PowerBehaviour, float>("fireWindowTimeStamp");
         static readonly AccessTools.FieldRef<PowerBehaviour, float> PowerWindow = AccessTools.FieldRefAccess<PowerBehaviour, float>("fireWindow");
@@ -41,7 +40,7 @@ namespace WTTG2MP.Game.Cheats
         static readonly AccessTools.FieldRef<DollMakerManager, float> MarkerStamp = AccessTools.FieldRefAccess<DollMakerManager, float>("markerTimeStamp");
         static readonly AccessTools.FieldRef<DollMakerManager, float> MarkerWindow = AccessTools.FieldRefAccess<DollMakerManager, float>("markerWindow");
         static readonly AccessTools.FieldRef<DollMakerManager, bool> DollDelayOn = AccessTools.FieldRefAccess<DollMakerManager, bool>("delayActive");
-        static readonly AccessTools.FieldRef<DollMakerManager, bool> DollReleased = AccessTools.FieldRefAccess<DollMakerManager, bool>("dollMakerReleased");
+        static readonly AccessTools.FieldRef<DollMakerManager, bool> DollReleased = AccessTools.FieldRefAccess<DollMakerManager, bool>(GameCompat.DollReleasedField);
         static readonly AccessTools.FieldRef<DollMakerManager, bool> DollActivated = AccessTools.FieldRefAccess<DollMakerManager, bool>("dollMakerActivated");
         static readonly AccessTools.FieldRef<DollMakerManager, DollMakerData> DollData = AccessTools.FieldRefAccess<DollMakerManager, DollMakerData>("myDollMakerData");
         static readonly AccessTools.FieldRef<BreatherManager, bool> BreatherThreats = AccessTools.FieldRefAccess<BreatherManager, bool>("threatsActive");
@@ -69,7 +68,7 @@ namespace WTTG2MP.Game.Cheats
         {
             if (GameManager.StageManager != null && StageThreats(GameManager.StageManager)) return true;
             PoliceManager pm = EnemyManager.PoliceManager;
-            return pm != null && PoliceThreats(pm);
+            return pm != null && GameCompat.PoliceThreatsBegun(pm);
         }
 
         /// <summary>The doll maker can still come this run (the cheat's and the director's gate).</summary>
@@ -107,7 +106,7 @@ namespace WTTG2MP.Game.Cheats
         {
             left = 0;
             PoliceManager pm = EnemyManager.PoliceManager;
-            if (pm == null || !PoliceThreats(pm) || !PoliceTraceOn(pm) || PoliceNetwork(pm) == null) return false;
+            if (pm == null || !GameCompat.PoliceTraceRuns(pm) || !PoliceTraceOn(pm) || PoliceNetwork(pm) == null) return false;
             left = PoliceWindow(pm) - (Time.time - PoliceStamp(pm));
             return true;
         }
@@ -125,11 +124,11 @@ namespace WTTG2MP.Game.Cheats
             switch (id)
             {
                 case CheatId.AddCoins:
-                    CurrencyManager.AddCurrency(amount);
+                    GameCompat.AddCoins(amount);
                     detail = "now " + Coins();
                     return true;
                 case CheatId.RemoveCoins:
-                    CurrencyManager.RemoveCurrency(amount); // the game's own removal never goes below 0
+                    GameCompat.RemoveCoins(amount); // the game's own removal never goes below 0
                     detail = "now " + Coins();
                     return true;
                 case CheatId.Hitman: return Escalation.SendHitmanNow(out detail);
@@ -147,12 +146,12 @@ namespace WTTG2MP.Game.Cheats
                 case CheatId.Breather: return Breather(out detail);
                 case CheatId.HackAttack: return Hack(out detail);
                 case CheatId.Virus:
-                    if (VirusManager.Ins == null)
+                    if (UnityEngine.Object.FindObjectOfType<VirusManager>() == null)
                     {
                         detail = "no virus manager";
                         return false;
                     }
-                    VirusManager.Ins.ForceVirus();
+                    UnityEngine.Object.FindObjectOfType<VirusManager>().ForceVirus();
                     return true;
                 case CheatId.SkipTime: return SkipTime(amount, out detail);
                 case CheatId.FreeItem: return FreeItem(amount, out detail);
@@ -164,7 +163,7 @@ namespace WTTG2MP.Game.Cheats
 
         static string Coins()
         {
-            return CurrencyManager.CurrentCurrency.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " DOS";
+            return GameCompat.Coins.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " DOS";
         }
 
         // ---------------------------------------------------------------- threats
@@ -193,7 +192,7 @@ namespace WTTG2MP.Game.Cheats
         {
             detail = null;
             PoliceManager pm = EnemyManager.PoliceManager;
-            if (pm == null || !PoliceThreats(pm))
+            if (pm == null || !GameCompat.PoliceTraceRuns(pm))
             {
                 detail = "the trace has not begun (the night's threats)";
                 return false;
@@ -222,7 +221,7 @@ namespace WTTG2MP.Game.Cheats
         {
             detail = null;
             PoliceManager pm = EnemyManager.PoliceManager;
-            if (pm == null || !PoliceThreats(pm))
+            if (pm == null || !GameCompat.PoliceTraceRuns(pm))
             {
                 detail = "the trace has not begun (the night's threats)";
                 return false;
@@ -240,7 +239,7 @@ namespace WTTG2MP.Game.Cheats
         static bool PoliceWarning(out string detail)
         {
             detail = null;
-            if (InventoryManager.GetProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER) <= 0)
+            if (GameCompat.ProductCount(HARDWARE_PRODUCTS.POLICE_SCANNER) <= 0)
             {
                 detail = "the hacker has no police scanner";
                 return false;
@@ -273,7 +272,7 @@ namespace WTTG2MP.Game.Cheats
             if (!DollReleased(dm)) dm.ReleaseTheDollMaker();
             DollDelayOn(dm) = false;
             AccessTools.Method(typeof(DollMakerManager), "triggerDollMakerSpawn").Invoke(dm, null);
-            bool ok = EnemyManager.State == ENEMY_STATE.DOLL_MAKER;
+            bool ok = GameCompat.EnemyState == ENEMY_STATE.DOLL_MAKER;
             if (!ok && DollDelayOn(dm))
             {
                 // the game refused the spawn (mutex or power changed) and queued him itself: he still comes (review L-6)
@@ -390,7 +389,7 @@ namespace WTTG2MP.Game.Cheats
                 detail = "needs the " + def.productToOwn.productName + " first";
                 return false;
             }
-            if (def.productHasLimitPurchases && InventoryManager.GetProductCount(def.productID) >= def.productMaxPurchaseAmount)
+            if (def.productHasLimitPurchases && GameCompat.ProductCount(def.productID) >= def.productMaxPurchaseAmount)
             {
                 detail = "out of stock";
                 return false;

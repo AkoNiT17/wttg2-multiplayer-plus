@@ -178,6 +178,7 @@ namespace WTTG2MP.Game
             GuestSchedulers.Lifted = Modes.Guard.CoopGuest.IsLifted;
             ActorsGuest.Taken = Modes.Guard.CoopGuest.FigureTaken;
 
+            MpLog.Info("game: " + (GameCompat.Plus ? "with WTTG2+ (its new enemies and difficulties are not shared with the other player yet)" : "original"));
             AuditFailures = HookTargets.Audit();
             var harmony = new Harmony(Guid);
             HookTargets.ApplyPatches(harmony);
@@ -370,6 +371,7 @@ namespace WTTG2MP.Game
             {
                 Core.Versus.VersusSettings v = Cfg.Versus(VersusDeathOverride ?? Args.VersusDeath, Args.VersusKnockoutSeconds);
                 if (VersusThreatOverride.HasValue) v.GameThreatPercent = VersusThreatOverride.Value;
+                if (GameCompat.Plus) v.Death = Core.Versus.VersusDeath.DeathLoses; // the knock-out needs the game's Continue, which WTTG2+ removed
                 return v;
             }
         }

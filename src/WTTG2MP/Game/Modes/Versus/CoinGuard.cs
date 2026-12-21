@@ -24,9 +24,8 @@ namespace WTTG2MP.Game.Modes.Versus
         public static Action<float> Caught;
 
         static bool fixing;
-        static readonly FieldInfo CounterField = AccessTools.Field(typeof(CurrencyManager), "_currentCurrenyAMT");
-        static readonly FieldInfo PendingField = AccessTools.Field(typeof(CurrencyManager), "_pendingCurrencyAMT");
-        static readonly MethodInfo UpdateText = AccessTools.Method(typeof(CurrencyManager), "updateCurrencyText");
+        static readonly FieldInfo CounterField = AccessTools.Field(GameCompat.CurrencyType, "_currentCurrenyAMT");
+        static readonly FieldInfo PendingField = AccessTools.Field(GameCompat.CurrencyType, "_pendingCurrencyAMT");
 
         /// <summary>Every frame of the race (the world is read only while live).</summary>
         public static void Step()
@@ -92,12 +91,12 @@ namespace WTTG2MP.Game.Modes.Versus
             {
                 try
                 {
-                    UpdateText.Invoke(null, new object[] { Ledger.Expected }); // the counter's text rolls back from the written value
+                    GameCompat.RollCoinText(Ledger.Expected); // the counter's text rolls back from the written value
                 }
                 catch (Exception)
                 {
                 }
-                CurrencyManager.SetCurrency(Ledger.Expected);
+                GameCompat.SetCoins(Ledger.Expected);
             }
             finally
             {
@@ -110,7 +109,7 @@ namespace WTTG2MP.Game.Modes.Versus
         {
             try
             {
-                return CurrencyManager.CurrentCurrency;
+                return GameCompat.Coins;
             }
             catch (Exception)
             {
@@ -124,7 +123,7 @@ namespace WTTG2MP.Game.Modes.Versus
             fixing = true;
             try
             {
-                CurrencyManager.SetCurrency(coins);
+                GameCompat.SetCoins(coins);
             }
             finally
             {

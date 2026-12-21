@@ -3,6 +3,19 @@
 Test results per chunk: automated smoke runs in the real game (`tools/smoke.ps1`) and the human two-player
 checklists for the owner and the friend. Newest first.
 
+## Original game after the R146 changes (21 Dec 2026, 0.15.2 plus R146, protocol 1.14)
+
+The owner started the game without WTTG2+ and reports that it works correctly. Linux through Proton, one player; no smoke run, no log
+checked, no second player.
+
+## First run on top of WTTG2+ 1.615 (21 Dec 2026, 0.15.2 plus the R146 changes, protocol 1.14)
+
+One short solo test (mode B, one player) by the owner, on Linux through Proton. No smoke run and no second player.
+
+- Log: WTTG2+ detected, hook audit 481/481, all 13 enemy actors and 28 cult spots found, no errors, no exceptions in the game's log.
+- Seen by the owner: the cameras show WTTG2+'s changed building, its new websites open, the cult figure (Noir) sent by the director appears.
+- Not covered: a real guest (the solo test has one world, so nothing is mirrored), WTTG2+'s own enemies, its other difficulty levels.
+
 
 ## Keys without a click, review M8 lows (10 Nov 2026, 0.15.2, protocol 1.13)
 

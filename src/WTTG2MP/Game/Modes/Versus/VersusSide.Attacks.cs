@@ -250,7 +250,7 @@ namespace WTTG2MP.Game.Modes.Versus
             if (price <= 0) return null;
             try
             {
-                CurrencyManager.RemoveCurrency(price);
+                GameCompat.RemoveCoins(price);
                 MpLog.Info("versus: " + price + " coins held for " + VersusAttackLines.Name(m.Card) + " (" + Coins().ToString("0.#") + " left)");
             }
             catch (Exception e)
@@ -272,7 +272,7 @@ namespace WTTG2MP.Game.Modes.Versus
             {
                 try
                 {
-                    CurrencyManager.RemoveCurrency(-change);
+                    GameCompat.RemoveCoins(-change);
                     MpLog.Info("versus: " + (-change).ToString("0.#") + " more coins paid for " + VersusAttackLines.Name(r.Card) + " (" + Coins().ToString("0.#") + " left)");
                 }
                 catch (Exception e)
@@ -290,7 +290,7 @@ namespace WTTG2MP.Game.Modes.Versus
             if (coins <= 0f) return;
             try
             {
-                CurrencyManager.AddCurrency(coins);
+                GameCompat.AddCoins(coins);
                 MpLog.Info("versus: " + coins.ToString("0.#") + " held coins given back (" + why + ")");
             }
             catch (Exception e)
@@ -306,7 +306,7 @@ namespace WTTG2MP.Game.Modes.Versus
             {
                 try
                 {
-                    CurrencyManager.AddCurrency(back);
+                    GameCompat.AddCoins(back);
                     CoinsBack += back;
                     MpLog.Info("versus: " + back + " coins back (" + e.Phase + " " + VersusAttackLines.Name(e.Card) + ")");
                 }

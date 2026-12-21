@@ -305,7 +305,7 @@ namespace WTTG2MP.Game.Smoke
             }
             report.Fact("player_state", StateManager.PlayerState);
             report.Fact("player_location", StateManager.PlayerLocation);
-            report.Fact("leet_mode", DataManager.LeetMode);
+            report.Fact("leet_mode", GameCompat.LeetMode);
             if (ComputerChairObject.Ins != null) report.Fact("chair_pos", ComputerChairObject.Ins.transform.position.ToString("F3"));
             string scenes = "";
             for (int i = 0; i < SceneManager.sceneCount; i++)
@@ -538,7 +538,7 @@ namespace WTTG2MP.Game.Smoke
             report.Add("isolated_world", SaveGuard.IsolatedWorld, "empty in-memory save, writes blocked");
             report.Add("fresh_world_not_continued", !DataManager.ContinuedGame, "DataManager.ContinuedGame " + DataManager.ContinuedGame);
             report.Add("pause_blocked_for_guest", PausePatches.BlockPause(), null);
-            report.Fact("leet_mode", DataManager.LeetMode);
+            report.Fact("leet_mode", GameCompat.LeetMode);
 
             IEnumerator g = GhostChecks("pair-guest");
             while (g.MoveNext()) yield return null;

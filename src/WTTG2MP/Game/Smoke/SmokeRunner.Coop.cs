@@ -139,7 +139,7 @@ namespace WTTG2MP.Game.Smoke
                 {
                     IAvatarView g = plugin.Ghosts.Ghost;
                     return "guard=" + ch.GuardSees + "|pending=" + (ch.PendingThreat.HasValue ? ch.PendingThreat.Value.ToString() : "none") + "|deaths=" + ch.GuardDeaths
-                        + "|enemy=" + EnemyManager.State + "|lockedout=" + (EnvironmentManager.PowerBehaviour != null && EnvironmentManager.PowerBehaviour.LockedOut ? 1 : 0)
+                        + "|enemy=" + GameCompat.EnemyState + "|lockedout=" + (GameCompat.PowerLockedOut ? 1 : 0)
                         + "|phase=" + GameBridge.Phase + "|kills=" + ThreatGuards.HostKills + "|ghost=" + (g != null && g.Visible ? "visible" : "hidden")
                         + "|ends=" + ch.RunEndsByGuardDeath + "|held=" + ch.HeldShut + "|ambush=" + ch.Ambushes + "|victims=" + ch.VictimsSent + "|outcome=" + (ch.LastOutcome ?? "-")
                         + "|maindoor=" + (LookUp.Doors.MainDoor.Locked ? "locked" : "unlocked") + "|hitman=" + V(HitmanBehaviour.Ins.transform.position)
@@ -164,7 +164,7 @@ namespace WTTG2MP.Game.Smoke
                     // as CultManager.attemptSpawn does before it invokes a spawn; the co-op prefix sends it to the guard
                     int index = int.Parse(p[1], Inv2);
                     CultSpawnDefinition d = CdNormalSpawns(EnemyManager.CultManager)[index];
-                    EnemyManager.State = ENEMY_STATE.CULT;
+                    GameCompat.EnemyState = ENEMY_STATE.CULT;
                     EnvironmentManager.PowerBehaviour.LockedOut = true;
                     DataManager.LockSave = true;
                     CoopHost.ForceCultTarget = true;
@@ -196,7 +196,7 @@ namespace WTTG2MP.Game.Smoke
                     // mainRoomAttackAction sends him in; the hacker hiding makes that the search (mainRoomHunt). The smoke host
                     // stays at the desk, so it lends the hide controller the wardrobe's hide spot, as the threats smoke does.
                     Disarm();
-                    EnemyManager.State = ENEMY_STATE.HITMAN; // as HitManManager.stageHitmanPatrol
+                    GameCompat.EnemyState = ENEMY_STATE.HITMAN; // as HitManManager.stageHitmanPatrol
                     EnvironmentManager.PowerBehaviour.LockedOut = true;
                     DataManager.LockSave = true;
                     DoorTrigger main = LookUp.Doors.MainDoor;
@@ -217,7 +217,7 @@ namespace WTTG2MP.Game.Smoke
                     StateManager.PlayerState = PLAYER_STATE.HIDING;
                     return cdHostState + " -> " + StateManager.PlayerState;
                 case "visit":
-                    EnemyManager.State = ENEMY_STATE.HITMAN; // a visit begins (the guard's ambush and the held doors follow the mutex)
+                    GameCompat.EnemyState = ENEMY_STATE.HITMAN; // a visit begins (the guard's ambush and the held doors follow the mutex)
                     return ch.Describe();
                 case "hackerloc":
                     // the hacker's place for the held doors (the bathroom door while Lucas waits at it); "back" ends it. The game
@@ -228,7 +228,7 @@ namespace WTTG2MP.Game.Smoke
                 {
                     // the end of his search through the game's own methods (the postfixes end the watch), then he is gone
                     string end = "";
-                    if (EnemyManager.State == ENEMY_STATE.HITMAN)
+                    if (GameCompat.EnemyState == ENEMY_STATE.HITMAN)
                     {
                         HitmanPatrolBehaviour.Ins.ReachedPatrolExitPoint();
                         Timer pt = Traverse.Create(HitmanPatrolBehaviour.Ins).Field("patrolTimer").GetValue<Timer>();
@@ -242,7 +242,7 @@ namespace WTTG2MP.Game.Smoke
                     }
                     if (StateManager.PlayerState == PLAYER_STATE.HIDING) StateManager.PlayerState = cdHostState;
                     Disarm();
-                    return end + "|" + EnemyManager.State + "|" + StateManager.PlayerState + "|" + ch.Describe();
+                    return end + "|" + GameCompat.EnemyState + "|" + StateManager.PlayerState + "|" + ch.Describe();
                 }
                 case "endsrun":
                     plugin.CoopDeathOverride = p[1] == "on";
@@ -706,9 +706,9 @@ namespace WTTG2MP.Game.Smoke
             while (q.MoveNext()) yield return null;
             q = HostCd("visit", null);
             while (q.MoveNext()) yield return null;
-            w = Wait(() => cg.Settings.DeathEndsRun && EnemyManager.State == ENEMY_STATE.HITMAN, 5f, r => ok = r);
+            w = Wait(() => cg.Settings.DeathEndsRun && GameCompat.EnemyState == ENEMY_STATE.HITMAN, 5f, r => ok = r);
             while (w.MoveNext()) yield return null;
-            report.Add("option_and_visit_reach_the_guard", ok, cg.Settings + ", mutex " + EnemyManager.State);
+            report.Add("option_and_visit_reach_the_guard", ok, cg.Settings + ", mutex " + GameCompat.EnemyState);
             res = null;
             DoorTrigger main = gm.Objects.Doors[RequestValidator.MainDoor];
             IEnumerator k = Click(() => plugin.GuardGuest.RequestDoor(main, RemoteAction.DoorUse), r => res = r);

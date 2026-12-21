@@ -746,7 +746,7 @@ namespace WTTG2MP.Game.Modes.Versus
                 notesLost += p.NotesLost.Count;
                 if (p.KeyForgotten > 0) keysForgotten++;
                 koWorld = copy;
-                koLeet = DataManager.LeetMode;
+                koLeet = GameCompat.LeetMode;
                 koPenalty = p;
                 koReason = reason ?? "";
                 koReloadPending = true;
@@ -908,7 +908,7 @@ namespace WTTG2MP.Game.Modes.Versus
         {
             try
             {
-                return CurrencyManager.CurrentCurrency;
+                return GameCompat.Coins;
             }
             catch (Exception)
             {

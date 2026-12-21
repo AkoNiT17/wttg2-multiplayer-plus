@@ -388,7 +388,7 @@ namespace WTTG2MP.Game.Smoke
                         bool hit = Escalation.SendHitmanNow(out d);
                         IEnumerator dl = Delay(1.5f);
                         while (dl.MoveNext()) yield return null;
-                        reply = "hitman sent " + hit + (d != null ? " (" + d + ")" : "") + ", mutex " + EnemyManager.State + ", power locked out " + EnvironmentManager.PowerBehaviour.LockedOut + ", save lock " + DataManager.LockSave;
+                        reply = "hitman sent " + hit + (d != null ? " (" + d + ")" : "") + ", mutex " + GameCompat.EnemyState + ", power locked out " + GameCompat.PowerLockedOut + ", save lock " + DataManager.LockSave;
                         koAt = Time.realtimeSinceStartup;
                         koRace = vs.RaceTime;
                         UIManager.TriggerHardGameOver("ASSASSINATED");
@@ -501,7 +501,7 @@ namespace WTTG2MP.Game.Smoke
             add("menualpha", menu != null ? menu.alpha.ToString("0.##", CultureInfo.InvariantCulture) : "-");
             add("gamestate", StateManager.GameState);
             add("webnote", vs.WebNote ?? "");
-            add("coins", CurrencyManager.CurrentCurrency.ToString("0.###", CultureInfo.InvariantCulture));
+            add("coins", GameCompat.Coins.ToString("0.###", CultureInfo.InvariantCulture));
             int notes = 0;
             foreach (NotesData n in WebSeedGame.All<NotesData>((DataLookUp)AccessTools.Field(typeof(DataManager), "_dataLookUp").GetValue(null))) if (n.Notes != null) notes = n.Notes.Count;
             add("notes", notes);
@@ -510,8 +510,8 @@ namespace WTTG2MP.Game.Smoke
             foreach (TextDocManagerData t in WebSeedGame.All<TextDocManagerData>((DataLookUp)AccessTools.Field(typeof(DataManager), "_dataLookUp").GetValue(null)))
                 if (t.CurrentDocs != null) foreach (TextDocIconData doc in t.CurrentDocs) if (doc != null && Core.State.KeyTally.KeyOfDocName(doc.TextDocName) > 0) keyDocs++;
             add("keydocs", keyDocs);
-            add("mutex", EnemyManager.State);
-            add("lockedout", EnvironmentManager.PowerBehaviour != null && EnvironmentManager.PowerBehaviour.LockedOut);
+            add("mutex", GameCompat.EnemyState);
+            add("lockedout", GameCompat.PowerLockedOut);
             add("locksave", DataManager.LockSave);
             add("gamelock", GameLock.Locked);
             bool hitman = false;

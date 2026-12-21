@@ -846,7 +846,7 @@ linear light, so a dark layer at 97 % alpha still lets a bright scene through as
 and title bar are therefore opaque, with a dim backdrop over the console; the translucent console panels stay (their
 look is intended), but the glitch bands and the grain are kept inside the camera view so they never sit under the
 panels' text and buttons. Map area names move to a free spot of their box or hide when a camera icon or a marker
-covers them. Long PC lines are cut with a measured "…", and the event log is a time column plus wrapping text.
+covers them. Long PC lines are cut with a measured "тАж", and the event log is a time column plus wrapping text.
 
 ## Operator + anomalies: design decisions (11 Oct 2026, planning)
 
@@ -1971,7 +1971,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   Knock sent, 1 point"); `auto mode ON` / `OFF` are events too (phases 12, 13). The summary gains `RobotCards` and `AutoSeconds`
   ("Robot director: 5 of the cards, auto mode on for 12:30"). The winner rule is unchanged (`ResultOf`).
 - **Both screens.** The director's console: the button shows `AUTO: ON/OFF` (blinking while on), the budget label ends with
-  `· ROBOT`, SEND reads `ROBOT PLAYS`, the answer line says the robot is playing. The hacker's screen (HostToasts): one small tag at
+  `┬╖ ROBOT`, SEND reads `ROBOT PLAYS`, the answer line says the robot is playing. The hacker's screen (HostToasts): one small tag at
   the top left, `ROBOT DIRECTOR IS PLAYING`; the deck, budget and traps stay on the director's screen as before.
 - **Wire**: protocol **1.10** (`RequiredGuestMinor(Director)` 10: an older director would meet the new event phases): `DirectorAuto`
   0x8A, `AutoOn` appended to the state (read only when present), `Robot` appended to the event, summary format 2 (robot fields at
@@ -2002,7 +2002,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   follows, without the hack and 1337 extras, and right after a load.
 - **Nothing the hacker could not know**: both are plain counts; no site is marked as holding a key, the visit log is unchanged, and
   the "found a key" log line now comes only with a real find. Every console with the HACKER'S PC panel (modes E, A, B: the operator
-  console in all three roles) shows `keys found 2/8 · key sites visited 3/8` under the status row (tooltip explains both); the
+  console in all three roles) shows `keys found 2/8 ┬╖ key sites visited 3/8` under the status row (tooltip explains both); the
   status row's key number and the guard's hacker feed show keys found (the feed adds the key sites). The director's summary
   "keys" is keys found too.
 - **Wire**: `PcState` format 2 appends `KeySites` (a format 1 state reads as 0 key sites; an older reader ignores the trailing
@@ -2058,7 +2058,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   ("Web Assistant (fan tool; the panel is F6)"). The window locks the player's controls and frees the cursor through `GameLock` like the
   cheat window, and closes when the world starts or ends or when a threat starts or ends (so its lock never outlives the state it
   was taken in). It is not locked for the Operator's console (the cursor is free there).
-- **Keys tab** (first priority): the keys of the world the hacker has really been shown, with number and hash value, "keys found n/8 ·
+- **Keys tab** (first priority): the keys of the world the hacker has really been shown, with number and hash value, "keys found n/8 ┬╖
   key sites visited m/8" and a copy button (`N - hash` per line, `GUIUtility.systemCopyBuffer`). It reuses the 0.13.3 `KeyTally` (R112); the
   hashes come from the game's key list (`TheCloud.keys`, key N at index N-1, as the key files and pages write them). Because the panel must
   also work in single player, `KeyWatch` no longer counts only for a host: it counts in every world of the process's own
@@ -2854,6 +2854,30 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - Checked by calculation on the owner's picture: the figure at D1 belongs at x 1214 and was drawn at about 1380; a 60 degree
   hacker's-eye lens gives 1384. Not yet run in the game.
 - The deck's SPOT row is one line, cut to fit, with the full text in its tooltip (it ran over the AIM and SEND rows).
+
+### R146. One build for the original game and WTTG2+ (owner answer 21 Dec 2026)
+- The mod stays standalone and also runs on top of WTTG2+ when a player has installed it. WTTG2+ is optional, is never shipped or
+  copied here, and replaces the game's `Assembly-CSharp`, so the plugin meets one of two games. The build id check of the handshake
+  already keeps an original game and a WTTG2+ game apart.
+- The plugin is built against the original game. `Game/GameCompat.cs` detects WTTG2+ once and resolves by name what it moved: the DOS
+  coins, the 1337 switch, the enemy state, the power lock-out, product counts, the title menu, and fields that became properties.
+- WTTG2+ can hold several enemies at once. Our single enemy state reads the first one, the original game's enemies first, and a write
+  replaces only that one. Its power locks carry the enemy's name, so ours do too, or its own code would never remove them.
+- Our fixes of the game: the browser fixes stay on. WTTG2+ 1.615 has the same page-load and key code, the page fix acts only
+  while a page is set up as not loaded, and the key fix only on a modifier that is stuck. The title part of the intro skip is off:
+  WTTG2+ presents the title after loading its assets. Hooks on code WTTG2+ removed (microphone, tutorial calls) are left out.
+- The threat watchdog judges only the doll maker's visit on WTTG2+: it does not know that mod's enemies and would have ended their visits.
+- Hacker vs Hacker's knock-out rule falls back to "a death loses" on WTTG2+, which removed the game's Continue.
+- Not done: WTTG2+'s own enemies, items and difficulty levels are neither mirrored to the guest nor held back on the guest's machine.
+- Checked outside the game against WTTG2+ 1.615: every hook and binding resolves on both games. First solo test in the game on
+  21 Dec 2026 (`playtests.md`); not yet run with two players. The smoke scenarios are for the original game only.
+
+### R147. The director and WTTG2+'s content (owner answers 21 Dec 2026; plan in `plus-plan.md`, not built yet)
+- The director sees the timers of the enemies. The host can switch that off; the Operator never sees them.
+- WTTG2+'s own killers follow the existing threat source setting: with "only the director sends threats" on they come only from
+  the director, with it off they also come by themselves.
+- The director cannot draw tarot cards for the hacker. The hacker's own draws are shown to the director.
+- The new director console replaces the old one in the original game too: one console for both.
 
 ## The mod's accent colour is green (21 Dec 2026)
 

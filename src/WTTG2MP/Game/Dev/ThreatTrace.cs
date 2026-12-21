@@ -71,7 +71,7 @@ namespace WTTG2MP.Game.Dev
             }
             var c = __instance as Component;
             MpLog.Info("TRACE t=" + Time.time.ToString("0.00") + " " + __originalMethod.DeclaringType.Name + "." + __originalMethod.Name
-                + "(" + args + ")" + (c != null ? " on " + c.name : "") + " enemy=" + EnemyManager.State);
+                + "(" + args + ")" + (c != null ? " on " + c.name : "") + " enemy=" + GameCompat.EnemyState);
         }
     }
 }

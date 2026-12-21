@@ -114,14 +114,14 @@ namespace WTTG2MP.Game.Smoke
                         // A breather visit as the dead drop's roll arms it, then his patrol as after the hacker's brace time.
                         holdBrace = cmd == "brace";
                         if (braceController.Ins != null) Bracing(braceController.Ins) = holdBrace;
-                        EnemyManager.State = ENEMY_STATE.BREATHER;
+                        GameCompat.EnemyState = ENEMY_STATE.BREATHER;
                         Traverse.Create(bm).Field("breatherIsActive").SetValue(true);
                         AccessTools.Method(typeof(BreatherManager), "triggerDoorPatrol").Invoke(bm, null);
                         return Pos(BreatherPatrolBehaviour.Ins.transform.position);
                     case "state":
                     {
                         Traverse t = Traverse.Create(bm);
-                        return EnemyManager.State + ",attempts " + t.Field("currentDoorAttempts").GetValue<int>() + ",mech " + t.Field("doorMechanicActive").GetValue<bool>()
+                        return GameCompat.EnemyState + ",attempts " + t.Field("currentDoorAttempts").GetValue<int>() + ",mech " + t.Field("doorMechanicActive").GetValue<bool>()
                             + ",kills " + ThreatGuards.HostKills + ",bracing " + (braceController.Ins != null && braceController.Ins.BracingDoor) + ",phase " + GameBridge.Phase;
                     }
                     case "end":
@@ -130,9 +130,9 @@ namespace WTTG2MP.Game.Smoke
                         holdBrace = false;
                         if (braceController.Ins != null) Bracing(braceController.Ins) = false;
                         Traverse.Create(bm).Field("doorMechanicActive").SetValue(false);
-                        if (EnemyManager.State == ENEMY_STATE.BREATHER) bm.TriggerSafeDeSpawn();
+                        if (GameCompat.EnemyState == ENEMY_STATE.BREATHER) bm.TriggerSafeDeSpawn();
                         bm.PlayerLeftDeadDrop();
-                        return EnemyManager.State + ",kills " + ThreatGuards.HostKills;
+                        return GameCompat.EnemyState + ",kills " + ThreatGuards.HostKills;
                     default:
                         report.Add("host_command_known", false, cmd);
                         return null;

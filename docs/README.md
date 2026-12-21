@@ -1,6 +1,7 @@
 # Docs
 
 - `plan.md`: architecture and the build plan, chunk by chunk.
+- `plus-plan.md`: the plan for sharing WTTG2+'s content between the players, the director's new cards and the new console.
 - `decisions.md`: every design decision with its reason (the `R<number>` entries quoted in code comments).
 - `playtests.md`: automatic smoke results per version and the human test checklists per mode.
 - `building-survey.md`: what the game world contains, measured in the running game, for the operator cameras.
