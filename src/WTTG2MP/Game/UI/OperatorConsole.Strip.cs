@@ -38,8 +38,8 @@ namespace WTTG2MP.Game.UI
                 int slot = k;
                 UiRect r = l.Thumb(k);
                 var v = new ThumbView();
-                v.Glow = Ui.Image(stripRoot, "Glow" + k, UiTheme.Glow(), UiTheme.C(Palette.Selected, 0.55f));
-                Ui.Place(v.Glow.rectTransform, r.X - 16f, r.Y - 16f, r.W + 32f, r.H + 32f);
+                v.Glow = Ui.Image(stripRoot, "Glow" + k, UiTheme.Outline(0, 2f), UiTheme.C(Palette.Selected, 0.55f));
+                Ui.Place(v.Glow.rectTransform, r.X - 4f, r.Y - 4f, r.W + 8f, r.H + 8f);
                 Image bg = Ui.Image(stripRoot, "Thumb" + k, UiTheme.Panel(4), new Color(0f, 0f, 0f, 0.9f), true);
                 v.Rt = Ui.Place(bg.rectTransform, r);
                 v.Feed = Ui.Raw(v.Rt, "Feed", null, Color.white);

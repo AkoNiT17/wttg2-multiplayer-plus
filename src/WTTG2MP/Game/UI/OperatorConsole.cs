@@ -319,8 +319,8 @@ namespace WTTG2MP.Game.UI
             bannerRt = Ui.Place(Ui.Rect(topLayer, "Banner"), l.Banner);
             bannerGroup = bannerRt.gameObject.AddComponent<CanvasGroup>();
             bannerGroup.blocksRaycasts = false;
-            bannerGlow = Ui.Image(bannerRt, "Glow", UiTheme.Glow(), UiTheme.C(Palette.Danger, 0.5f));
-            Ui.Fill(bannerGlow.rectTransform, -22f, -22f, -22f, -22f);
+            bannerGlow = Ui.Image(bannerRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.Danger, 0.5f));
+            Ui.Fill(bannerGlow.rectTransform, -4f, -4f, -4f, -4f);
             RectTransform bb = Ui.Glass(bannerRt, "Body", 8, false, UiColor.Hex("#2A0A0BE6"));
             Ui.Fill(bb);
             Image edge = Ui.Image(bb, "DangerEdge", UiTheme.Outline(8, 1.6f), UiTheme.C(Palette.Danger, 0.9f));
@@ -333,8 +333,8 @@ namespace WTTG2MP.Game.UI
             Ui.SetActive(bannerRt, false);
 
             killRt = Ui.Place(Ui.Rect(topLayer, "Kill"), l.KillBanner);
-            Image kg = Ui.Image(killRt, "Glow", UiTheme.Glow(), UiTheme.C(Palette.Danger, 0.6f));
-            Ui.Fill(kg.rectTransform, -26f, -26f, -26f, -26f);
+            Image kg = Ui.Image(killRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.Danger, 0.6f));
+            Ui.Fill(kg.rectTransform, -4f, -4f, -4f, -4f);
             RectTransform kb = Ui.Glass(killRt, "Body", 8, false, UiColor.Hex("#000000F0"));
             Ui.Fill(kb);
             Image ke = Ui.Image(kb, "Edge", UiTheme.Outline(8, 2f), UiTheme.C(Palette.Danger));

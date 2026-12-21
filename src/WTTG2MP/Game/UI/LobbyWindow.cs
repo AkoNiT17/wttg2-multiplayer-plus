@@ -24,7 +24,8 @@ namespace WTTG2MP.Game.UI
         const int TabSteam = 0;
         const int TabDirect = 1;
         const float WinW = 480f;
-        static readonly string[] ModeNames = { "Ghost test", "Operator (E)", "Guard (A)", "Director (B)", "Versus (D)" };
+        // Short on purpose: five tabs share the row next to the MODE label (about 74 units each).
+        static readonly string[] ModeNames = { "Ghost", "Operator", "Guard", "Director", "Versus" };
         static readonly ModeId[] Modes = { ModeId.GhostTest, ModeId.Operator, ModeId.Guard, ModeId.Director, ModeId.Versus };
 
         readonly MpConfig cfg;
@@ -201,7 +202,7 @@ namespace WTTG2MP.Game.UI
             nameField = flow.Manage(Ui.Input(b, "Name", EffectiveName, 24, false, "your name"));
             nameField.onValueChanged.AddListener(s => { if (string.IsNullOrEmpty(NameOverride)) playerName = s; });
             modeLabel = flow.Manage(Label(b, "MODE"));
-            modeTabs = new UTabBar(b, ModeNames, new UiIcon?[] { UiIcon.Person, UiIcon.Camera, UiIcon.Door, UiIcon.Skull, UiIcon.Monitor }, i =>
+            modeTabs = new UTabBar(b, ModeNames, null, i =>
             {
                 cfg.Mode.Value = Modes[i];
                 cfg.File.Save();
@@ -493,7 +494,7 @@ namespace WTTG2MP.Game.UI
                 if (!editable || Plugin.Instance.Args.Anomalies.HasValue)
                 {
                     Ui.Set(variantNote, !editable ? "Locked while your game runs: changes apply to the next New Game." : "The variant is set on the command line (-mp-anomalies).");
-                    flow.Row(variantNote, 18f, 4f);
+                    flow.Row(variantNote, Mathf.Max(18f, variantNote.preferredHeight), 4f);
                 }
                 if (s.On)
                 {
@@ -518,7 +519,7 @@ namespace WTTG2MP.Game.UI
             if (session.Active && session.Role == Role.Guest)
             {
                 Ui.Set(cheatsInfo, "The host's cheats: " + (Plugin.Instance.Cheats.Enabled ? "ON (" + (session.Mode == ModeId.Operator ? "the console's CHEATS tab" : cfg.CheatsKey.Value.ToString()) + ")" : "off"));
-                flow.Row(cheatsInfo, 18f, 6f);
+                flow.Row(cheatsInfo, Mathf.Max(18f, cheatsInfo.preferredHeight), 6f);
                 return;
             }
             bool hostLive = session.IsHosting && live;
@@ -529,7 +530,7 @@ namespace WTTG2MP.Game.UI
             if (modeB && session.Active)
             {
                 Ui.Set(cheatsInfo, "Mode B has no cheats (they would void the director or bypass the budget).");
-                flow.Row(cheatsInfo, 18f, 6f);
+                flow.Row(cheatsInfo, Mathf.Max(18f, cheatsInfo.preferredHeight), 6f);
                 return;
             }
             if (!session.Active)
@@ -540,7 +541,7 @@ namespace WTTG2MP.Game.UI
             if (hostLive)
             {
                 Ui.Set(cheatsInfo, "Cheats are locked while your game runs: the switch applies to the next New Game.");
-                flow.Row(cheatsInfo, 18f, 6f);
+                flow.Row(cheatsInfo, Mathf.Max(18f, cheatsInfo.preferredHeight), 6f);
             }
             else flow.Space(4f);
         }
@@ -554,7 +555,7 @@ namespace WTTG2MP.Game.UI
             if (session.Active && session.Role == Role.Guest)
             {
                 Ui.Set(micInfo, "The game's microphone check is off for you in this session (voice chat is safe).");
-                flow.Row(micInfo, 18f, 6f);
+                flow.Row(micInfo, Mathf.Max(18f, micInfo.preferredHeight), 6f);
                 return;
             }
             bool hostLive = session.IsHosting && GameBridge.Phase == GamePhase.Live;
@@ -564,7 +565,7 @@ namespace WTTG2MP.Game.UI
             if (hostLive)
             {
                 Ui.Set(micInfo, "Locked while your game runs: the switch applies to the next New Game.");
-                flow.Row(micInfo, 18f, 6f);
+                flow.Row(micInfo, Mathf.Max(18f, micInfo.preferredHeight), 6f);
             }
             else flow.Space(4f);
         }
@@ -649,9 +650,9 @@ namespace WTTG2MP.Game.UI
                 Ui.Set(versusThreats, "The game's own threats: " + s.GameThreatPercent + "% of single player");
                 versusThreatsLess.Interactable = editable && s.GameThreatPercent > 0;
                 versusThreatsMore.Interactable = editable && s.GameThreatPercent < 100;
-                flow.Row(versusThreats, 22f, 4f, w - 76f, 38f);
+                flow.Side(versusThreats.rectTransform, 0f, 22f, w - 80f);
                 flow.Side(versusThreatsLess.Rt, w - 72f, 22f, 30f);
-                flow.Side(versusThreatsMore.Rt, w - 36f, 22f, 30f);
+                flow.Row(versusThreatsMore.Rt, 22f, 6f, w - 36f, 30f);
                 Ui.Set(versusInfo, (editable ? "" : "Locked while your game runs: changes apply to the next New Game. ") + s.Describe() + ". Attack prices in DOS coins (F5 in the race): " + (s.Prices ?? new Core.Versus.VersusPrices()).Format().Replace(",", ", ") + ". More numbers: [Versus] in wttg2mp.cfg.");
                 flow.Row(versusInfo, Mathf.Max(18f, versusInfo.preferredHeight), 6f);
             }
@@ -706,7 +707,7 @@ namespace WTTG2MP.Game.UI
                     : cfg.Mode.Value == ModeId.Guard
                     ? "Hacker + Guard: the host is the hacker at the PC; the guest walks the building as the guard: doors, lights, the breaker, fetching boxes from the dead drop, motion sensors, the doll maker's marker, and a live feed of the hacker's PC. Threats can hunt the guard too (a dead guard watches the cameras, then respawns in the lobby). Both need WTTG2MP 0.12.1."
                     : "Both walk around the apartment; the guest's world mirrors the host's.");
-                flow.Row(modeText, cfg.Mode.Value == ModeId.GhostTest ? 18f : 48f, 6f);
+                flow.Row(modeText, Mathf.Max(18f, modeText.preferredHeight), 6f);
                 if (SteamLobby != null) SteamLobby.Mode = cfg.Mode.Value;
             }
             if (cfg.Mode.Value == ModeId.Operator && (!session.Active || session.Role == Role.Host))
@@ -787,7 +788,7 @@ namespace WTTG2MP.Game.UI
             {
                 Ui.Set(steamError, "Steam is not available: " + SteamGate.UnavailableReason + ".");
                 flow.Row(steamError, Mathf.Max(18f, steamError.preferredHeight), 4f);
-                flow.Row(steamHint, 18f, 4f);
+                flow.Row(steamHint, Mathf.Max(18f, steamHint.preferredHeight), 4f);
                 return;
             }
             Ui.Set(steamSignedIn, "Signed in to Steam as " + SteamGate.LocalName);

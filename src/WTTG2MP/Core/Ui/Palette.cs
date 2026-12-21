@@ -62,22 +62,25 @@ namespace WTTG2MP.Core.Ui
     }
 
     /// <summary>
-    /// The mod's colours: a dark-glass security dashboard with cyan accents, CRT/VHS whites and the alert colours. The
-    /// panels are translucent over the camera picture, so text colours are chosen (and unit-tested) to stay readable over
-    /// both a black and a white scene behind the glass.
+    /// The mod's colours, after the game's own computer OS: flat near-black surfaces, one orange accent, thin orange
+    /// window borders, no gradients; plus CRT/VHS whites and the alert colours. The panels are translucent over the
+    /// camera picture, so text colours are chosen (and unit-tested) to stay readable over both a black and a white scene
+    /// behind them.
     /// </summary>
     public static class Palette
     {
-        public static readonly UiColor Glass = UiColor.Hex("#081018D9");       // panel body
-        public static readonly UiColor GlassDeep = UiColor.Hex("#05090EEB");   // headers, inputs, the lobby window
-        public static readonly UiColor GlassLight = UiColor.Hex("#16283580");  // rows, hovered rows
-        public static readonly UiColor Edge = UiColor.Hex("#36D6F566");        // panel outline
-        public static readonly UiColor Accent = UiColor.Hex("#36D6F5");        // cyan
-        public static readonly UiColor AccentDim = UiColor.Hex("#1B6F83");
-        public static readonly UiColor Text = UiColor.Hex("#E6F1F5");
-        public static readonly UiColor TextDim = UiColor.Hex("#9DB3BF");
-        public static readonly UiColor TextFaint = UiColor.Hex("#7D919E");
-        public static readonly UiColor TextOnAccent = UiColor.Hex("#04161C"); // text on a solid Accent face (the selected deck row)
+        public static readonly UiColor Glass = UiColor.Hex("#161616EB");       // panel body
+        public static readonly UiColor GlassDeep = UiColor.Hex("#0E0E0EF2");   // headers, inputs, the lobby window
+        public static readonly UiColor GlassLight = UiColor.Hex("#2C2C2C99");  // rows, hovered rows
+        public static readonly UiColor Edge = UiColor.Hex("#D16A2FB3");        // panel outline (the game's orange window border)
+        public static readonly UiColor Hairline = UiColor.Hex("#FFFFFF26");    // button, field and meter outlines, header rules
+        public static readonly UiColor Chrome = UiColor.Hex("#D16A2F");        // the game's window buttons (minimise, close)
+        public static readonly UiColor Accent = UiColor.Hex("#F0843C");        // orange, a little lighter than Chrome to read as text
+        public static readonly UiColor AccentDim = UiColor.Hex("#8A4A22");
+        public static readonly UiColor Text = UiColor.Hex("#EDEDED");
+        public static readonly UiColor TextDim = UiColor.Hex("#B8B8B8");
+        public static readonly UiColor TextFaint = UiColor.Hex("#8E8E8E");
+        public static readonly UiColor TextOnAccent = UiColor.Hex("#140A04"); // text on a solid Accent face (the selected deck row)
         public static readonly UiColor Danger = UiColor.Hex("#FF6B63");
         public static readonly UiColor Warn = UiColor.Hex("#FFB547");
         public static readonly UiColor Caution = UiColor.Hex("#FFE45C");
@@ -86,15 +89,15 @@ namespace WTTG2MP.Core.Ui
         public static readonly UiColor Rec = UiColor.Hex("#FF2E2E");
         public static readonly UiColor Osd = UiColor.Hex("#F4F1E6");           // VHS on-screen text
         public static readonly UiColor Shadow = UiColor.Hex("#000000B3");
-        public static readonly UiColor ButtonFace = UiColor.Hex("#12303ACC");
-        public static readonly UiColor ButtonDanger = UiColor.Hex("#4A1414D9");
-        public static readonly UiColor Disabled = UiColor.Hex("#2A3238B3");
+        public static readonly UiColor ButtonFace = UiColor.Hex("#2A2A2AF2");
+        public static readonly UiColor ButtonDanger = UiColor.Hex("#5A1C16F2");
+        public static readonly UiColor Disabled = UiColor.Hex("#2E2E2EB3");
         // An OS window (the lobby) is opaque: the game blends in linear colour space, where even 97 % of a dark colour lets
         // a bright scene show through as about 20 % grey (review ui M-2).
-        public static readonly UiColor Window = UiColor.Hex("#060B10FF");      // an OS window body
-        public static readonly UiColor WindowTitle = UiColor.Hex("#0F2633FF"); // the OS window title bar
-        public static readonly UiColor Backdrop = UiColor.Hex("#000000A0");
-        public static readonly UiColor Surround = UiColor.Hex("#030609F5");    // around the console's camera picture    // dims the console behind an open window
+        public static readonly UiColor Window = UiColor.Hex("#1A1A1AFF");      // an OS window body
+        public static readonly UiColor WindowTitle = UiColor.Hex("#151515FF"); // the OS window title bar
+        public static readonly UiColor Backdrop = UiColor.Hex("#000000A0");    // dims the console behind an open window
+        public static readonly UiColor Surround = UiColor.Hex("#0D0D0DF5");    // around the console's camera picture
         public static readonly UiColor Selected = UiColor.Hex("#FFD84A");       // the camera on the big screen
 
         /// <summary>The trace countdown by urgency (PcCountdown.Level): calm, 60 s, 30 s, 10 s.</summary>
@@ -109,12 +112,12 @@ namespace WTTG2MP.Core.Ui
             }
         }
 
-        /// <summary>The map marker colour of each kind (the hacker cyan, threats in their own warm colours).</summary>
+        /// <summary>The map marker colour of each kind (the hacker cyan, so it never reads as a warm threat colour).</summary>
         public static UiColor Marker(MarkerKind k)
         {
             switch (k)
             {
-                case MarkerKind.Hacker: return Accent;
+                case MarkerKind.Hacker: return UiColor.Hex("#36D6F5");
                 case MarkerKind.Sensor: return UiColor.Hex("#F2F2F2");
                 case MarkerKind.Hitman: return UiColor.Hex("#FF3B30");
                 case MarkerKind.Police: return UiColor.Hex("#5B86FF");

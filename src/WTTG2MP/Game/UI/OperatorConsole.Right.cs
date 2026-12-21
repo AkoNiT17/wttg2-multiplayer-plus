@@ -97,7 +97,7 @@ namespace WTTG2MP.Game.UI
             Ui.Header(afterLights, "Event log", 0f, 162f, w, UiIcon.Clock);
             logContent = Ui.Scroll(afterLights, "Log", out logScroll);
             // A short fade at the bottom edge: the half line the scroll view cuts reads as "more below", not as a bug.
-            logFade = Ui.Raw(afterLights, "LogFade", UiTheme.Shine, UiTheme.C(Palette.Glass, 0.95f));
+            logFade = Ui.Raw(afterLights, "LogFade", UiTheme.Fade, UiTheme.C(Palette.Glass, 0.95f));
             logFade.uvRect = new Rect(0f, 1f, 1f, -1f); // the shine upside down: clear at the top, the panel colour at the bottom
             // The console's one key-hint row, on the glass where it stays readable (the strip's copy on the raw picture is gone).
             footer = Ui.Text(rightRoot, "Footer", (op.Anomalies.On ? "1-9 cam  PgUp/Dn  M map/PC  R report  Tab ref  " : op.DirectorView ? "1-9 cam  PgUp/Dn  M map/PC  Q-P card  Bksp trap  A auto  " : "1-9 cameras   PgUp/PgDn pages   M map/PC   ") + Plugin.Instance.Cfg.MenuKey.Value + " menu", 11, UiTheme.C(Palette.TextFaint), TextAnchor.MiddleCenter, FontRole.Mono);

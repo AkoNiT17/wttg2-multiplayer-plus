@@ -180,24 +180,22 @@ namespace WTTG2MP.Game.UI.Kit
             return s;
         }
 
-        /// <summary>A rounded panel, nine-sliced (radius in UI units).</summary>
+        /// <summary>
+        /// The corner radius every panel, button and outline is drawn with. The game's OS has square corners, so the
+        /// callers' radius is ignored (kept in the signatures so a rounder look is one change away).
+        /// </summary>
+        const int Corner = 0;
+
+        /// <summary>A flat panel, nine-sliced (square corners, see <see cref="Corner"/>).</summary>
         public static Sprite Panel(int radius)
         {
-            int size = Math.Max(8, radius * 2 + 4);
-            return Sliced("panel" + radius, ProcTex.RoundedPanel(size, radius), ProcTex.SliceBorder(radius));
+            return Sliced("panel" + Corner, ProcTex.RoundedPanel(8, Corner), ProcTex.SliceBorder(Corner));
         }
 
         /// <summary>The outline of <see cref="Panel"/>.</summary>
         public static Sprite Outline(int radius, float thickness)
         {
-            int size = Math.Max(8, radius * 2 + 4);
-            return Sliced("outline" + radius + "_" + thickness, ProcTex.RoundedOutline(size, radius, thickness), ProcTex.SliceBorder(radius));
-        }
-
-        /// <summary>A soft glow, nine-sliced, for selections and alerts.</summary>
-        public static Sprite Glow()
-        {
-            return Sliced("glow", ProcTex.Glow(64, 22f, 6f), 30);
+            return Sliced("outline" + Corner + "_" + thickness, ProcTex.RoundedOutline(8, Corner, thickness), Math.Max(ProcTex.SliceBorder(Corner), (int)Math.Ceiling(thickness) + 1));
         }
 
         /// <summary>A plain white square (nine-sliced, so it stretches to anything).</summary>
@@ -230,7 +228,7 @@ namespace WTTG2MP.Game.UI.Kit
             return s;
         }
 
-        static Texture2D scanlines, noise, vignette, shine;
+        static Texture2D scanlines, noise, vignette, fade;
 
         /// <summary>CRT scanlines, one period of 3 pixels, tiled (RawImage uvRect).</summary>
         public static Texture2D Scanlines { get { return scanlines ?? (scanlines = Tex(ProcTex.Scanlines(3, 1.2f), false, TextureWrapMode.Repeat, FilterMode.Bilinear)); } }
@@ -240,8 +238,8 @@ namespace WTTG2MP.Game.UI.Kit
 
         public static Texture2D Vignette { get { return vignette ?? (vignette = Tex(ProcTex.Vignette(128, 1f), false, TextureWrapMode.Clamp, FilterMode.Bilinear)); } }
 
-        /// <summary>A vertical light-to-clear gradient: the glass "shine" at the top of panels.</summary>
-        public static Texture2D Shine { get { return shine ?? (shine = Tex(ProcTex.VerticalGradient(32, 1f, 0f), false, TextureWrapMode.Clamp, FilterMode.Bilinear)); } }
+        /// <summary>A vertical opaque-to-clear ramp: fades the top of a scrolling log into its panel.</summary>
+        public static Texture2D Fade { get { return fade ?? (fade = Tex(ProcTex.VerticalGradient(32, 1f, 0f), false, TextureWrapMode.Clamp, FilterMode.Bilinear)); } }
 
         /// <summary>Grain as grey values (not alpha): black-to-white noise, opaque, tinted and faded by the RawImage colour.</summary>
         static Texture2D NoiseTex()

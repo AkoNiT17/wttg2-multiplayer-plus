@@ -195,8 +195,8 @@ namespace WTTG2MP.Game.UI
             pingRt = Ui.Rect(layer, "Ping");
             pingGroup = pingRt.gameObject.AddComponent<CanvasGroup>();
             pingGroup.blocksRaycasts = false;
-            pingGlow = Ui.Image(pingRt, "Glow", UiTheme.Glow(), UiTheme.C(Palette.Caution, 0.4f));
-            Ui.Fill(pingGlow.rectTransform, -24f, -24f, -24f, -24f);
+            pingGlow = Ui.Image(pingRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.Caution, 0.4f));
+            Ui.Fill(pingGlow.rectTransform, -4f, -4f, -4f, -4f);
             RectTransform body = Ui.Glass(pingRt, "Body", 10, false, UiColor.Hex("#1F1805EB"));
             Ui.Fill(body);
             Image edge = Ui.Image(body, "Edge", UiTheme.Outline(10, 2f), UiTheme.C(Palette.Caution));

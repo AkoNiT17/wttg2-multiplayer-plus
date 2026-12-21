@@ -100,15 +100,12 @@ namespace WTTG2MP.Game.UI.Kit
             return t;
         }
 
-        /// <summary>A dark-glass panel: translucent body, faint shine at the top and a cyan outline.</summary>
+        /// <summary>A panel like the game's OS windows: a flat dark body and a thin orange border.</summary>
         public static RectTransform Glass(Transform parent, string name, int radius = 10, bool raycast = true, UiColor? body = null)
         {
             Image bg = Image(parent, name, UiTheme.Panel(radius), UiTheme.C(body ?? Palette.Glass), raycast);
             RectTransform rt = bg.rectTransform;
-            RawImage shine = Raw(rt, "Shine", UiTheme.Shine, new Color(0.55f, 0.85f, 1f, 0.06f));
-            Fill(shine.rectTransform, 2f, 2f, 2f, 0f);
-            shine.rectTransform.anchorMin = new Vector2(0f, 0.72f);
-            Image edge = Image(rt, "Edge", UiTheme.Outline(radius, 1.4f), UiTheme.C(Palette.Edge));
+            Image edge = Image(rt, "Edge", UiTheme.Outline(radius, 1f), UiTheme.C(Palette.Edge));
             Fill(edge.rectTransform);
             return rt;
         }
@@ -134,7 +131,7 @@ namespace WTTG2MP.Game.UI.Kit
             t.fontStyle = FontStyle.Bold;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(t.rectTransform, tx, 0f, w - tx, 20f);
-            Image line = Image(row, "Line", UiTheme.White, UiTheme.C(Palette.Edge, 0.25f));
+            Image line = Image(row, "Line", UiTheme.White, UiTheme.C(Palette.Hairline));
             Place(line.rectTransform, tx + t.preferredWidth + 8f, 10f, Math.Max(0f, w - tx - t.preferredWidth - 8f), 1f);
             return t;
         }
@@ -161,7 +158,7 @@ namespace WTTG2MP.Game.UI.Kit
         public static InputField Input(Transform parent, string name, string value, int limit, bool password = false, string placeholder = null)
         {
             Image bg = Image(parent, name, UiTheme.Panel(5), UiTheme.C(Palette.GlassDeep), true);
-            Image edge = Image(bg.rectTransform, "Edge", UiTheme.Outline(5, 1f), UiTheme.C(Palette.Edge, 0.5f));
+            Image edge = Image(bg.rectTransform, "Edge", UiTheme.Outline(5, 1f), UiTheme.C(Palette.Hairline));
             Fill(edge.rectTransform);
             Text text = Text(bg.rectTransform, "Text", "", 14, UiTheme.C(Palette.Text));
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
