@@ -2883,7 +2883,8 @@ every console, the Assistant, the director's summary and the rival panel read). 
   fires once the hacker leaves it. Every other card is unchanged. The Blackout card's help names the restriction.
 - Game: `DirectorEngine.OnRuleOfThreeSite()` reads the existing host-side members (`TheCloud.curWebsiteDef`, the browser
   window's `Window` and `IAmMinned`, as the operator's PC intel already does). The site counts only while the browser window
-  is open and not minimized; closing the browser, minimizing it or navigating to another page lifts the refusal at once.
+  is open; minimizing it does not lift the refusal (the owner's follow-up: the hacker is still on the site). Closing the
+  browser or navigating to another page lifts the refusal at once.
   Mode B and mode D use the same `DirectorRun`, so the rival's Blackout in Rival.exe is refused too. No new hook target
   (the fields are already in `HookTargets` for PC intel).
 - Wire: protocol 1.16 (the new reason value is sent in `DirectorState` card lines; an older director or versus guest

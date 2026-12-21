@@ -65,7 +65,6 @@ namespace WTTG2MP.Game.Modes.Director
         const double StateInterval = 0.25;
 
         static readonly AccessTools.FieldRef<TheCloud, WebSiteDefinition> CurrentSite = AccessTools.FieldRefAccess<TheCloud, WebSiteDefinition>("curWebsiteDef");
-        static readonly AccessTools.FieldRef<WindowBehaviour, bool> Minimized = AccessTools.FieldRefAccess<WindowBehaviour, bool>("IAmMinned");
 
         readonly HostToasts toasts;
         readonly Func<DirectorSettings> settings;
@@ -398,15 +397,16 @@ namespace WTTG2MP.Game.Modes.Director
         }
 
         /// <summary>
-        /// The hacker's browser is open (not minimized) on the site "The Rule Of Three" (owner request 21 Dec 2026): the game's
-        /// current site is that wiki page (<c>TheCloud.curWebsiteDef</c>, matched by title or document root). The director's
-        /// Blackout card is refused then; closing the browser or leaving the site lifts the refusal.
+        /// The hacker is on the site "The Rule Of Three" (owner request 21 Dec 2026): the browser window is open — minimized
+        /// counts too, the game keeps the page loaded (owner follow-up) — and the game's current site is that wiki page
+        /// (<c>TheCloud.curWebsiteDef</c>, matched by title or document root). The director's Blackout card is refused then;
+        /// closing the browser or leaving the site lifts the refusal.
         /// </summary>
         static bool OnRuleOfThreeSite()
         {
             TheCloud cloud = GameManager.TheCloud;
             AnnBehaviour ann = GameManager.BehaviourManager != null ? GameManager.BehaviourManager.AnnBehaviour : null;
-            if (cloud == null || ann == null || ann.Window == null || !ann.Window.activeSelf || Minimized(ann)) return false;
+            if (cloud == null || ann == null || ann.Window == null || !ann.Window.activeSelf) return false;
             return IsRuleOfThree(CurrentSite(cloud));
         }
 
