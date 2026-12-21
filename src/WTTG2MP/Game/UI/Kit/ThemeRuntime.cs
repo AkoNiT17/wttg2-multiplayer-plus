@@ -18,13 +18,17 @@ namespace WTTG2MP.Game.UI.Kit
     /// at startup and recolours every open mod screen when a colour is changed in the F8 menu's colour window.
     /// A graphic is recoloured by the slot it was made from (<see cref="ThemeTag"/>, set by <c>Ui.Track</c> whenever a
     /// graphic gets its colour), so screens that were already built change at once and everything built later reads the
-    /// current Palette. Shadows and text carets are matched by their colour. Built-in slot colours are distinct (and none
-    /// is pure white or pure black), and <see cref="ApplyHex"/> refuses a colour another slot uses, so a colour has one owner.
+    /// current Palette. Shadows and text carets are matched by their colour. A colour is matched exactly first (red, green,
+    /// blue and alpha: Edge and Chrome share their RGB but not their alpha, and so do Shadow and Backdrop); only a colour
+    /// with another alpha falls back to red, green and blue, and pure white and pure black never do (they are the colour
+    /// of untinted icons, feeds, rings and overlays, while Hairline and Shadow are translucent). <see cref="ApplyHex"/>
+    /// refuses a colour another slot uses, except that a slot may always return to its own default.
     /// </summary>
     internal static class ThemeRuntime
     {
         static bool inited;
         static readonly Dictionary<string, UiColor> shown = new Dictionary<string, UiColor>();
+        static readonly Dictionary<int, int> byRgba = new Dictionary<int, int>();
         static readonly Dictionary<int, int> byRgb = new Dictionary<int, int>();
 
         /// <summary>Applies the saved [Theme] overrides to Palette and builds the colour index. Call once at startup, before any UI is built.</summary>
@@ -57,12 +61,17 @@ namespace WTTG2MP.Game.UI.Kit
 
         static void RebuildIndex()
         {
+            byRgba.Clear();
             byRgb.Clear();
             for (int i = 0; i < Palette.Slots.Count; i++)
             {
                 UiColor c = Palette.Slots[i].Value;
-                int key = Pack(new Color(c.R, c.G, c.B, 1f));
-                if (!byRgb.ContainsKey(key)) byRgb[key] = i;
+                Color cc = new Color(c.R, c.G, c.B, c.A);
+                int rgb = Pack(cc);
+                int rgba = (rgb << 8) | Mathf.Clamp(Mathf.RoundToInt(c.A * 255f), 0, 255);
+                if (!byRgba.ContainsKey(rgba)) byRgba[rgba] = i;
+                // pure white and pure black belong to untinted icons, feeds, rings and overlays: no fallback for them
+                if (rgb != 0xFFFFFF && rgb != 0x000000 && !byRgb.ContainsKey(rgb)) byRgb[rgb] = i;
             }
         }
 
@@ -74,10 +83,19 @@ namespace WTTG2MP.Game.UI.Kit
             return (r << 16) | (g << 8) | b;
         }
 
-        /// <summary>The slot a colour belongs to (red, green and blue; alpha is ignored), -1 for none.</summary>
+        static int PackRgba(Color c)
+        {
+            return (Pack(c) << 8) | Mathf.Clamp(Mathf.RoundToInt(c.a * 255f), 0, 255);
+        }
+
+        /// <summary>
+        /// The slot a colour belongs to: an exact red/green/blue/alpha match first, then (for another alpha of a palette
+        /// colour) red, green and blue alone; -1 for none and always for pure white or pure black.
+        /// </summary>
         public static int IndexOf(Color c)
         {
             int i;
+            if (byRgba.TryGetValue(PackRgba(c), out i)) return i;
             return byRgb.TryGetValue(Pack(c), out i) ? i : -1;
         }
 
@@ -109,7 +127,8 @@ namespace WTTG2MP.Game.UI.Kit
                 return false;
             }
             int idx = Palette.Slots.IndexOf(slot);
-            for (int i = 0; i < Palette.Slots.Count; i++)
+            bool ownDefault = rgb.SameRgb(slot.Default); // a slot may always go back to its own default, even if another default shares it
+            for (int i = 0; i < Palette.Slots.Count && !ownDefault; i++)
             {
                 if (i == idx) continue;
                 PaletteSlot other = Palette.Slots[i];

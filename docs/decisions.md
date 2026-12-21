@@ -2928,3 +2928,20 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - Tests: defaults count 27, Stairs page 6, every built floor on the Stairs page has exactly one camera, Stairs floor 8 is
   the same place as Main's Stairwell, the 26-camera file is recognised for the upgrade. Built and unit-tested; the clone
   has not been looked at in the game yet.
+
+### R152. The default interface colours are main's again (owner request 21 Dec 2026)
+- The owner asked to set the interface colours back to what they were in main before the theme changes: only the colours.
+  The default values of `Palette` are main's palette again: `Glass` #161616EB, `GlassDeep` #0E0E0EF2, `GlassLight`
+  #2C2C2C99, `Edge` #D16A2FB3, `Hairline` #FFFFFF26, `Chrome` #D16A2F, `Accent` #F0843C, `AccentDim` #8A4A22,
+  `TextOnAccent` #140A04, `Shadow` #000000B3, `ButtonFace` #2A2A2AF2, `ButtonDanger` #5A1C16F2, `Disabled`
+  #2E2E2EB3, `Window` #1A1A1AFF, `WindowTitle` #151515FF, `Backdrop` #000000A0, `Surround` #0D0D0DF5 (text, alert,
+  marker and area colours were never changed). The F8 colour settings, the Settings window, the stairwell cameras and the
+  map fix stay: only the default colours moved, so the user can still pick the green theme in the window and it is saved
+  in [Theme].
+- Because main's palette shares colours (Edge and Chrome are both #D16A2F, Shadow and Backdrop are both black, Hairline is
+  white and Shadow black while pure white and black belong to untinted icons, feeds, rings and overlays), the theme
+  runtime now matches a graphic's colour by red, green, blue and alpha first and falls back to red, green and blue only
+  for colours that are not pure white or black (the one custom alpha, Edge at 25 %, still belongs to Edge). A slot may
+  always return to its own default even when another default shares its colour.
+- Tests: `ThemeTests` assert every slot's RGBA default is unique, the default values above are main's, and the contrast
+  tests still pass with main's palette. Built and unit-tested; deployed for the owner.

@@ -148,28 +148,32 @@ namespace WTTG2MP.Core.Ui
     }
 
     /// <summary>
-    /// The mod's colours, after a hacker terminal: flat near-black, slightly green-tinted surfaces, one green accent,
-    /// thin green window borders, no gradients; plus CRT/VHS whites and the alert colours. The panels are translucent over the
+    /// The mod's colours, after the game's own computer OS: flat near-black surfaces, one orange accent, thin orange
+    /// window borders, no gradients; plus CRT/VHS whites and the alert colours. The panels are translucent over the
     /// camera picture, so text colours are chosen (and unit-tested) to stay readable over both a black and a white scene
     /// behind them.
     /// Every colour is a public static field that <see cref="Slots"/> can read and change: the F8 menu's colour settings
-    /// override them and save the choices in wttg2mp.cfg [Theme]. Built-in red, green and blue values are all different,
-    /// so an open screen can be recoloured by matching the old colour of a slot.
+    /// override them and save the choices in wttg2mp.cfg [Theme]. Built-in RGBA values are all different (Edge and Chrome
+    /// share their red, green and blue but not their alpha, as do Shadow and Backdrop), which is what the game side uses to
+    /// recolour an open screen.
     /// </summary>
     public static class Palette
     {
-        public static UiColor Glass = UiColor.Hex("#040906F5");       // panel body (near-black, faint green tint)
-        public static UiColor GlassDeep = UiColor.Hex("#020503FA");   // headers, inputs, inactive tabs, tooltips
-        public static UiColor GlassLight = UiColor.Hex("#0E191399");  // rows, hovered rows
-        public static UiColor Edge = UiColor.Hex("#3BD873B3");        // panel outline (the mod's green window border)
-        public static UiColor Hairline = UiColor.Hex("#F1F5F226");    // button, field and meter outlines, header rules
-        public static UiColor Chrome = UiColor.Hex("#35D46C");        // the OS window buttons (minimise, close)
-        public static UiColor Accent = UiColor.Hex("#4DFF88");        // bright green: titles, icons, the selected tab
-        public static UiColor AccentDim = UiColor.Hex("#1D7440");     // subtle accent faces (armed traps, switches)
+        // The default colours are those of main before the green theme (owner request 21 Dec 2026, R152): the game's orange
+        // accent on flat near-black surfaces. Only the defaults are restored; the settings window still lets every colour
+        // be changed and saved in [Theme].
+        public static UiColor Glass = UiColor.Hex("#161616EB");       // panel body
+        public static UiColor GlassDeep = UiColor.Hex("#0E0E0EF2");   // headers, inputs, the lobby window
+        public static UiColor GlassLight = UiColor.Hex("#2C2C2C99");  // rows, hovered rows
+        public static UiColor Edge = UiColor.Hex("#D16A2FB3");        // panel outline (the game's orange window border)
+        public static UiColor Hairline = UiColor.Hex("#FFFFFF26");    // button, field and meter outlines, header rules
+        public static UiColor Chrome = UiColor.Hex("#D16A2F");        // the game's window buttons (minimise, close)
+        public static UiColor Accent = UiColor.Hex("#F0843C");        // orange, a little lighter than Chrome to read as text
+        public static UiColor AccentDim = UiColor.Hex("#8A4A22");
         public static UiColor Text = UiColor.Hex("#EDEDED");
         public static UiColor TextDim = UiColor.Hex("#B8B8B8");
         public static UiColor TextFaint = UiColor.Hex("#8E8E8E");
-        public static UiColor TextOnAccent = UiColor.Hex("#04140A"); // text on a solid Accent face (the selected deck row)
+        public static UiColor TextOnAccent = UiColor.Hex("#140A04"); // text on a solid Accent face (the selected deck row)
         public static UiColor Danger = UiColor.Hex("#FF6B63");
         public static UiColor Warn = UiColor.Hex("#FFB547");
         public static UiColor Caution = UiColor.Hex("#FFE45C");
@@ -177,16 +181,16 @@ namespace WTTG2MP.Core.Ui
         public static UiColor Infrared = UiColor.Hex("#7CFF8A");
         public static UiColor Rec = UiColor.Hex("#FF2E2E");
         public static UiColor Osd = UiColor.Hex("#F4F1E6");           // VHS on-screen text
-        public static UiColor Shadow = UiColor.Hex("#010101B3");
-        public static UiColor ButtonFace = UiColor.Hex("#0A1410F5");
-        public static UiColor ButtonDanger = UiColor.Hex("#2C0D0AF2");
-        public static UiColor Disabled = UiColor.Hex("#0A1310B3");
+        public static UiColor Shadow = UiColor.Hex("#000000B3");
+        public static UiColor ButtonFace = UiColor.Hex("#2A2A2AF2");
+        public static UiColor ButtonDanger = UiColor.Hex("#5A1C16F2");
+        public static UiColor Disabled = UiColor.Hex("#2E2E2EB3");
         // An OS window (the lobby) is opaque: the game blends in linear colour space, where even 97 % of a dark colour lets
         // a bright scene show through as about 20 % grey (review ui M-2).
-        public static UiColor Window = UiColor.Hex("#020604FF");      // an OS window body (near-black, faint green tint)
-        public static UiColor WindowTitle = UiColor.Hex("#010302FF"); // the OS window title bar
-        public static UiColor Backdrop = UiColor.Hex("#020202A0");    // dims the console behind an open window
-        public static UiColor Surround = UiColor.Hex("#000100FA");    // around the console's camera picture
+        public static UiColor Window = UiColor.Hex("#1A1A1AFF");      // an OS window body
+        public static UiColor WindowTitle = UiColor.Hex("#151515FF"); // the OS window title bar
+        public static UiColor Backdrop = UiColor.Hex("#000000A0");    // dims the console behind an open window
+        public static UiColor Surround = UiColor.Hex("#0D0D0DF5");    // around the console's camera picture
         public static UiColor Selected = UiColor.Hex("#FFD84A");       // the camera on the big screen
 
         // The settings groups (headings in the F8 menu's colour window).

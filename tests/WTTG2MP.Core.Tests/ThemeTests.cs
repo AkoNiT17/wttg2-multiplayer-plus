@@ -18,7 +18,7 @@ namespace WTTG2MP.Core.Tests
         public void Every_slot_has_a_unique_key_and_a_distinct_built_in_colour()
         {
             var keys = new HashSet<string>();
-            var rgb = new HashSet<int>();
+            var rgba = new HashSet<int>();
             var groups = new HashSet<string>
             {
                 Palette.GroupAccent, Palette.GroupSurfaces, Palette.GroupButtons, Palette.GroupText,
@@ -32,14 +32,40 @@ namespace WTTG2MP.Core.Tests
                 Assert.False(string.IsNullOrEmpty(s.Name));
                 Assert.False(string.IsNullOrEmpty(s.Hint));
                 Assert.Equal(s.Default.RgbaHex(), s.Value.RgbaHex()); // at load the Palette fields hold their defaults
-                int packed = Pack(s.Value);
-                Assert.True(rgb.Add(packed), s.Key + " shares its colour " + s.Hex + " with another slot");
-                // pure white and pure black are left for untinted icons, feeds, rings and overlays
-                Assert.NotEqual(0xFFFFFF, packed);
-                Assert.NotEqual(0x000000, packed);
+                Assert.True(rgba.Add(PackRgba(s.Value)), s.Key + " shares its RGBA colour " + s.Value.RgbaHex() + " with another slot");
                 Assert.Same(s, Palette.FindSlot(s.Key));
             }
             Assert.Null(Palette.FindSlot("NoSuchColour"));
+        }
+
+        [Fact]
+        public void Default_colours_are_the_main_palette_before_the_green_theme()
+        {
+            // R152: only the colours went back to main; the settings window and every other feature stay
+            Assert.Equal("#161616EB", Palette.Glass.RgbaHex());
+            Assert.Equal("#0E0E0EF2", Palette.GlassDeep.RgbaHex());
+            Assert.Equal("#2C2C2C99", Palette.GlassLight.RgbaHex());
+            Assert.Equal("#D16A2FB3", Palette.Edge.RgbaHex());
+            Assert.Equal("#FFFFFF26", Palette.Hairline.RgbaHex());
+            Assert.Equal("#D16A2FFF", Palette.Chrome.RgbaHex());
+            Assert.Equal("#F0843CFF", Palette.Accent.RgbaHex());
+            Assert.Equal("#8A4A22FF", Palette.AccentDim.RgbaHex());
+            Assert.Equal("#140A04FF", Palette.TextOnAccent.RgbaHex());
+            Assert.Equal("#000000B3", Palette.Shadow.RgbaHex());
+            Assert.Equal("#2A2A2AF2", Palette.ButtonFace.RgbaHex());
+            Assert.Equal("#5A1C16F2", Palette.ButtonDanger.RgbaHex());
+            Assert.Equal("#2E2E2EB3", Palette.Disabled.RgbaHex());
+            Assert.Equal("#1A1A1AFF", Palette.Window.RgbaHex());
+            Assert.Equal("#151515FF", Palette.WindowTitle.RgbaHex());
+            Assert.Equal("#000000A0", Palette.Backdrop.RgbaHex());
+            Assert.Equal("#0D0D0DF5", Palette.Surround.RgbaHex());
+            // shared red/green/blue but different alpha: how the game side tells the slots apart
+            Assert.True(Palette.Edge.SameRgb(Palette.Chrome));
+            Assert.NotEqual(Palette.Edge.RgbaHex(), Palette.Chrome.RgbaHex());
+            Assert.True(Palette.Shadow.SameRgb(Palette.Backdrop));
+            Assert.NotEqual(Palette.Shadow.RgbaHex(), Palette.Backdrop.RgbaHex());
+            // contrast of the restored main palette (the unit tests of UiTests check the same defaults)
+            Assert.True(UiColor.Contrast(Palette.TextOnAccent, Palette.Accent) >= 7f);
         }
 
         [Fact]
@@ -87,8 +113,8 @@ namespace WTTG2MP.Core.Tests
             Assert.False(UiColor.TryParseRgb("", out c));
             Assert.False(UiColor.TryParseRgb(null, out c));
             Assert.False(UiColor.TryParseRgb("#4DFF8", out c));
-            Assert.Equal("#040906", Palette.Glass.RgbHex());
-            Assert.Equal("#040906F5", Palette.Glass.RgbaHex());
+            Assert.Equal("#161616", Palette.Glass.RgbHex());
+            Assert.Equal("#161616EB", Palette.Glass.RgbaHex());
         }
 
         [Fact]
@@ -115,12 +141,13 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal(before.RgbaHex(), Palette.Marker(MarkerKind.Hacker).RgbaHex());
         }
 
-        static int Pack(UiColor c)
+        static int PackRgba(UiColor c)
         {
             int r = (int)Math.Round(Math.Max(0f, Math.Min(1f, c.R)) * 255f);
             int g = (int)Math.Round(Math.Max(0f, Math.Min(1f, c.G)) * 255f);
             int b = (int)Math.Round(Math.Max(0f, Math.Min(1f, c.B)) * 255f);
-            return (r << 16) | (g << 8) | b;
+            int a = (int)Math.Round(Math.Max(0f, Math.Min(1f, c.A)) * 255f);
+            return (r << 24) | (g << 16) | (b << 8) | a;
         }
     }
 }
