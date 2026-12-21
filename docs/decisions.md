@@ -2879,3 +2879,26 @@ every console, the Assistant, the director's summary and the rival panel read). 
   #0A1310B3, `Surround` #040806F5 -> #010302FA.
 - Contrast tests still pass with wide margins (text on glass over a bright scene 5.7:1 at the faintest, accent on glass
   14.3:1, dark text on the accent face 14.4:1).
+
+## Interface colours in the F8 menu (21 Dec 2026)
+
+### R149. A settings button in the F8 menu to change every interface colour (owner request 21 Dec 2026)
+- The F8 lobby has a new button "Settings: colours" (next to "Web Assistant"); it opens a separate OS window, "Settings.exe",
+  beside the lobby, shown while the lobby is visible. It lists every colour of `Palette` in three columns with a
+  swatch and a "#RRGGBB" field, grouped as ACCENT & LINES, SURFACES, BUTTONS & OVERLAYS, TEXT, ALERTS, MAP MARKERS and
+  MAP AREAS. The map marker and area colours are now slots too (`Palette.Marker` and `Palette.Area` read them), so all
+  40 colours can be changed. A valid value applies to every open screen at once and is saved in wttg2mp.cfg [Theme];
+  an empty field and "Reset all colours" restore the built-in default. A colour equal to the default is saved as empty,
+  so future default changes still reach it.
+- Core: `Palette` fields are mutable and `Palette.Slots` lists the 40 `PaletteSlot`s (key, group, name, hint,
+  default, read/write of the field). A slot keeps its built-in alpha; only red, green and blue are chosen. Built-in
+  red/green/blue values are all distinct and none is pure white or pure black (pure white and black are used for untinted
+  icons, feeds, rings and overlays): `Hairline` #FFFFFF26 -> #F1F5F226, `Shadow` #000000B3 -> #010101B3, `Backdrop`
+  #000000A0 -> #020202A0, `Chrome` #3BD873 -> #35D46C and `Surround` #010302FA -> #000100FA were nudged for that.
+- Game: `Kit/ThemeRuntime` applies the [Theme] entries once at startup before any UI is built. Every graphic made by
+  `Ui.Image`, `Ui.Raw` or `Ui.Text` (and every `Ui.Tint`) remembers its slot in a `ThemeTag` component. Changing a
+  slot recolours all tagged graphics of every open layer (and the ghosts' world-space name tags) at once, preserving each
+  graphic's own alpha; text shadows and input-field carets are matched by their colour. `ApplyHex` refuses a colour
+  another slot already uses, so a colour has one owner. Screens built later read the current Palette.
+- Tests: `ThemeTests` (40 unique keys and distinct built-in colours, none pure white or black, set/reset keeping alpha,
+  hex parsing, markers and areas follow their slots). Built and unit-tested; not yet run in the game.

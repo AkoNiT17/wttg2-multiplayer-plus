@@ -56,6 +56,7 @@ namespace WTTG2MP.Game.UI.Kit
             img.sprite = sprite;
             img.type = sprite != null && sprite.border != Vector4.zero ? UnityEngine.UI.Image.Type.Sliced : UnityEngine.UI.Image.Type.Simple;
             img.color = color;
+            ThemeRuntime.Track(img, color);
             img.raycastTarget = raycast;
             return img;
         }
@@ -73,6 +74,7 @@ namespace WTTG2MP.Game.UI.Kit
             var raw = rt.gameObject.AddComponent<RawImage>();
             raw.texture = tex;
             raw.color = color;
+            ThemeRuntime.Track(raw, color);
             raw.raycastTarget = false;
             return raw;
         }
@@ -84,6 +86,7 @@ namespace WTTG2MP.Game.UI.Kit
             UiTheme.Track(t, role);
             t.fontSize = TextSize.Floor(size, role == FontRole.Mono || role == FontRole.Osd);
             t.color = color;
+            ThemeRuntime.Track(t, color);
             t.alignment = align;
             t.text = text ?? "";
             t.raycastTarget = false;
@@ -256,7 +259,9 @@ namespace WTTG2MP.Game.UI.Kit
 
         public static void Tint(Graphic g, Color c)
         {
-            if (g != null && g.color != c) g.color = c;
+            if (g == null || g.color == c) return;
+            g.color = c;
+            ThemeRuntime.Track(g, c);
         }
     }
 }

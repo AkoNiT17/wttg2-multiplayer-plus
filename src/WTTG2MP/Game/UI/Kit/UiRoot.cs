@@ -37,6 +37,9 @@ namespace WTTG2MP.Game.UI.Kit
             return instance;
         }
 
+        /// <summary>The overlay canvas root when it was already built (null before the first screen), without building it.</summary>
+        public static GameObject Existing { get { return instance != null && instance.root != null ? instance.root : null; } }
+
         public Canvas Canvas { get { return canvas; } }
         public RectTransform Rect { get { return rect; } }
         /// <summary>Canvas units to screen pixels.</summary>

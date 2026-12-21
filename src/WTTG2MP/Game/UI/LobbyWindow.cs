@@ -50,6 +50,7 @@ namespace WTTG2MP.Game.UI
             hostPassword = cfg.HostPassword.Value;
             joinAddress = cfg.JoinAddress.Value;
             joinPassword = cfg.JoinPassword.Value;
+            themeWin = new ThemeWindow(cfg);
         }
 
         /// <summary>The Steam lobby (host/invite/join through Steam).</summary>
@@ -149,7 +150,9 @@ namespace WTTG2MP.Game.UI
         UButton hostButton, joinButton;
         // Status
         Text statusHeader, status, phase, peer, error, guard;
-        UButton stopButton, leaveButton, closeButton, assistantButton;
+        UButton stopButton, leaveButton, closeButton, assistantButton, settingsButton;
+        // The interface colour settings (a window of its own beside the lobby, opened by the Settings button)
+        readonly ThemeWindow themeWin;
         float nextRefresh;
 
         sealed class FriendRow
@@ -167,6 +170,7 @@ namespace WTTG2MP.Game.UI
             if (!vis)
             {
                 if (layer != null && layer.gameObject.activeSelf) layer.gameObject.SetActive(false);
+                themeWin.Hide();
                 return;
             }
             if (win == null) Build();
@@ -179,6 +183,7 @@ namespace WTTG2MP.Game.UI
             // Fade and a short slide in when shown.
             float k = UiMotion.EaseOutCubic((Time.unscaledTime - shownAt) / 0.25f);
             group.alpha = k;
+            themeWin.Tick(true);
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + 0.1f;
             Refresh();
@@ -388,8 +393,11 @@ namespace WTTG2MP.Game.UI
             flow.Manage(leaveButton.Rt);
             closeButton = Ui.Button(b, "Close menu", () => open = false, UiIcon.Close);
             flow.Manage(closeButton.Rt);
-            assistantButton = Ui.Button(b, "Web Assistant (fan tool; the panel is " + cfg.AssistantKey.Value + ")", cfg.OpenAssistant, UiIcon.Globe);
+            assistantButton = Ui.Button(b, "Web Assistant (fan tool; " + cfg.AssistantKey.Value + ")", cfg.OpenAssistant, UiIcon.Globe);
             flow.Manage(assistantButton.Rt);
+            settingsButton = Ui.Button(b, "Settings: colours", themeWin.Toggle, UiIcon.Gear);
+            settingsButton.Tip("Interface colours: change every colour of the mod (accents, backgrounds, borders, text, alerts, map) and see the change at once. Saved in wttg2mp.cfg [Theme].");
+            flow.Manage(settingsButton.Rt);
             if (tab < 0) tab = SteamLobby != null && SteamLobby.Available ? TabSteam : TabDirect;
             tabs.Show(tab);
         }
@@ -776,7 +784,10 @@ namespace WTTG2MP.Game.UI
             }
             if (Patches.SaveGuard.Blocked) flow.Row(guard, 18f, 2f);
             flow.Space(6f);
-            flow.Row(assistantButton.Rt, 26f, 4f);
+            float sw = 164f;
+            flow.Side(assistantButton.Rt, 0f, 26f, w - sw - 4f);
+            flow.Side(settingsButton.Rt, w - sw, 26f, sw);
+            flow.Space(30f);
             float bw = (w - 8f) / 3f;
             int n = 0;
             if (session.Active)
