@@ -325,7 +325,7 @@ namespace WTTG2MP.Core.Tests
             float fp = BuildingMapLayout.IconFootprint, eps = 0.01f;
             foreach (MapCameraIcon ic in icons)
             {
-                Assert.InRange(ic.U, fp * 0.5f, Map.Width - fp * 0.5f);
+                Assert.InRange(ic.U, BuildingMapLayout.LabelWidth + fp * 0.5f, Map.Width - fp * 0.5f);
                 Assert.InRange(ic.V, 0f, Map.Height);
                 Assert.Equal(ic.Camera, BuildingMapLayout.CameraAt(icons, ic.U, ic.V, 8f));
             }
@@ -350,7 +350,65 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal(desk.V, bath.V, 3);
             Assert.True(Math.Abs(desk.U - bath.U) >= BuildingMapLayout.IconFootprint - 0.01f, "desk " + desk.U + " bath " + bath.U);
             Assert.True(Math.Abs(desk.U - 182f) < 6f && Math.Abs(bath.U - 193.16f) < 6f, "each stays near its own spot, not pushed far aside");
-            Assert.InRange(main.U, 122.1f, 122.2f); // a lone camera keeps its projected spot
+            MapAreaBox apartment = Map.Boxes.Find(b => b.Area.Id == "apartment");
+            float half = BuildingMapLayout.IconFootprint * 0.5f;
+            Assert.InRange(main.U, apartment.Rect.X + half, apartment.Rect.Right - half);
+        }
+
+        [Theory]
+        [InlineData(15)]
+        [InlineData(25)]
+        public void Crowded_camera_rows_stay_on_the_map(int extra)
+        {
+            List<AnchorSpec> cams = CameraTable.Defaults();
+            AnchorSpec main = cams.Find(a => a.Name == "Main room");
+            for (int i = 0; i < extra; i++)
+                cams.Add(new AnchorSpec("Extra " + i, main.X, main.Y, main.Z, main.Pitch, main.Yaw, main.Fov, main.Floor, main.PowerOrBuilding, main.Page));
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            Assert.Equal(cams.Count, icons.Count);
+            float fp = BuildingMapLayout.IconFootprint;
+            foreach (MapCameraIcon ic in icons)
+            {
+                Assert.InRange(ic.U, BuildingMapLayout.LabelWidth + fp * 0.5f, Map.Width - fp * 0.5f);
+                Assert.InRange(ic.V, 0f, Map.Height);
+            }
+            MapCameraIcon moved = icons[cams.FindIndex(a => a.Name == "Main room")];
+            Assert.InRange(moved.U, BuildingMapLayout.LabelWidth + fp * 0.5f, Map.Width - fp * 0.5f);
+        }
+
+        [Fact]
+        public void Camera_icons_stay_inside_their_area_where_it_fits()
+        {
+            List<AnchorSpec> cams = CameraTable.Defaults();
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            float fp = BuildingMapLayout.IconFootprint, half = fp * 0.5f;
+            MapCameraIcon stair = icons[cams.FindIndex(a => a.Name == "Stairwell")];
+            Assert.InRange(stair.U, Map.Stairwell.X + half, Map.Stairwell.Right - half);
+            foreach (MapCameraIcon ic in icons)
+            {
+                AnchorSpec cam = cams[ic.Camera];
+                BuildingArea area = BuildingModel.AreaAt(cam.X, cam.Y, cam.Z);
+                if (area == null) continue;
+                MapAreaBox box = Map.Boxes.Find(b => b.Area.Id == area.Id);
+                if (box.Rect.W < fp) continue;
+                Assert.InRange(ic.U, Math.Max(BuildingMapLayout.LabelWidth + half, box.Rect.X + half),
+                    Math.Min(Map.Width - half, box.Rect.Right - half));
+            }
+        }
+
+        [Fact]
+        public void Camera_icons_tied_on_spot_are_ordered_by_camera()
+        {
+            const CameraPower B = CameraPower.Breaker;
+            var cams = new List<AnchorSpec>
+            {
+                new AnchorSpec("First", -8.6f, 41.8f, 3.0f, 12f, 125f, 80f, 8, B, CameraTable.PageMain),
+                new AnchorSpec("Second", -8.6f, 41.8f, 3.0f, 12f, 125f, 80f, 8, B, CameraTable.PageMain),
+            };
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            Assert.Equal(0, icons[0].Camera);
+            Assert.Equal(1, icons[1].Camera);
+            Assert.True(icons[0].U < icons[1].U, "camera 0 is placed left of camera 1 when their spots tie");
         }
     }
 
