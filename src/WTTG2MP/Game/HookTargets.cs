@@ -442,6 +442,10 @@ namespace WTTG2MP.Game
                 typeof(BrowserFixes), "HandleInputPostfix", "postfix"));
             l.Add(Field(typeof(ZenFulcrum.EmbeddedBrowser.Browser), "loadPending", "browser fix: no new navigation since the load event"));
             l.Add(Field(typeof(ZenFulcrum.EmbeddedBrowser.Browser), "browserId", "browser fix: the native browser a key-up goes to"));
+            // fix of the game's 50 Hz walking (Patches/SmoothWalk.cs)
+            l.Add(PatchBoth(typeof(moveableController), "FixedUpdate", "smooth walk: the camera before and after a movement step",
+                typeof(SmoothWalk), "StepPrefix", "StepPostfix"));
+            l.Add(Field(typeof(baseController), "MyCamera", "smooth walk: the camera drawn between two steps"));
             // 0.14.0: the Assistant panel reads the key cue, the cracked networks and the key list
             l.Add(Field(typeof(DesktopUI), "ANN_KEY_CUE", "assistant: the key cue lit up on a page"));
             l.Add(Property(typeof(InventoryManager), "OwnsKeyCue", "assistant: the hacker owns the key cue"));

@@ -2839,3 +2839,8 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - `Director.ShareScreen` (host, default on) switches it off. The hacker gets no sign that he is watched.
 - Smoke checks: `pc_screen_arrives`, `pc_screen_closes`. Core tests: `ScreenTilesTests`. Not yet run in the game.
 
+### R144. Walking is drawn at the full frame rate (owner report 21 Dec 2026)
+- The game moves the player and the head bob in `moveableController.FixedUpdate` (0.02 s, 50 Hz) and turns the view every frame, so walking
+  looked like 50 fps at 160. `Patches/SmoothWalk.cs` draws the main camera between the last two steps, in every mode.
+- Raising the physics rate was not chosen: it changes every other `FixedUpdate` and still beats against the frame rate. The camera is
+  shifted only from LateUpdate to the end of the frame, so game logic sees its own positions. Cost: the picture is up to 20 ms behind.

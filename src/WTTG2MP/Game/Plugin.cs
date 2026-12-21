@@ -193,6 +193,7 @@ namespace WTTG2MP.Game
             }
             if (Args.NoSave) MpLog.Info("-mp-nosave: this process never writes or deletes the save file");
             if (!string.IsNullOrEmpty(Args.Smoke)) Smoke = new SmokeRunner(this, Args.Smoke);
+            StartCoroutine(SmoothWalk.RestoreAfterFrames());
             MpLog.Info("loaded; config " + Cfg.ConfigPath + ", log " + MpLog.FilePath);
         }
 
@@ -250,6 +251,7 @@ namespace WTTG2MP.Game
             {
                 ActorsGuest.LateUpdate();
                 OperatorGuest.LateUpdate();
+                SmoothWalk.Apply();
             }
             catch (Exception e)
             {
