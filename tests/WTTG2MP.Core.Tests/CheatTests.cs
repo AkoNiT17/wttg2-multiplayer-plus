@@ -85,6 +85,8 @@ namespace WTTG2MP.Core.Tests
             var ms = new MemoryStream();
             new Director.DirectorSettings().Write(new BinaryWriter(ms));
             new Versus.VersusSettings().Write(new BinaryWriter(ms));
+            ms.Write(new byte[2], 0, 2); // the 1.15 difficulty and date events
+            new GameCapabilities().Write(new BinaryWriter(ms));
             return (int)ms.Length;
         }
 

@@ -66,12 +66,12 @@ namespace WTTG2MP.Game.Patches
         /// </summary>
         public static void PoliceAttackPrefix(out bool __state)
         {
-            __state = GameCompat.EnemyState == ENEMY_STATE.POILCE;
+            __state = GameCompat.HasEnemy(ENEMY_STATE.POILCE);
         }
 
         public static void PoliceAttackPostfix(bool __state)
         {
-            if (__state || GameCompat.EnemyState != ENEMY_STATE.POILCE) return;
+            if (__state || !GameCompat.HasEnemy(ENEMY_STATE.POILCE)) return;
             Add(ThreatKind.Police, ThreatPhase.Start);
             switch (StateManager.PlayerLocation)
             {
@@ -94,12 +94,12 @@ namespace WTTG2MP.Game.Patches
         /// <summary>BreatherManager.PlayerSpawnedToDeadDrop rolls; only a won roll sets the mutex (plan: "with state check").</summary>
         public static void BreatherRollPrefix(out bool __state)
         {
-            __state = GameCompat.EnemyState == ENEMY_STATE.BREATHER;
+            __state = GameCompat.HasEnemy(ENEMY_STATE.BREATHER);
         }
 
         public static void BreatherRollPostfix(bool __state)
         {
-            if (!__state && GameCompat.EnemyState == ENEMY_STATE.BREATHER) Add(ThreatKind.Breather, ThreatPhase.Start);
+            if (!__state && GameCompat.HasEnemy(ENEMY_STATE.BREATHER)) Add(ThreatKind.Breather, ThreatPhase.Start);
         }
 
         // Ends.

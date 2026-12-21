@@ -20,6 +20,7 @@ namespace WTTG2MP.Core.Protocol
             World.Write(w);
             w.Write(HasAvatar && Avatar != null);
             if (HasAvatar && Avatar != null) Avatar.Write(w);
+            w.Write(World.MoreEnemies); // protocol 1.15
         }
 
         public void Read(BinaryReader r)
@@ -32,6 +33,7 @@ namespace WTTG2MP.Core.Protocol
                 Avatar = new AvatarStateMsg();
                 Avatar.Read(r);
             }
+            if (r.BaseStream.Position < r.BaseStream.Length) World.MoreEnemies = EnemyMutexMsg.ReadMore(r, World.EnemyState);
         }
     }
 
@@ -127,16 +129,25 @@ namespace WTTG2MP.Core.Protocol
     public sealed class EnemyMutexMsg : IMessage
     {
         public byte State;
+        /// <summary>The enemies active besides <see cref="State"/> (protocol 1.15; 0 from an older host).</summary>
+        public uint More;
 
         public MsgType Type { get { return MsgType.EnemyMutex; } }
 
-        public void Write(BinaryWriter w) { w.Write(State); }
+        public void Write(BinaryWriter w)
+        {
+            w.Write(State);
+            w.Write(More);
+        }
 
         public void Read(BinaryReader r)
         {
             State = r.ReadByte();
             WorldState.CheckEnemyState(State);
+            More = r.BaseStream.Position < r.BaseStream.Length ? ReadMore(r, State) : 0;
         }
+
+        internal static uint ReadMore(BinaryReader r, byte first) { return EnemySet.Clean(r.ReadUInt32()) & ~EnemySet.Of(first); }
     }
 
     /// <summary>The host's StageManager.ThreatsNowActivated fired. Information only: the guest runs no threats.</summary>

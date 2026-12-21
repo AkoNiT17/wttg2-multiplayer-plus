@@ -45,9 +45,9 @@ namespace WTTG2MP.Game.UI
             if (layer == null)
             {
                 layer = UiRoot.Get().Layer("Debug", 40);
-                RectTransform box = Ui.Glass(layer, "Mirror", 6, false, Palette.GlassDeep);
+                RectTransform box = Ui.Glass(layer, "Mirror", 6, false, UiTheme.C(Palette.SlotGlassDeep));
                 Ui.Place(box, 12f, 56f, 620f, 236f);
-                text = Ui.Text(box, "Text", "", 12, UiTheme.C(Palette.Ok), TextAnchor.UpperLeft, FontRole.Mono);
+                text = Ui.Text(box, "Text", "", 12, UiTheme.C(Palette.SlotOk), TextAnchor.UpperLeft, FontRole.Mono);
                 Ui.Fill(text.rectTransform, 10f, 8f, 10f, 8f);
             }
             if (!layer.gameObject.activeSelf) layer.gameObject.SetActive(true);

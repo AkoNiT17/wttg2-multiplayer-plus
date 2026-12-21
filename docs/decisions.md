@@ -846,7 +846,7 @@ linear light, so a dark layer at 97 % alpha still lets a bright scene through as
 and title bar are therefore opaque, with a dim backdrop over the console; the translucent console panels stay (their
 look is intended), but the glitch bands and the grain are kept inside the camera view so they never sit under the
 panels' text and buttons. Map area names move to a free spot of their box or hide when a camera icon or a marker
-covers them. Long PC lines are cut with a measured "тАж", and the event log is a time column plus wrapping text.
+covers them. Long PC lines are cut with a measured "…", and the event log is a time column plus wrapping text.
 
 ## Operator + anomalies: design decisions (11 Oct 2026, planning)
 
@@ -1971,7 +1971,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   Knock sent, 1 point"); `auto mode ON` / `OFF` are events too (phases 12, 13). The summary gains `RobotCards` and `AutoSeconds`
   ("Robot director: 5 of the cards, auto mode on for 12:30"). The winner rule is unchanged (`ResultOf`).
 - **Both screens.** The director's console: the button shows `AUTO: ON/OFF` (blinking while on), the budget label ends with
-  `┬╖ ROBOT`, SEND reads `ROBOT PLAYS`, the answer line says the robot is playing. The hacker's screen (HostToasts): one small tag at
+  `· ROBOT`, SEND reads `ROBOT PLAYS`, the answer line says the robot is playing. The hacker's screen (HostToasts): one small tag at
   the top left, `ROBOT DIRECTOR IS PLAYING`; the deck, budget and traps stay on the director's screen as before.
 - **Wire**: protocol **1.10** (`RequiredGuestMinor(Director)` 10: an older director would meet the new event phases): `DirectorAuto`
   0x8A, `AutoOn` appended to the state (read only when present), `Robot` appended to the event, summary format 2 (robot fields at
@@ -2002,7 +2002,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   follows, without the hack and 1337 extras, and right after a load.
 - **Nothing the hacker could not know**: both are plain counts; no site is marked as holding a key, the visit log is unchanged, and
   the "found a key" log line now comes only with a real find. Every console with the HACKER'S PC panel (modes E, A, B: the operator
-  console in all three roles) shows `keys found 2/8 ┬╖ key sites visited 3/8` under the status row (tooltip explains both); the
+  console in all three roles) shows `keys found 2/8 · key sites visited 3/8` under the status row (tooltip explains both); the
   status row's key number and the guard's hacker feed show keys found (the feed adds the key sites). The director's summary
   "keys" is keys found too.
 - **Wire**: `PcState` format 2 appends `KeySites` (a format 1 state reads as 0 key sites; an older reader ignores the trailing
@@ -2058,7 +2058,7 @@ him, no direct kill, the "You feel watched..." cue. Switching it off gives contr
   ("Web Assistant (fan tool; the panel is F6)"). The window locks the player's controls and frees the cursor through `GameLock` like the
   cheat window, and closes when the world starts or ends or when a threat starts or ends (so its lock never outlives the state it
   was taken in). It is not locked for the Operator's console (the cursor is free there).
-- **Keys tab** (first priority): the keys of the world the hacker has really been shown, with number and hash value, "keys found n/8 ┬╖
+- **Keys tab** (first priority): the keys of the world the hacker has really been shown, with number and hash value, "keys found n/8 ·
   key sites visited m/8" and a copy button (`N - hash` per line, `GUIUtility.systemCopyBuffer`). It reuses the 0.13.3 `KeyTally` (R112); the
   hashes come from the game's key list (`TheCloud.keys`, key N at index N-1, as the key files and pages write them). Because the panel must
   also work in single player, `KeyWatch` no longer counts only for a host: it counts in every world of the process's own
@@ -2879,40 +2879,24 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - The director cannot draw tarot cards for the hacker. The hacker's own draws are shown to the director.
 - The new director console replaces the old one in the original game too: one console for both.
 
-## The mod's accent colour is green (21 Dec 2026)
-
-### R148. Green accent instead of the game's orange (owner request 21 Dec 2026)
-- The owner asked for the mod interface's main colour to be green rather than orange, in the whole mod. Only the shared
-  Ui.Palette accent colours changed; alert and threat colours (`Danger`, `Warn`, `Caution`, `Ok`, `Infrared`,
-  `Rec`) and the map markers are untouched.
-- `Accent` #F0843C -> #3FE07A (text and icons), `Edge` #D16A2FB3 -> #2FB35AB3 (panel and window outlines),
-  `Chrome` #D16A2F -> #2FB35A (window minimise/close buttons), `AccentDim` #8A4A22 -> #1F6B3A (subtle accent faces)
-  and `TextOnAccent` #140A04 -> #04140A (text on a solid accent face). A bright terminal "matrix" green, with the same
-  contrast roles: the unit tests for text on glass (4.5:1) and text on the accent face (7:1) still pass.
-- The orange 30 s countdown stays orange: it is `Palette.Warn`, an alert colour, not the accent.
-
-## Darker hacker-terminal surfaces (21 Dec 2026)
-
-### R149. Near-black, slightly green-tinted menu backgrounds (owner request 21 Dec 2026)
-- The owner asked for the menu backgrounds to be darker, in a hacker style. The surface colours of `Ui.Palette` were
-  darkened with a faint green tint; the accent, alert colours, text colours and map markers are unchanged.
-- `Window` #1A1A1AFF -> #070D0AFF and `WindowTitle` #151515FF -> #040806FF (OS windows such as the lobby and the
-  Assistant), `Glass` #161616EB -> #0A120EF0 (translucent panel body), `GlassDeep` #0E0E0EF2 -> #060D09F5 (headers,
-  inputs, inactive tabs, tooltips), `GlassLight` #2C2C2C99 -> #16231C99 (rows), `ButtonFace` #2A2A2AF2 -> #111C16F2,
-  `ButtonDanger` #5A1C16F2 -> #3D1410F2, `Disabled` #2E2E2EB3 -> #131C18B3 and `Surround` #0D0D0DF5 -> #040806F5.
-- The translucent panels are a little more opaque (`Glass` 92 % -> 94 %, `GlassDeep` 95 % -> 96 %) so the picture
-  behind a panel cannot wash the dark body grey. Windows stay fully opaque. Contrast improves on the old palette: the
-  unit tests for text on glass (4.5:1) and text on the accent face (7:1) pass with larger margins.
-
-### R151. Brighter green and even darker surfaces (owner request 21 Dec 2026)
-- The owner asked for the background to be darker still and the green brighter. `Accent` #3FE07A -> #4DFF88,
-  `Edge` #2FB35AB3 -> #3BD873B3, `Chrome` #2FB35A -> #3BD873, `AccentDim` #1F6B3A -> #1D7440.
-- Surfaces darkened again: `Window` #070D0AFF -> #020604FF, `WindowTitle` #040806FF -> #010302FF, `Glass`
-  #0A120EF0 -> #040906F5 (96 % opaque), `GlassDeep` #060D09F5 -> #020503FA (98 %), `GlassLight` #16231C99 ->
-  #0E191399, `ButtonFace` #111C16F2 -> #0A1410F5, `ButtonDanger` #3D1410F2 -> #2C0D0AF2, `Disabled` #131C18B3 ->
-  #0A1310B3, `Surround` #040806F5 -> #010302FA.
-- Contrast tests still pass with wide margins (text on glass over a bright scene 5.7:1 at the faintest, accent on glass
-  14.3:1, dark text on the accent face 14.4:1).
+### R148. Two players on WTTG2+, first step: P0 of `plus-plan.md` (21 Dec 2026, protocol 1.15)
+- **Enemies.** The enemy state may be any value up to 31, and the other active enemies follow as a bit set at the end of `EnemyMutex` and
+  `FullSnapshot`. The mirror holds exactly the host's set. The board and the threat tracker look at the whole set, so an enemy behind
+  another one is not missed.
+- **Difficulty and date events** go at the end of Welcome and of the phase message, which the guest has before its world loads. The guest's
+  own date events come back at the title screen.
+- **Capabilities** (Welcome): which enemies and parts the host's game has. Nothing depends on them yet; P1 and P4 will.
+- **An older guest** is refused by a WTTG2+ host in every mode. With the original game the required versions stay as they were.
+- **Hacker Mode** is refused: its button does nothing while a session is on, hosting is refused from within it, and a guest does not follow a
+  host that is in it. The lobby window says why.
+- **The guest's kill-switch** covers WTTG2+'s managers, phone, laser, keypad timer, Swan, forced hacks and Twitch. A mirrored night counts in
+  no statistics, trophies or achievements there. The Halloween event's own start is skipped on the guest too, because its blackout
+  locks the light switches the mirror uses; so the guest does not see its pumpkin.
+- **The guard's dead drop roll** (mode A) always brings the Breather himself. WTTG2+'s rotation could bring the new Noir or Delfalco, who
+  would wait for the hacker, not for the guard.
+- **Banner:** WTTG2+'s enemies are named ("Tanner is here"). LOCKED is not "the night is over" there, because a tarot card also locks the
+  enemies for a while.
+- Not run in the game yet. Smoke scenario: `plus` (sets the enemy states, not the real visits). Core tests: `PlusSessionTests`.
 
 ## Interface colours in the F8 menu (21 Dec 2026)
 
@@ -2925,17 +2909,18 @@ every console, the Assistant, the director's summary and the rival panel read). 
   an empty field and "Reset all colours" restore the built-in default. A colour equal to the default is saved as empty,
   so future default changes still reach it.
 - Core: `Palette` fields are mutable and `Palette.Slots` lists the 40 `PaletteSlot`s (key, group, name, hint,
-  default, read/write of the field). A slot keeps its built-in alpha; only red, green and blue are chosen. Built-in
-  red/green/blue values are all distinct and none is pure white or pure black (pure white and black are used for untinted
-  icons, feeds, rings and overlays): `Hairline` #FFFFFF26 -> #F1F5F226, `Shadow` #000000B3 -> #010101B3, `Backdrop`
-  #000000A0 -> #020202A0, `Chrome` #3BD873 -> #35D46C and `Surround` #010302FA -> #000100FA were nudged for that.
+  default, read/write of the field). A slot keeps its built-in alpha; only red, green and blue are chosen. The saved
+  [Theme] value is `PaletteSlot.ConfigValue` (empty for the default, otherwise `#RRGGBB`) and startup loads it with
+  `TryLoadConfig`.
 - Game: `Kit/ThemeRuntime` applies the [Theme] entries once at startup before any UI is built. Every graphic made by
-  `Ui.Image`, `Ui.Raw` or `Ui.Text` (and every `Ui.Tint`) remembers its slot in a `ThemeTag` component. Changing a
-  slot recolours all tagged graphics of every open layer (and the ghosts' world-space name tags) at once, preserving each
-  graphic's own alpha; text shadows and input-field carets are matched by their colour. `ApplyHex` refuses a colour
-  another slot already uses, so a colour has one owner. Screens built later read the current Palette.
-- Tests: `ThemeTests` (40 unique keys and distinct built-in colours, none pure white or black, set/reset keeping alpha,
-  hex parsing, markers and areas follow their slots). Built and unit-tested; not yet run in the game.
+  `Ui.Image`, `Ui.Raw` or `Ui.Text` (and every `Ui.Tint`) remembers its slot in a `ThemeTag` component (the slot is
+  passed explicitly since R160). Changing a slot recolours all tagged graphics of every open layer (and the ghosts'
+  world-space name tags), preserving each graphic's own alpha; text shadows and input-field carets have their own slot
+  tags too. Any colour is accepted, including one another slot uses. Screens built later read the current Palette.
+- Tests: `ThemeTests` (40 unique keys and distinct built-in colours, set/reset keeping alpha, saved value round trip
+  through the config and startup load, hex parsing, markers and areas follow their slots). Built and unit-tested; not
+  yet run in the game.
+
 ### R153. A stairwell camera on every built floor and a Stairs page (owner request 21 Dec 2026)
 - The owner asked for stairwell cameras like the existing Stairs top / middle / bottom on every stairwell landing. The
   built floors are 1, 3, 5, 6, 8 and 10; default cameras already covered 10 (Stairs top), 8 (Stairwell, on Main), 6
@@ -2973,10 +2958,9 @@ every console, the Assistant, the director's summary and the rival panel read). 
   map fix stay: only the default colours moved, so the user can still pick the green theme in the window and it is saved
   in [Theme].
 - Because main's palette shares colours (Edge and Chrome are both #D16A2F, Shadow and Backdrop are both black, Hairline is
-  white and Shadow black while pure white and black belong to untinted icons, feeds, rings and overlays), the theme
-  runtime now matches a graphic's colour by red, green, blue and alpha first and falls back to red, green and blue only
-  for colours that are not pure white or black (the one custom alpha, Edge at 25 %, still belongs to Edge). A slot may
-  always return to its own default even when another default shares its colour.
+  white), the first version of the runtime matched a graphic's colour to a slot by RGBA then RGB. That rule is gone:
+  R160 passes each graphic's slot explicitly, so slots may share any colour, including white and black, and untinted
+  white graphics are never mistaken for a slot.
 - Tests: `ThemeTests` assert every slot's RGBA default is unique, the default values above are main's, and the contrast
   tests still pass with main's palette. Built and unit-tested; deployed for the owner.
 
@@ -2991,11 +2975,11 @@ every console, the Assistant, the director's summary and the rival panel read). 
   preview swatch, the current hex, its RGB values and a "Use default" button; two help lines explain the ring, the square
   and that the fields stay editable. The window grows by the picker panel (win height 820 units at the 1600x900
   reference; still fits).
-- The wheel edits the active colour live through the same `ThemeRuntime.ApplyHex` as the fields, so the duplicate-colour
-  rule and the instant recolour of every open screen are unchanged. The colour is written to wttg2mp.cfg [Theme] once
-  when the click or drag ends (a field is saved as before). A refused colour (already used by another slot) is reported in
-  the status line; the wheel keeps following the pointer and snaps back to the slot's colour on release if no valid
-  colour was reached. When the wheel itself set the colour its hue and saturation are kept even at brightness zero (so
+- The wheel edits the active colour live through the same `ThemeRuntime.ApplyHex` as the fields, and the colour is
+  written to wttg2mp.cfg [Theme] once when the click or drag ends (a field is saved as before). Any colour picked on the
+  wheel is accepted, including black and colours another slot uses (R160). A refused value is reported in the status
+  line; the wheel is not reloaded in the middle of a drag, and snaps back to the slot's colour on release if the last
+  move was refused. When the wheel itself set the colour its hue and saturation are kept even at brightness zero (so
   dragging down to black and back up returns the same colour); a field edit or Reset loads the slot's RGB back into the
   wheel.
 - Core: `Core/Ui/ColorWheel` holds the pure maths and textures (HSV <-> RGB with hue wrapping, the wheel constants
@@ -3009,3 +2993,28 @@ every console, the Assistant, the director's summary and the rival panel read). 
   zones, square mapping and clamping, ring texture alpha and hues around it, square texture white/hue/black). Built
   (0 warnings, 0 errors) and unit-tested (973/973); checked in the running game (Settings.exe with the wheel picking the
   active colour).
+
+### R159. The reverted green theme (history note, 21 Dec 2026)
+- The interface was briefly changed to a green accent, then to darker green-tinted surfaces and a brighter green with
+  even darker surfaces. R155 restored main's orange defaults, so those three earlier entries are combined here instead
+  of keeping three superseded descriptions. No default colour from the green theme remains; the colour settings and the
+  wheel still let every colour be changed.
+
+### R160. Interface colour fixes after review (22 Dec 2026)
+- **Explicit slots.** `Ui.Image`, `Ui.Raw`, `Ui.Text`, `Ui.Tint`, buttons, badges, meters and panels now take a
+  `ThemeColor` (a colour plus its `PaletteSlot`; `UiTheme.C(PaletteSlot)` builds one, untinted custom colours have no
+  slot) and store the slot in `ThemeTag`. `ThemeRuntime` no longer matches colours to slots, so white and black are
+  ordinary colours for every slot, slots may share colours, and untinted white images built later never pick up Text's
+  tint. Shadows and input carets/selection carry their own slot tags.
+- **Saved hex.** `ThemeWindow` saves `PaletteSlot.ConfigValue` and writes `PaletteSlot.Hex` (which already starts with
+  `#`) into the hex fields in both `BuildRow` and `Sync`; the field limit no longer cuts off the last digit. Tests:
+  `ThemeTests.Saved_theme_value_round_trips_through_the_config_and_startup_load`.
+- **Wheel drag.** `ThemeWindow.Sync` does not reload the wheel while `UColorWheel.Active`; a refused colour is put back
+  on release only, and dragging to black keeps the hue and saturation.
+- **Once per frame.** `ThemeRuntime.ApplyHex`/`Reset` queue the changed slots and `UiRoot.Update` calls
+  `ThemeRuntime.Flush` once per frame. Flush recolours all changed slots in one traversal of each screen's graphics
+  (handling graphic, shadow and input field tags together) and calls `Resources.FindObjectsOfTypeAll<GhostLabel>()`
+  once per flush.
+- **Docs.** The old camera count in `README.md`, `docs/building-survey.md` and `docs/release/known-issues.md` is updated
+  to 27; the green-theme comments in `Ui.cs` and `Widgets.cs` say orange again; the four damaged UTF-8 lines in
+  `docs/decisions.md` are repaired.

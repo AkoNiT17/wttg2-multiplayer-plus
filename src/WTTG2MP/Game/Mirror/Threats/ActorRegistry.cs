@@ -131,7 +131,7 @@ namespace WTTG2MP.Game.Mirror.Threats
                     Id = "DeadDropDoor",
                     Root = door,
                     Local = true,
-                    DrivenOnHost = () => GameCompat.EnemyState == ENEMY_STATE.BREATHER,
+                    DrivenOnHost = () => GameCompat.HasEnemy(ENEMY_STATE.BREATHER),
                     Depth = DepthOf(door),
                 });
             }

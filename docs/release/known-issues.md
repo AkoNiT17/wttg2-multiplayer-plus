@@ -62,7 +62,7 @@ possible.** Please report them on the GitHub Issues page with `BepInEx\LogOutput
 - **Cheats:** there is **no god mode** and no police-raid cheat. Both would leave the game in a broken state. Cheats are off in
   Director and Hacker vs Hacker.
 - **Anomalies** exist only on the operator's cameras. The hacker's world never changes.
-- **Cameras:** 24 cameras, in the game's built corridors only (floors 1, 3, 5, 6, 8 and 10; no elevator car). Floors 2, 4, 7 and 9
+- **Cameras:** 27 cameras, in the game's built corridors only (floors 1, 3, 5, 6, 8 and 10; no elevator car). Floors 2, 4, 7 and 9
   were never built in the game.
 - **Assistant window:** the list of cracked wifi passwords lasts only until the game is closed, and a password typed in by hand is
   not listed. For a guest of Operator, Director or Guard the keys, sites and wifi tabs point to the console or the hacker feed.

@@ -101,6 +101,47 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
+        public void Saved_theme_value_round_trips_through_the_config_and_startup_load()
+        {
+            PaletteSlot accent = Palette.FindSlot("Accent");
+            PaletteSlot text = Palette.FindSlot("Text");
+            UiColor accentBefore = Palette.Accent, textBefore = Palette.Text;
+            try
+            {
+                string error;
+                Assert.True(accent.TrySetHex("#123456", out error), error);
+                string saved = accent.ConfigValue;
+                Assert.Equal("#123456", saved); // one '#': what Save writes and startup parses
+                UiColor parsed;
+                Assert.True(UiColor.TryParseRgb(saved, out parsed));
+                Assert.Equal("#123456", parsed.RgbHex());
+
+                // simulate a restart: back to the default, then load the saved config value
+                accent.Reset();
+                Assert.Equal("", accent.ConfigValue);
+                Assert.True(accent.TryLoadConfig(saved));
+                Assert.Equal("#123456", accent.Hex);
+                Assert.False(accent.TryLoadConfig("##123456"));
+                Assert.Equal("#123456", accent.Hex);
+
+                // white and black are ordinary colours: text can share hairlines' white, shadow its black
+                Assert.True(text.TrySetHex("#FFFFFF", out error), error);
+                Assert.Equal("#FFFFFF", text.ConfigValue);
+                Assert.True(UiColor.TryParseRgb(text.ConfigValue, out parsed));
+                Assert.Equal("#FFFFFF", parsed.RgbHex());
+                Assert.True(accent.TryLoadConfig("#000000"));
+                Assert.Equal("#000000", accent.Hex);
+            }
+            finally
+            {
+                accent.Reset();
+                text.Reset();
+            }
+            Assert.Equal(accentBefore.RgbaHex(), Palette.Accent.RgbaHex());
+            Assert.Equal(textBefore.RgbaHex(), Palette.Text.RgbaHex());
+        }
+
+        [Fact]
         public void Rgb_hex_round_trips_and_parses_with_or_without_hash()
         {
             UiColor c;

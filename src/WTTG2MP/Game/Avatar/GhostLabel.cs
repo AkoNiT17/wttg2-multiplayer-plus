@@ -28,10 +28,10 @@ namespace WTTG2MP.Game.Avatar
             rt.sizeDelta = new Vector2(320f, 56f);
             rt.pivot = new Vector2(0.5f, 0f);
             rt.localScale = Vector3.one / UnitsPerMetre;
-            l.pill = Ui.Glass(rt, "Pill", 14, false, Palette.GlassDeep);
-            Image icon = Ui.Icon(l.pill, UiIcon.Person, UiTheme.C(Palette.Accent));
+            l.pill = Ui.Glass(rt, "Pill", 14, false, UiTheme.C(Palette.SlotGlassDeep));
+            Image icon = Ui.Icon(l.pill, UiIcon.Person, UiTheme.C(Palette.SlotAccent));
             Ui.Place(icon.rectTransform, 10f, 8f, 24f, 24f);
-            l.text = Ui.Text(l.pill, "Name", "", 26, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Os);
+            l.text = Ui.Text(l.pill, "Name", "", 26, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Os);
             l.text.fontStyle = FontStyle.Bold;
             l.text.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(l.text.rectTransform, 40f, 0f, 260f, 40f);

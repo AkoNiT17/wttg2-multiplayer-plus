@@ -86,7 +86,7 @@ These numbers set the IR switch (R40): dark below 0.072 or below 40 % of the cam
 
 ## Cameras placed
 
-24 cameras on three console pages (`Core/Config/CameraTable.cs`; tweak in `BepInEx/config/wttg2mp.cameras.cfg`). Since 0.9.4
+27 cameras on four console pages (`Core/Config/CameraTable.cs`; tweak in `BepInEx/config/wttg2mp.cameras.cfg`). Since 0.9.4
 every camera is checked against the scene's colliders by the `building` and `camaudit` smokes (decisions R79-R80):
 
 | Page | Camera | Floor | Power | Position | Pitch / yaw / fov |

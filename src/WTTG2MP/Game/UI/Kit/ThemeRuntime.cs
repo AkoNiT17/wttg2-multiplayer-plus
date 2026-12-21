@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,31 +6,31 @@ using WTTG2MP.Game.Avatar;
 
 namespace WTTG2MP.Game.UI.Kit
 {
-    /// <summary>The Palette slot a graphic was last coloured from (-1: a colour of its own).</summary>
+    /// <summary>The Palette slots a graphic, its shadow and (for an InputField) its caret and selection were coloured from.</summary>
     internal sealed class ThemeTag : MonoBehaviour
     {
         public int Slot = -1;
+        public int ShadowSlot = -1;
+        public int CaretSlot = -1;
+        public int SelectionSlot = -1;
     }
 
     /// <summary>
     /// The user's interface colours: reads and writes the [Theme] entries of wttg2mp.cfg, applies them to <see cref="Palette"/>
     /// at startup and recolours every open mod screen when a colour is changed in the F8 menu's colour window.
-    /// A graphic is recoloured by the slot it was made from (<see cref="ThemeTag"/>, set by <c>Ui.Track</c> whenever a
-    /// graphic gets its colour), so screens that were already built change at once and everything built later reads the
-    /// current Palette. Shadows and text carets are matched by their colour. A colour is matched exactly first (red, green,
-    /// blue and alpha: Edge and Chrome share their RGB but not their alpha, and so do Shadow and Backdrop); only a colour
-    /// with another alpha falls back to red, green and blue, and pure white and pure black never do (they are the colour
-    /// of untinted icons, feeds, rings and overlays, while Hairline and Shadow are translucent). <see cref="ApplyHex"/>
-    /// refuses a colour another slot uses, except that a slot may always return to its own default.
+    /// A graphic is recoloured by the slot it was created from, passed explicitly to <c>Ui.Image</c>, <c>Ui.Raw</c>,
+    /// <c>Ui.Text</c>, <c>Ui.Tint</c> and stored in a <see cref="ThemeTag"/>. Colours are never matched to slots, so two
+    /// slots may share a colour (plain white text and white hairlines, black shadows and backdrops), and untinted white or
+    /// black graphics (icons, feeds, rings, overlays) are never mistaken for a slot. Recolours are collected and applied at
+    /// most once per frame in <see cref="Flush"/>.
     /// </summary>
     internal static class ThemeRuntime
     {
         static bool inited;
-        static readonly Dictionary<string, UiColor> shown = new Dictionary<string, UiColor>();
-        static readonly Dictionary<int, int> byRgba = new Dictionary<int, int>();
-        static readonly Dictionary<int, int> byRgb = new Dictionary<int, int>();
+        static readonly List<int> pending = new List<int>();
+        static readonly Dictionary<int, UiColor> changed = new Dictionary<int, UiColor>();
 
-        /// <summary>Applies the saved [Theme] overrides to Palette and builds the colour index. Call once at startup, before any UI is built.</summary>
+        /// <summary>Applies the saved [Theme] overrides to Palette. Call once at startup, before any UI is built.</summary>
         public static void Init(MpConfig cfg)
         {
             if (inited) return;
@@ -40,70 +39,23 @@ namespace WTTG2MP.Game.UI.Kit
             foreach (PaletteSlot slot in Palette.Slots)
             {
                 string text = cfg.ThemeEntry(slot.Key);
-                if (!string.IsNullOrEmpty(text))
-                {
-                    UiColor rgb;
-                    if (UiColor.TryParseRgb(text, out rgb))
-                    {
-                        slot.SetRgb(rgb);
-                        applied++;
-                    }
-                    else
-                    {
-                        MpLog.Warn("config [Theme] " + slot.Key + ": bad colour '" + text + "' (use #RRGGBB); the built-in default is used");
-                    }
-                }
-                shown[slot.Key] = slot.Value;
+                if (string.IsNullOrEmpty(text)) continue;
+                if (slot.TryLoadConfig(text)) applied++;
+                else MpLog.Warn("config [Theme] " + slot.Key + ": bad colour '" + text + "' (use #RRGGBB); the built-in default is used");
             }
-            RebuildIndex();
             if (applied > 0) MpLog.Info("theme: " + applied + " colour override" + (applied == 1 ? "" : "s") + " from wttg2mp.cfg [Theme]");
         }
 
-        static void RebuildIndex()
+        static int SlotIndex(PaletteSlot slot)
         {
-            byRgba.Clear();
-            byRgb.Clear();
-            for (int i = 0; i < Palette.Slots.Count; i++)
-            {
-                UiColor c = Palette.Slots[i].Value;
-                Color cc = new Color(c.R, c.G, c.B, c.A);
-                int rgb = Pack(cc);
-                int rgba = (rgb << 8) | Mathf.Clamp(Mathf.RoundToInt(c.A * 255f), 0, 255);
-                if (!byRgba.ContainsKey(rgba)) byRgba[rgba] = i;
-                // pure white and pure black belong to untinted icons, feeds, rings and overlays: no fallback for them
-                if (rgb != 0xFFFFFF && rgb != 0x000000 && !byRgb.ContainsKey(rgb)) byRgb[rgb] = i;
-            }
-        }
-
-        static int Pack(Color c)
-        {
-            int r = Mathf.Clamp(Mathf.RoundToInt(c.r * 255f), 0, 255);
-            int g = Mathf.Clamp(Mathf.RoundToInt(c.g * 255f), 0, 255);
-            int b = Mathf.Clamp(Mathf.RoundToInt(c.b * 255f), 0, 255);
-            return (r << 16) | (g << 8) | b;
-        }
-
-        static int PackRgba(Color c)
-        {
-            return (Pack(c) << 8) | Mathf.Clamp(Mathf.RoundToInt(c.a * 255f), 0, 255);
-        }
-
-        /// <summary>
-        /// The slot a colour belongs to: an exact red/green/blue/alpha match first, then (for another alpha of a palette
-        /// colour) red, green and blue alone; -1 for none and always for pure white or pure black.
-        /// </summary>
-        public static int IndexOf(Color c)
-        {
-            int i;
-            if (byRgba.TryGetValue(PackRgba(c), out i)) return i;
-            return byRgb.TryGetValue(Pack(c), out i) ? i : -1;
+            return slot == null ? -1 : Palette.Slots.IndexOf(slot);
         }
 
         /// <summary>Remembers which slot a graphic's colour came from, so a later colour change can recolour it.</summary>
-        public static void Track(Graphic g, Color c)
+        public static void Track(Graphic g, PaletteSlot slot)
         {
             if (g == null) return;
-            int idx = IndexOf(c);
+            int idx = SlotIndex(slot);
             ThemeTag tag = g.GetComponent<ThemeTag>();
             if (idx < 0)
             {
@@ -114,9 +66,40 @@ namespace WTTG2MP.Game.UI.Kit
             tag.Slot = idx;
         }
 
+        /// <summary>Remembers the slot a Shadow's colour came from.</summary>
+        public static void TrackShadow(Shadow s, PaletteSlot slot)
+        {
+            if (s == null) return;
+            int idx = SlotIndex(slot);
+            ThemeTag tag = s.GetComponent<ThemeTag>();
+            if (idx < 0)
+            {
+                if (tag != null) tag.ShadowSlot = idx;
+                return;
+            }
+            if (tag == null) tag = s.gameObject.AddComponent<ThemeTag>();
+            tag.ShadowSlot = idx;
+        }
+
+        /// <summary>Remembers the slots an InputField's caret and selection came from.</summary>
+        public static void TrackInput(InputField f, PaletteSlot caret, PaletteSlot selection)
+        {
+            if (f == null) return;
+            int caretIdx = SlotIndex(caret), selectionIdx = SlotIndex(selection);
+            ThemeTag tag = f.GetComponent<ThemeTag>();
+            if (caretIdx < 0 && selectionIdx < 0)
+            {
+                if (tag != null) { tag.CaretSlot = -1; tag.SelectionSlot = -1; }
+                return;
+            }
+            if (tag == null) tag = f.gameObject.AddComponent<ThemeTag>();
+            tag.CaretSlot = caretIdx;
+            tag.SelectionSlot = selectionIdx;
+        }
+
         /// <summary>
-        /// Changes a slot to "#RRGGBB" (or "RRGGBB") and recolours every open screen. False and an error text for a bad colour,
-        /// or one another slot already uses (colours stay distinct, so every graphic keeps one owner).
+        /// Changes a slot to "#RRGGBB" (or "RRGGBB") and schedules the recolour of every open screen. False and an error
+        /// text for a bad colour. Any colour is accepted, including one another slot uses.
         /// </summary>
         public static bool ApplyHex(PaletteSlot slot, string text, out string error)
         {
@@ -126,24 +109,10 @@ namespace WTTG2MP.Game.UI.Kit
                 error = "Use #RRGGBB, for example " + slot.DefaultHex + ".";
                 return false;
             }
-            int idx = Palette.Slots.IndexOf(slot);
-            bool ownDefault = rgb.SameRgb(slot.Default); // a slot may always go back to its own default, even if another default shares it
-            for (int i = 0; i < Palette.Slots.Count && !ownDefault; i++)
-            {
-                if (i == idx) continue;
-                PaletteSlot other = Palette.Slots[i];
-                UiColor used = shown.ContainsKey(other.Key) ? shown[other.Key] : other.Value;
-                if (used.SameRgb(rgb))
-                {
-                    error = "That colour is already used by " + other.Name + ".";
-                    return false;
-                }
-            }
-            UiColor old = shown.ContainsKey(slot.Key) ? shown[slot.Key] : slot.Value;
+            int idx = SlotIndex(slot);
+            UiColor old = slot.Value;
             slot.SetRgb(rgb);
-            if (!old.SameRgb(slot.Value)) Recolor(idx, slot.Value);
-            shown[slot.Key] = slot.Value;
-            RebuildIndex();
+            if (!old.SameRgb(slot.Value)) MarkChanged(idx);
             error = null;
             return true;
         }
@@ -151,46 +120,73 @@ namespace WTTG2MP.Game.UI.Kit
         /// <summary>Restores a slot's built-in colour on every open screen.</summary>
         public static void Reset(PaletteSlot slot)
         {
-            int idx = Palette.Slots.IndexOf(slot);
-            UiColor old = shown.ContainsKey(slot.Key) ? shown[slot.Key] : slot.Value;
+            int idx = SlotIndex(slot);
+            UiColor old = slot.Value;
             slot.Reset();
-            if (!old.SameRgb(slot.Value)) Recolor(idx, slot.Value);
-            shown[slot.Key] = slot.Value;
-            RebuildIndex();
+            if (!old.SameRgb(slot.Value)) MarkChanged(idx);
         }
 
-        static void Recolor(int slotIndex, UiColor newC)
+        static void MarkChanged(int slotIndex)
         {
+            if (slotIndex < 0 || pending.Contains(slotIndex)) return;
+            pending.Add(slotIndex);
+        }
+
+        /// <summary>Applies all colour changes made since the last frame in one pass over the open screens (call once per frame).</summary>
+        public static void Flush()
+        {
+            if (pending.Count == 0) return;
+            changed.Clear();
+            foreach (int idx in pending) changed[idx] = Palette.Slots[idx].Value;
+            pending.Clear();
             GameObject root = UiRoot.Existing;
-            if (root != null) RecolorIn(root.transform, slotIndex, newC);
+            if (root != null) RecolorIn(root.transform);
             foreach (GhostLabel l in Resources.FindObjectsOfTypeAll<GhostLabel>())
-                if (l != null) RecolorIn(l.transform, slotIndex, newC);
+                if (l != null) RecolorIn(l.transform);
         }
 
-        static void RecolorIn(Transform t, int slotIndex, UiColor newC)
+        static void RecolorIn(Transform t)
         {
+            // One traversal covers graphics, text shadows (on the same object as their Text) and input fields (on the
+            // same object as their background Image).
             foreach (Graphic g in t.GetComponentsInChildren<Graphic>(true))
             {
                 if (g == null) continue;
                 ThemeTag tag = g.GetComponent<ThemeTag>();
-                if (tag == null || tag.Slot != slotIndex) continue;
-                Color c = g.color;
-                g.color = new Color(newC.R, newC.G, newC.B, c.a);
-            }
-            foreach (Shadow s in t.GetComponentsInChildren<Shadow>(true))
-            {
-                if (s == null) continue;
-                Color c = s.effectColor;
-                if (IndexOf(c) != slotIndex) continue;
-                s.effectColor = new Color(newC.R, newC.G, newC.B, c.a);
-            }
-            foreach (InputField f in t.GetComponentsInChildren<InputField>(true))
-            {
-                if (f == null) continue;
-                Color c = f.caretColor;
-                if (IndexOf(c) == slotIndex) f.caretColor = new Color(newC.R, newC.G, newC.B, c.a);
-                c = f.selectionColor;
-                if (IndexOf(c) == slotIndex) f.selectionColor = new Color(newC.R, newC.G, newC.B, c.a);
+                if (tag == null) continue;
+                UiColor c;
+                if (tag.Slot >= 0 && changed.TryGetValue(tag.Slot, out c))
+                {
+                    Color old = g.color;
+                    g.color = new Color(c.R, c.G, c.B, old.a);
+                }
+                if (tag.ShadowSlot >= 0 && changed.TryGetValue(tag.ShadowSlot, out c))
+                {
+                    Shadow s = g.GetComponent<Shadow>();
+                    if (s != null)
+                    {
+                        Color old = s.effectColor;
+                        s.effectColor = new Color(c.R, c.G, c.B, old.a);
+                    }
+                }
+                if (tag.CaretSlot >= 0 && changed.TryGetValue(tag.CaretSlot, out c))
+                {
+                    InputField f = g.GetComponent<InputField>();
+                    if (f != null)
+                    {
+                        Color old = f.caretColor;
+                        f.caretColor = new Color(c.R, c.G, c.B, old.a);
+                    }
+                }
+                if (tag.SelectionSlot >= 0 && changed.TryGetValue(tag.SelectionSlot, out c))
+                {
+                    InputField f = g.GetComponent<InputField>();
+                    if (f != null)
+                    {
+                        Color old = f.selectionColor;
+                        f.selectionColor = new Color(c.R, c.G, c.B, old.a);
+                    }
+                }
             }
         }
     }

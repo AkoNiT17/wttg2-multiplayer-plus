@@ -40,7 +40,7 @@ One player hosts and is the hacker at the PC. The host picks what the second pla
 
 | Mode | The second player... |
 |---|---|
-| **Operator** | watches 24 security cameras, a building map and the hacker's PC status, and helps from afar with lights, locks and the breaker. Optional: spot and report anomalies before they drain the signal. |
+| **Operator** | watches 27 security cameras, a building map and the hacker's PC status, and helps from afar with lights, locks and the breaker. Optional: spot and report anomalies before they drain the signal. |
 | **Guard** | walks the building in person, fetches deliveries, places motion sensors, and can be hunted too. |
 | **Director** | is the antagonist: buys the game's threats with points and sends them now or sets them as traps, within fair-play rules. A robot can take over. |
 | **Hacker vs Hacker** | races the host on the same deep web, each in an apartment of their own, and spends DOS coins on attacks. |

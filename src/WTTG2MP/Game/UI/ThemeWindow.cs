@@ -112,7 +112,7 @@ namespace WTTG2MP.Game.UI
             win = new UWindow(layer, "Settings.exe", UiIcon.Gear, WinX, WinY, WinW, winH, Hide);
             RectTransform b = win.Body;
 
-            Text intro = Ui.Text(b, "Intro", "Pick a colour: click its swatch below, drag on the wheel (ring = hue, square = saturation and brightness), or type #RRGGBB and press Enter. Changes apply to every open screen and are saved to wttg2mp.cfg [Theme].", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+            Text intro = Ui.Text(b, "Intro", "Pick a colour: click its swatch below, drag on the wheel (ring = hue, square = saturation and brightness), or type #RRGGBB and press Enter. Changes apply to every open screen and are saved to wttg2mp.cfg [Theme].", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
             Ui.Place(intro.rectTransform, 0f, 0f, w, IntroH);
             float pickerY = IntroH + 6f;
             BuildPicker(b, w, pickerY);
@@ -123,7 +123,7 @@ namespace WTTG2MP.Game.UI
                 float y = top;
                 foreach (string group in Columns[c])
                 {
-                    Text head = Ui.Text(b, "Group_" + group, group, 12, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Os);
+                    Text head = Ui.Text(b, "Group_" + group, group, 12, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Os);
                     head.fontStyle = FontStyle.Bold;
                     head.horizontalOverflow = HorizontalWrapMode.Overflow;
                     Ui.Place(head.rectTransform, x, y, colW, HeadH - 2f);
@@ -138,7 +138,7 @@ namespace WTTG2MP.Game.UI
             }
             float footY = top + maxCol + 8f;
             Ui.Button(b, "Reset all colours", ResetAll, UiIcon.Close, null, 12).At(0f, footY, 170f, 26f);
-            status = Ui.Text(b, "Status", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft);
+            status = Ui.Text(b, "Status", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft);
             status.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(status.rectTransform, 182f, footY, w - 182f, 26f);
             RefreshStatus();
@@ -147,32 +147,32 @@ namespace WTTG2MP.Game.UI
 
         void BuildPicker(RectTransform b, float w, float y)
         {
-            RectTransform panel = Ui.Glass(b, "Picker", 4, false, Palette.GlassDeep);
+            RectTransform panel = Ui.Glass(b, "Picker", 4, false, UiTheme.C(Palette.SlotGlassDeep));
             Ui.Place(panel, 0f, y, w, PickerH);
             wheel = UColorWheel.Create(panel, "Wheel", WheelPad, (PickerH - WheelSize) * 0.5f, WheelSize, WheelChanged, WheelReleased);
             float rx = WheelPad + WheelSize + PickerGap;
             float rw = w - rx - WheelPad;
 
-            picking = Ui.Text(panel, "Picking", "", 13, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Os);
+            picking = Ui.Text(panel, "Picking", "", 13, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Os);
             picking.fontStyle = FontStyle.Bold;
             picking.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(picking.rectTransform, rx, 8f, rw, 20f);
 
-            pickingHint = Ui.Text(panel, "Hint", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+            pickingHint = Ui.Text(panel, "Hint", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
             Ui.Place(pickingHint.rectTransform, rx, 30f, rw, 34f);
 
-            preview = Ui.Image(panel, "Preview", UiTheme.Panel(3), UiTheme.C(Palette.Accent), false);
+            preview = Ui.Image(panel, "Preview", UiTheme.Panel(3), UiTheme.C(Palette.SlotAccent), false);
             Ui.Place(preview.rectTransform, rx, 74f, 72f, 28f);
-            Image edge = Ui.Image(preview.rectTransform, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.Hairline));
+            Image edge = Ui.Image(preview.rectTransform, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.SlotHairline));
             Ui.Fill(edge.rectTransform);
-            previewHex = Ui.Text(panel, "PreviewHex", "", 16, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
+            previewHex = Ui.Text(panel, "PreviewHex", "", 16, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
             Ui.Place(previewHex.rectTransform, rx + 82f, 74f, 100f, 28f);
-            previewRgb = Ui.Text(panel, "PreviewRgb", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+            previewRgb = Ui.Text(panel, "PreviewRgb", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono);
             previewRgb.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(previewRgb.rectTransform, rx + 186f, 74f, 260f, 28f);
             Ui.Button(panel, "Use default", ResetActive, null, null, 12).At(rx + rw - 140f, 75f, 140f, 26f)
                 .Tip("Restore the picked colour to its built-in default.");
-            Text help = Ui.Text(panel, "Help", "Ring: drag for hue. Square: drag left/right for saturation, up/down for brightness.\nClick a colour's swatch or field below to pick it; the #RRGGBB fields stay editable.", 12, UiTheme.C(Palette.TextFaint), TextAnchor.UpperLeft);
+            Text help = Ui.Text(panel, "Help", "Ring: drag for hue. Square: drag left/right for saturation, up/down for brightness.\nClick a colour's swatch or field below to pick it; the #RRGGBB fields stay editable.", 12, UiTheme.C(Palette.SlotTextFaint), TextAnchor.UpperLeft);
             Ui.Place(help.rectTransform, rx, 114f, rw, 44f);
 
             activeSlot = Palette.Slots[0];
@@ -191,12 +191,12 @@ namespace WTTG2MP.Game.UI
 
             Image sw = Ui.Image(rt, "Swatch", UiTheme.Panel(3), UiTheme.C(slot.Value.WithAlpha(1f)), false);
             Ui.Place(sw.rectTransform, 0f, 2f, 22f, RowH - 4f);
-            Image edge = Ui.Image(sw.rectTransform, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.Hairline));
+            Image edge = Ui.Image(sw.rectTransform, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.SlotHairline));
             Ui.Fill(edge.rectTransform);
-            Text label = Ui.Text(rt, "Name", slot.Name, 12, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft);
+            Text label = Ui.Text(rt, "Name", slot.Name, 12, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(label.rectTransform, 28f, 0f, colW - 28f - FieldW - 4f, RowH);
-            InputField f = Ui.Input(rt, "Hex_" + slot.Key, "#" + slot.Hex, 7, false, "#RRGGBB");
+            InputField f = Ui.Input(rt, "Hex_" + slot.Key, slot.Hex, 7, false, "#RRGGBB");
             Ui.Place((RectTransform)f.transform, colW - FieldW, 1f, FieldW, RowH - 2f);
             // The field handles pointer-down itself, so the row's handler above it is not reached on a click inside the field.
             UPointerDown fieldDown = f.gameObject.AddComponent<UPointerDown>();
@@ -301,7 +301,7 @@ namespace WTTG2MP.Game.UI
         void Save(PaletteSlot slot)
         {
             // A colour equal to the built-in default is stored as empty, so future changes of the defaults still reach it.
-            cfg.SaveTheme(slot.Key, slot.Hex == slot.DefaultHex ? "" : "#" + slot.Hex);
+            cfg.SaveTheme(slot.Key, slot.ConfigValue);
         }
 
         void ResetActive()
@@ -330,7 +330,8 @@ namespace WTTG2MP.Game.UI
 
         /// <summary>
         /// Updates swatches, the active row, the preview and (unless focused) the hex fields from the current palette.
-        /// The wheel follows the active colour when it was changed elsewhere (a field, Reset); when the wheel itself set
+        /// The wheel follows the active colour when it was changed elsewhere (a field, Reset), but never while a drag is
+        /// in progress: a refused colour is put back on release, not in the middle of the drag. When the wheel itself set
         /// the colour its hue and saturation are kept, so dragging down to black and back up returns the same colour.
         /// </summary>
         void Sync(bool force)
@@ -340,16 +341,16 @@ namespace WTTG2MP.Game.UI
             {
                 Ui.Tint(r.Swatch, UiTheme.C(r.Slot.Value.WithAlpha(1f)));
                 bool on = r.Slot == activeSlot;
-                Ui.Tint(r.Bg, on ? UiTheme.C(Palette.Accent, 0.20f) : new Color(0f, 0f, 0f, 0f));
+                Ui.Tint(r.Bg, on ? UiTheme.C(Palette.SlotAccent, 0.20f) : UiTheme.Custom(new Color(0f, 0f, 0f, 0f)));
                 if (force || !r.Field.isFocused)
                 {
-                    string want = "#" + r.Slot.Hex;
+                    string want = r.Slot.Hex;
                     if (r.Field.text != want) r.Field.text = want;
                 }
             }
             if (wheel != null && activeSlot != null)
             {
-                if (wheel.PickedColor.RgbHex() != activeSlot.Hex) wheel.Load(activeSlot.Value);
+                if (!wheel.Active && wheel.PickedColor.RgbHex() != activeSlot.Hex) wheel.Load(activeSlot.Value);
                 UiColor c = activeSlot.Value;
                 Ui.Tint(preview, UiTheme.C(c.WithAlpha(1f)));
                 Ui.Set(previewHex, activeSlot.Hex);
@@ -369,12 +370,12 @@ namespace WTTG2MP.Game.UI
             if (note != null)
             {
                 Ui.Set(status, note);
-                Ui.Tint(status, UiTheme.C(noteError ? Palette.Danger : Palette.Ok));
+                Ui.Tint(status, UiTheme.C(noteError ? Palette.SlotDanger : Palette.SlotOk));
             }
             else
             {
                 Ui.Set(status, "Changes are saved automatically to wttg2mp.cfg [Theme].");
-                Ui.Tint(status, UiTheme.C(Palette.TextDim));
+                Ui.Tint(status, UiTheme.C(Palette.SlotTextDim));
             }
         }
     }

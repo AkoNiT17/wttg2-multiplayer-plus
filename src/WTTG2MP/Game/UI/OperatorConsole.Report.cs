@@ -106,7 +106,7 @@ namespace WTTG2MP.Game.UI
             referenceView = Ui.Raw(fxLayer, "Reference", null, Color.white);
             Ui.Place(referenceView.rectTransform, l.Picture);
             Ui.SetActive(referenceView, false);
-            referenceLabel = Ui.Text(reportRoot, "ReferenceLabel", "REFERENCE FRAME  ·  release Tab for the live picture", 18, UiTheme.C(Palette.Caution), TextAnchor.MiddleCenter, FontRole.Osd, true);
+            referenceLabel = Ui.Text(reportRoot, "ReferenceLabel", "REFERENCE FRAME  ·  release Tab for the live picture", 18, UiTheme.C(Palette.SlotCaution), TextAnchor.MiddleCenter, FontRole.Osd, true);
             referenceLabel.fontStyle = FontStyle.Bold;
             Ui.Place(referenceLabel.rectTransform, l.Picture.X, l.Picture.Y + 10f, l.Picture.W, 26f);
             Ui.SetActive(referenceLabel, false);
@@ -114,26 +114,26 @@ namespace WTTG2MP.Game.UI
             Ui.Place(resetStatic.Rt, l.Picture);
             resetStatic.SetLabel(false);
             resetStatic.SetActive(false);
-            resetPlate = Ui.Glass(reportRoot, "ResetPlate", 8, false, UiColor.Hex("#120405EB"));
+            resetPlate = Ui.Glass(reportRoot, "ResetPlate", 8, false, UiTheme.Custom(UiTheme.C(UiColor.Hex("#120405EB"))));
             Ui.Place(resetPlate, l.Picture.X + 10f, l.KillBanner.Bottom + 10f, l.Picture.W - 20f, 34f);
-            resetText = Ui.Text(resetPlate, "Reset", "CAMERAS RESET  ·  THE INTERFERENCE DREW SOMETHING TO THE HACKER", 18, UiTheme.C(Palette.Danger), TextAnchor.MiddleCenter, FontRole.Display, true);
+            resetText = Ui.Text(resetPlate, "Reset", "CAMERAS RESET  ·  THE INTERFERENCE DREW SOMETHING TO THE HACKER", 18, UiTheme.C(Palette.SlotDanger), TextAnchor.MiddleCenter, FontRole.Display, true);
             resetText.fontStyle = FontStyle.Bold;
             Ui.Fill(resetText.rectTransform, 8f, 0f, 8f, 0f);
             Ui.SetActive(resetPlate, false);
 
             // the meter and the top bar's REPORT button
             meterRt = Ui.Place(Ui.Rect(reportRoot, "Meter"), l.Meter);
-            meterLabel = Ui.Text(meterRt, "Label", "SIGNAL INTEGRITY", 11, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft, FontRole.Mono);
+            meterLabel = Ui.Text(meterRt, "Label", "SIGNAL INTEGRITY", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft, FontRole.Mono);
             meterLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(meterLabel.rectTransform, 0f, -2f, l.Meter.W - 66f, 14f);
-            meterValue = Ui.Text(meterRt, "Value", "", 12, UiTheme.C(Palette.Text), TextAnchor.UpperRight, FontRole.Mono);
+            meterValue = Ui.Text(meterRt, "Value", "", 12, UiTheme.C(Palette.SlotText), TextAnchor.UpperRight, FontRole.Mono);
             meterValue.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(meterValue.rectTransform, l.Meter.W - 66f, -2f, 66f, 14f);
             meter = new UMeter(meterRt, 0f, 14f, l.Meter.W, 12f, false);
             UTip.On(meterRt.gameObject, "Signal integrity of the camera network: unreported anomalies wear it down (older ones more).\nAt 0 the interference draws a real threat to the hacker.");
-            topReport = Ui.Button(reportRoot, "REPORT  [R]", ToggleCard, UiIcon.Flag, Palette.ButtonFace, 12).At(l.TopReport.X, l.TopReport.Y, l.TopReport.W, l.TopReport.H);
+            topReport = Ui.Button(reportRoot, "REPORT  [R]", ToggleCard, UiIcon.Flag, UiTheme.C(Palette.SlotButtonFace), 12).At(l.TopReport.X, l.TopReport.Y, l.TopReport.W, l.TopReport.H);
             topLockRing = Ring(topReport.Rt);
-            reportButton = Ui.Button(reportRoot, "REPORT  [R]", ToggleCard, UiIcon.Flag, Palette.ButtonFace, 14).At(l.ReportButton.X, l.ReportButton.Y, l.ReportButton.W, l.ReportButton.H);
+            reportButton = Ui.Button(reportRoot, "REPORT  [R]", ToggleCard, UiIcon.Flag, UiTheme.C(Palette.SlotButtonFace), 14).At(l.ReportButton.X, l.ReportButton.Y, l.ReportButton.W, l.ReportButton.H);
             reportButton.Rt.name = "ReportButton";
             reportButton.Tip("Report an anomaly on a camera or in a room (key R)");
             lockRing = Ring(reportButton.Rt);
@@ -144,7 +144,7 @@ namespace WTTG2MP.Game.UI
 
         static Image Ring(RectTransform parent)
         {
-            Image ring = Ui.Image(parent, "LockRing", UiTheme.Circle, UiTheme.C(Palette.Danger, 0.85f));
+            Image ring = Ui.Image(parent, "LockRing", UiTheme.Circle, UiTheme.C(Palette.SlotDanger, 0.85f));
             ring.type = Image.Type.Filled;
             ring.fillMethod = Image.FillMethod.Radial360;
             ring.fillOrigin = (int)Image.Origin360.Top;
@@ -160,18 +160,18 @@ namespace WTTG2MP.Game.UI
         void BuildCard()
         {
             ConsoleLayout l = layout;
-            cardRt = Ui.Glass(reportRoot, "ReportCard", 10, true, Palette.Window);
+            cardRt = Ui.Glass(reportRoot, "ReportCard", 10, true, UiTheme.C(Palette.SlotWindow));
             Ui.Place(cardRt, l.ReportCard);
-            Image edge = Ui.Image(cardRt, "Accent", UiTheme.Outline(10, 1.6f), UiTheme.C(Palette.Accent, 0.9f));
+            Image edge = Ui.Image(cardRt, "Accent", UiTheme.Outline(10, 1.6f), UiTheme.C(Palette.SlotAccent, 0.9f));
             Ui.Fill(edge.rectTransform);
             float w = l.ReportCard.W, pad = 14f;
-            cardTitle = Ui.Text(cardRt, "Title", "REPORT AN ANOMALY", 15, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Os);
+            cardTitle = Ui.Text(cardRt, "Title", "REPORT AN ANOMALY", 15, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Os);
             cardTitle.fontStyle = FontStyle.Bold;
             Ui.Place(cardTitle.rectTransform, pad, 8f, 260f, 22f);
-            cardTarget = Ui.Text(cardRt, "Target", "", 14, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
+            cardTarget = Ui.Text(cardRt, "Target", "", 14, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
             cardTarget.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(cardTarget.rectTransform, pad, 30f, w - 2 * pad, 20f);
-            cardHint = Ui.Text(cardRt, "Hint", "camera: 1-9, PgUp/PgDn, a feed or a map icon  ·  a room: click it on the map", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft);
+            cardHint = Ui.Text(cardRt, "Hint", "camera: 1-9, PgUp/PgDn, a feed or a map icon  ·  a room: click it on the map", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft);
             cardHint.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(cardHint.rectTransform, pad, 50f, w - 2 * pad, 16f);
             float gx = pad, gy = 70f, gw = (w - 2 * pad - 2 * 6f) / 3f, gh = 30f;
@@ -179,19 +179,19 @@ namespace WTTG2MP.Game.UI
             {
                 AnomalyType t = GridTypes[k];
                 int row = k / 3, col = k % 3;
-                UButton b = Ui.Button(cardRt, AnomalyText.TypeName(t), () => Board.PickType(t), GridIcons[k], Palette.GlassDeep, 13)
+                UButton b = Ui.Button(cardRt, AnomalyText.TypeName(t), () => Board.PickType(t), GridIcons[k], UiTheme.C(Palette.SlotGlassDeep), 13)
                     .At(gx + col * (gw + 6f), gy + row * (gh + 5f), gw, gh);
                 b.Rt.name = "Type_" + t;
                 b.Tip(AnomalyText.TypeName(t) + " (key " + GridKeys[k] + "): " + AnomalyText.TypeHelp(t));
-                Text key = Ui.Text(b.Rt, "Key", GridKeys[k].ToString(), 11, UiTheme.C(Palette.TextFaint), TextAnchor.MiddleRight, FontRole.Mono);
+                Text key = Ui.Text(b.Rt, "Key", GridKeys[k].ToString(), 11, UiTheme.C(Palette.SlotTextFaint), TextAnchor.MiddleRight, FontRole.Mono);
                 Ui.Fill(key.rectTransform, 0f, 0f, 8f, 0f);
                 typeButtons.Add(new TypeButton { Type = t, Button = b, Key = key });
             }
             float by = gy + 3 * (gh + 5f) + 4f;
-            sendButton = Ui.Button(cardRt, "SEND REPORT  [Enter]", () => An.SendReport(session), UiIcon.Check, Palette.ButtonFace, 13).At(w - pad - 210f, by, 210f, 30f);
+            sendButton = Ui.Button(cardRt, "SEND REPORT  [Enter]", () => An.SendReport(session), UiIcon.Check, UiTheme.C(Palette.SlotButtonFace), 13).At(w - pad - 210f, by, 210f, 30f);
             sendButton.Rt.name = "SendReport";
-            closeCardButton = Ui.Button(cardRt, "Close  [Esc]", () => Board.Close(), UiIcon.Close, Palette.GlassDeep, 12).At(w - pad - 210f - 8f - 120f, by, 120f, 30f);
-            cardState = Ui.Text(cardRt, "State", "", 16, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Display, true);
+            closeCardButton = Ui.Button(cardRt, "Close  [Esc]", () => Board.Close(), UiIcon.Close, UiTheme.C(Palette.SlotGlassDeep), 12).At(w - pad - 210f - 8f - 120f, by, 120f, 30f);
+            cardState = Ui.Text(cardRt, "State", "", 16, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Display, true);
             cardState.fontStyle = FontStyle.Bold;
             Ui.Place(cardState.rectTransform, pad, by, w - 2 * pad - 340f, 30f);
             verifyBar = new UMeter(cardRt, pad, by + 32f, w - 2 * pad, 6f, false);
@@ -202,19 +202,19 @@ namespace WTTG2MP.Game.UI
         {
             ConsoleLayout l = layout;
             float sw = Mathf.Min(520f, l.View.W - 40f), sh = 300f;
-            scoreRt = Ui.Glass(reportRoot, "ScoreCard", 12, true, Palette.Window);
+            scoreRt = Ui.Glass(reportRoot, "ScoreCard", 12, true, UiTheme.C(Palette.SlotWindow));
             Ui.Place(scoreRt, l.View.CenterX - sw * 0.5f, l.View.Y + (l.View.H - sh) * 0.5f, sw, sh);
-            Image edge = Ui.Image(scoreRt, "Edge", UiTheme.Outline(12, 2f), UiTheme.C(Palette.Accent));
+            Image edge = Ui.Image(scoreRt, "Edge", UiTheme.Outline(12, 2f), UiTheme.C(Palette.SlotAccent));
             Ui.Fill(edge.rectTransform);
-            scoreTitle = Ui.Text(scoreRt, "Title", "END OF THE NIGHT  ·  OPERATOR'S SCORE", 18, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Display, true);
+            scoreTitle = Ui.Text(scoreRt, "Title", "END OF THE NIGHT  ·  OPERATOR'S SCORE", 18, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Display, true);
             scoreTitle.fontStyle = FontStyle.Bold;
             Ui.Place(scoreTitle.rectTransform, 22f, 14f, sw - 44f, 28f);
-            scoreGrade = Ui.Text(scoreRt, "Grade", "", 80, UiTheme.C(Palette.Caution), TextAnchor.MiddleCenter, FontRole.Display, true);
+            scoreGrade = Ui.Text(scoreRt, "Grade", "", 80, UiTheme.C(Palette.SlotCaution), TextAnchor.MiddleCenter, FontRole.Display, true);
             scoreGrade.fontStyle = FontStyle.Bold;
             Ui.Place(scoreGrade.rectTransform, sw - 150f, 60f, 120f, 110f);
-            scoreLines = Ui.Text(scoreRt, "Lines", "", 15, UiTheme.C(Palette.Text), TextAnchor.UpperLeft, FontRole.Mono);
+            scoreLines = Ui.Text(scoreRt, "Lines", "", 15, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft, FontRole.Mono);
             Ui.Place(scoreLines.rectTransform, 22f, 54f, sw - 190f, sh - 100f);
-            scoreClose = Ui.Button(scoreRt, "Close  [Esc]", () => scoreOpen = false, UiIcon.Close, Palette.GlassDeep, 12).At(sw - 22f - 120f, sh - 44f, 120f, 30f);
+            scoreClose = Ui.Button(scoreRt, "Close  [Esc]", () => scoreOpen = false, UiIcon.Close, UiTheme.C(Palette.SlotGlassDeep), 12).At(sw - 22f - 120f, sh - 44f, 120f, 30f);
             Ui.SetActive(scoreRt, false);
         }
 
@@ -302,7 +302,7 @@ namespace WTTG2MP.Game.UI
 
             // the meter
             int integrity = b.IntegrityPercent;
-            UiColor mc = b.Stage >= DangerStage.High ? Palette.Danger : b.Stage == DangerStage.Warning ? Palette.Caution : Palette.Ok;
+            PaletteSlot mc = b.Stage >= DangerStage.High ? Palette.SlotDanger : b.Stage == DangerStage.Warning ? Palette.SlotCaution : Palette.SlotOk;
             bool blink = b.Stage >= DangerStage.High && !UiMotion.Blink(t, 1.6f);
             meter.Set(integrity / 100f, UiTheme.C(mc, blink ? 0.45f : 1f));
             if (b.Stage > lastStageSeen && b.Stage >= DangerStage.Warning) glitch.Trigger(t, b.Stage >= DangerStage.High ? 0.7f : 0.5f);
@@ -316,7 +316,7 @@ namespace WTTG2MP.Game.UI
             {
                 rb.Interactable = !locked && session.Guest != null && session.Guest.IsConnected && (b.IsOpen || !paused);
                 rb.SetText(locked ? AnomalyBoard.LockText(left) : b.IsOpen ? "CLOSE  [R]" : paused ? "PAUSED" : "REPORT  [R]");
-                rb.SetFace(b.IsOpen ? Palette.AccentDim : Palette.ButtonFace);
+                rb.SetFace(b.IsOpen ? UiTheme.C(Palette.SlotAccentDim) : UiTheme.C(Palette.SlotButtonFace));
             }
             foreach (Image ring in new[] { lockRing, topLockRing })
             {
@@ -351,7 +351,7 @@ namespace WTTG2MP.Game.UI
             resetStatic.Tick();
             bool resetBanner = t - An.ResetAt < ResetBannerSeconds;
             Ui.SetActive(resetPlate, resetBanner);
-            if (resetBanner) Ui.Tint(resetText, UiTheme.C(Palette.Danger, UiMotion.Blink(t, 1.2f) ? 1f : 0.55f));
+            if (resetBanner) Ui.Tint(resetText, UiTheme.C(Palette.SlotDanger, UiMotion.Blink(t, 1.2f) ? 1f : 0.55f));
             if (An.ResetAt > lastResetSeen)
             {
                 lastResetSeen = An.ResetAt;
@@ -370,15 +370,15 @@ namespace WTTG2MP.Game.UI
             foreach (TypeButton tb in typeButtons)
             {
                 bool selected = b.CardType == tb.Type;
-                tb.Button.SetFace(selected ? Palette.AccentDim : Palette.GlassDeep);
+                tb.Button.SetFace(selected ? UiTheme.C(Palette.SlotAccentDim) : UiTheme.C(Palette.SlotGlassDeep));
                 tb.Button.Interactable = picking;
-                Ui.Tint(tb.Key, UiTheme.C(selected ? Palette.Text : Palette.TextFaint));
+                Ui.Tint(tb.Key, UiTheme.C(selected ? Palette.SlotText : Palette.SlotTextFaint));
             }
             sendButton.Interactable = b.CanSend(now) && session.Guest != null && session.Guest.IsConnected && !HostPaused;
             closeCardButton.Interactable = b.Card != CardState.Sent;
             bool verifying = b.Card == CardState.Sent || b.Card == CardState.Verifying;
             Ui.SetActive(verifyBar.Rt, verifying);
-            if (verifying) verifyBar.Set(b.VerifyProgress(now), UiTheme.C(Palette.Accent));
+            if (verifying) verifyBar.Set(b.VerifyProgress(now), UiTheme.C(Palette.SlotAccent));
             if (!texts) return;
             string target;
             if (b.CardCamera >= 0 && b.CardCamera < op.Anchors.Count)
@@ -401,7 +401,7 @@ namespace WTTG2MP.Game.UI
                 case CardState.Sent:
                 case CardState.Verifying:
                     Ui.Set(cardState, "VERIFYING" + new string('.', 1 + (int)(t * 3f) % 3));
-                    Ui.Tint(cardState, UiTheme.C(Palette.Accent));
+                    Ui.Tint(cardState, UiTheme.C(Palette.SlotAccent));
                     break;
                 case CardState.Result:
                 {
@@ -411,7 +411,7 @@ namespace WTTG2MP.Game.UI
                     if (r != null && r.CoinsPaid > 0) text += "  ·  +" + r.CoinsPaid + " DOS";
                     if (r != null && r.Outcome == ReportOutcome.Locked) text += " " + Mathf.CeilToInt(r.LockSeconds) + " s";
                     Ui.Set(cardState, text);
-                    Ui.Tint(cardState, UiTheme.C(good ? Palette.Ok : Palette.Danger));
+                    Ui.Tint(cardState, UiTheme.C(good ? Palette.SlotOk : Palette.SlotDanger));
                     break;
                 }
             }

@@ -28,6 +28,8 @@ namespace WTTG2MP.Game.UI.Kit
         public Action Changed, Released;
 
         public RectTransform Rt { get { return (RectTransform)transform; } }
+        /// <summary>True from pointer-down to pointer-up, including the whole drag.</summary>
+        public bool Active { get { return active; } }
         public float Hue { get { return hue; } }
         public float Saturation { get { return sat; } }
         public float Value { get { return val; } }
@@ -59,7 +61,7 @@ namespace WTTG2MP.Game.UI.Kit
             square = Ui.Raw(Rt, "SaturationBrightness", squareTex, Color.white);
             Ui.Place(square.rectTransform, inset, inset, sqSize, sqSize);
             square.raycastTarget = true;
-            Image edge = Ui.Image(square.rectTransform, "Edge", UiTheme.Outline(0, 1f), UiTheme.C(Palette.Hairline));
+            Image edge = Ui.Image(square.rectTransform, "Edge", UiTheme.Outline(0, 1f), UiTheme.C(Palette.SlotHairline));
             Ui.Fill(edge.rectTransform);
 
             hueMarker = BuildMarker("HueMarker", HueMarkerSize);

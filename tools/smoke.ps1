@@ -99,6 +99,9 @@
 #            victim's gates (grace, Lucas not armed, respites that count the game's own threats, the trace only when the game could trace),
 #            coins taken and refunded, too few coins refused before sending, the subtle cue with and without a sign, the attack window by
 #            F5 and the click path, a trap on the location, a cancelled trap, the end card's attack columns; BepInEx/wttg2mp/smoke-versus-attack-*.png
+#   plus     two instances with WTTG2+ installed (plus-plan P0), mode E, casual difficulty: the host sets each of that mod's enemies
+#            active, then two at once; the guest stays connected, holds the same enemies, difficulty and date events, names them in
+#            its banner and starts none of its own
 #   soak     two instances (M2 done-when): the host activates its threats and lets them run for -SoakMinutes
 #            (default 20; -SoakKeys n makes the host discover n keys first, which arms the hitman and the cult),
 #            flipping the breaker after each blackout; the guest compares its world every minute and
@@ -107,7 +110,7 @@
 # Every game process started here is killed when the run ends, also on failure.
 # Exit code 0 = all checks passed.
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('load', 'newgame', 'assistant', 'pair', 'save', 'steam', 'mirror', 'soak', 'cameras', 'survey', 'operator', 'threats', 'breather', 'intel', 'building', 'ui', 'props', 'anomaly', 'camaudit', 'cheats', 'pmsurvey', 'pmodel', 'pmfeeds', 'guard', 'coop-death', 'director', 'versus', 'versus-attacks', 'versus-link')][string]$Scenario,
+    [Parameter(Mandatory = $true)][ValidateSet('load', 'newgame', 'assistant', 'pair', 'save', 'steam', 'mirror', 'plus', 'soak', 'cameras', 'survey', 'operator', 'threats', 'breather', 'intel', 'building', 'ui', 'props', 'anomaly', 'camaudit', 'cheats', 'pmsurvey', 'pmodel', 'pmfeeds', 'guard', 'coop-death', 'director', 'versus', 'versus-attacks', 'versus-link')][string]$Scenario,
     [int]$TimeoutSec = 0,
     [int]$Port = 26950,
     [int]$SoakMinutes = 20,
@@ -229,6 +232,12 @@ function Get-Runs([string]$Name, [bool]$NoSave = $true) {
                 @{ Name = 'breather-guest'; Args = @('-mp-smoke=breather-guest', "-mp-autojoin=127.0.0.1:$Port", '-mp-name=Guest', '-mp-mode=operator') }
             )
         }
+        'plus' {
+            return @(
+                @{ Name = 'plus-host'; Args = @('-mp-smoke=plus-host', "-mp-autohost=$Port", '-mp-name=Host', '-mp-mode=operator', '-mp-nosave', '-mp-allow-second-instance') },
+                @{ Name = 'plus-guest'; Args = @('-mp-smoke=plus-guest', "-mp-autojoin=127.0.0.1:$Port", '-mp-name=Guest', '-mp-mode=operator') }
+            )
+        }
         'soak' {
             $m = @()
             if ($Mode) { $m = @("-mp-mode=$Mode") }
@@ -318,7 +327,7 @@ function Get-SaveState([string]$Path) {
     return ('exists, ' + $i.Length + ' bytes, written ' + $i.LastWriteTimeUtc.ToString('o') + ', sha256 ' + $h)
 }
 
-$timeouts = @{ load = 150; newgame = 420; assistant = 720; pair = 540; makesave = 150; continue = 420; steam = 240; mirror = 720; cameras = 300; survey = 300; props = 600; camaudit = 420; pmsurvey = 360; pmodel = 360; pmfeeds = 960; guard = 960; 'coop-death' = 960; director = 1500; versus = 1400; 'versus-attacks' = 1400; 'versus-link' = 1400; anomaly = 1500; cheats = 1650; operator = 720; building = 900; ui = 900; threats = 1100; breather = 840; intel = 840; soak = (60 * $SoakMinutes + 720) }
+$timeouts = @{ load = 150; newgame = 420; assistant = 720; pair = 540; makesave = 150; continue = 420; steam = 240; mirror = 720; plus = 960; cameras = 300; survey = 300; props = 600; camaudit = 420; pmsurvey = 360; pmodel = 360; pmfeeds = 960; guard = 960; 'coop-death' = 960; director = 1500; versus = 1400; 'versus-attacks' = 1400; 'versus-link' = 1400; anomaly = 1500; cheats = 1650; operator = 720; building = 900; ui = 900; threats = 1100; breather = 840; intel = 840; soak = (60 * $SoakMinutes + 720) }
 $exit = 1
 
 if ($Scenario -ne 'save') {

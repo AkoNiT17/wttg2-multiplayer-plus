@@ -74,7 +74,8 @@ namespace WTTG2MP.Core.State
             }
             if (cur.HasClock && (!prev.HasClock || prev.Hour != cur.Hour || prev.Minute != cur.Minute))
                 into.Add(new ClockMsg { Hour = cur.Hour, Minute = cur.Minute });
-            if (prev.EnemyState != cur.EnemyState) into.Add(new EnemyMutexMsg { State = cur.EnemyState });
+            if (prev.EnemyState != cur.EnemyState || prev.MoreEnemies != cur.MoreEnemies)
+                into.Add(new EnemyMutexMsg { State = cur.EnemyState, More = cur.MoreEnemies });
             if (prev.ThreatsActivated != cur.ThreatsActivated) into.Add(new ThreatsActivatedMsg { Activated = cur.ThreatsActivated });
         }
 
@@ -115,7 +116,9 @@ namespace WTTG2MP.Core.State
                     pending.Add(MirrorKeys.Clock);
                     return true;
                 case MsgType.EnemyMutex:
-                    target.EnemyState = ((EnemyMutexMsg)msg).State;
+                    var e = (EnemyMutexMsg)msg;
+                    target.EnemyState = e.State;
+                    target.MoreEnemies = e.More;
                     pending.Add(MirrorKeys.Enemy);
                     return true;
                 case MsgType.ThreatsActivated:

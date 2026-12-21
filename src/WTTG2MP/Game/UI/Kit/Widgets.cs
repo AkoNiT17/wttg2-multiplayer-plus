@@ -16,19 +16,17 @@ namespace WTTG2MP.Game.UI.Kit
         public readonly Image Face;
         public readonly Text Label;
         public readonly Image IconImage;
-        UiColor face;
 
-        public UButton(Transform parent, string label, UnityAction onClick, UiIcon? icon, UiColor face, int fontSize)
+        public UButton(Transform parent, string label, UnityAction onClick, UiIcon? icon, ThemeColor face, int fontSize)
         {
-            this.face = face;
-            Face = Ui.Image(parent, "Button_" + label, UiTheme.Panel(5), UiTheme.C(face), true);
+            Face = Ui.Image(parent, "Button_" + label, UiTheme.Panel(5), face, true);
             Rt = Face.rectTransform;
-            Image edge = Ui.Image(Rt, "Edge", UiTheme.Outline(5, 1f), UiTheme.C(Palette.Hairline));
+            Image edge = Ui.Image(Rt, "Edge", UiTheme.Outline(5, 1f), UiTheme.C(Palette.SlotHairline));
             Ui.Fill(edge.rectTransform);
             float left = 8f;
             if (icon.HasValue)
             {
-                IconImage = Ui.Icon(Rt, icon.Value, UiTheme.C(Palette.Accent));
+                IconImage = Ui.Icon(Rt, icon.Value, UiTheme.C(Palette.SlotAccent));
                 IconImage.rectTransform.anchorMin = new Vector2(0f, 0.5f);
                 IconImage.rectTransform.anchorMax = new Vector2(0f, 0.5f);
                 IconImage.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -36,7 +34,7 @@ namespace WTTG2MP.Game.UI.Kit
                 IconImage.rectTransform.sizeDelta = new Vector2(16f, 16f);
                 left = 27f;
             }
-            Label = Ui.Text(Rt, "Label", label, fontSize, UiTheme.C(Palette.Text), icon.HasValue ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter);
+            Label = Ui.Text(Rt, "Label", label, fontSize, UiTheme.C(Palette.SlotText), icon.HasValue ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter);
             Label.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Fill(Label.rectTransform, icon.HasValue ? left : 6f, 0f, 6f, 0f);
             Button = Rt.gameObject.AddComponent<Button>();
@@ -60,17 +58,16 @@ namespace WTTG2MP.Game.UI.Kit
             {
                 if (Button.interactable == value) return;
                 Button.interactable = value;
-                Ui.Tint(Label, UiTheme.C(value ? Palette.Text : Palette.TextFaint));
-                if (IconImage != null) Ui.Tint(IconImage, UiTheme.C(value ? Palette.Accent : Palette.TextFaint));
+                Ui.Tint(Label, UiTheme.C(value ? Palette.SlotText : Palette.SlotTextFaint));
+                if (IconImage != null) Ui.Tint(IconImage, UiTheme.C(value ? Palette.SlotAccent : Palette.SlotTextFaint));
             }
         }
 
         public void SetText(string s) { Ui.Set(Label, s); }
 
-        public void SetFace(UiColor c)
+        public void SetFace(ThemeColor c)
         {
-            face = c;
-            Ui.Tint(Face, UiTheme.C(c));
+            Ui.Tint(Face, c);
         }
 
         public void SetIcon(UiIcon icon)
@@ -102,9 +99,9 @@ namespace WTTG2MP.Game.UI.Kit
             for (int i = 0; i < labels.Length; i++)
             {
                 int k = i;
-                UButton b = new UButton(Rt, labels[i], () => Select(k, true), icons != null ? icons[i] : null, Palette.GlassDeep, 12).At(i * (tw + 4f), 0f, tw, h);
+                UButton b = new UButton(Rt, labels[i], () => Select(k, true), icons != null ? icons[i] : null, UiTheme.C(Palette.SlotGlassDeep), 12).At(i * (tw + 4f), 0f, tw, h);
                 b.Label.fontStyle = FontStyle.Bold;
-                Image line = Ui.Image(b.Rt, "Underline", UiTheme.White, UiTheme.C(Palette.Accent));
+                Image line = Ui.Image(b.Rt, "Underline", UiTheme.White, UiTheme.C(Palette.SlotAccent));
                 line.rectTransform.anchorMin = new Vector2(0f, 0f);
                 line.rectTransform.anchorMax = new Vector2(1f, 0f);
                 line.rectTransform.pivot = new Vector2(0.5f, 0f);
@@ -125,8 +122,8 @@ namespace WTTG2MP.Game.UI.Kit
             for (int k = 0; k < tabs.Count; k++)
             {
                 bool on = k == i;
-                tabs[k].SetFace(on ? Palette.ButtonFace : Palette.GlassDeep);
-                Ui.Tint(tabs[k].Label, UiTheme.C(on ? Palette.Text : Palette.TextDim));
+                tabs[k].SetFace(UiTheme.C(on ? Palette.SlotButtonFace : Palette.SlotGlassDeep));
+                Ui.Tint(tabs[k].Label, UiTheme.C(on ? Palette.SlotText : Palette.SlotTextDim));
                 Ui.SetActive(lines[k], on);
             }
             if (notify && changed != null) changed(i);
@@ -159,10 +156,10 @@ namespace WTTG2MP.Game.UI.Kit
         public UToggle(Transform parent, string text, bool value, float x, float y, float w)
         {
             Rt = Ui.Place(Ui.Rect(parent, "Toggle_" + text), x, y, w, 22f);
-            track = Ui.Image(Rt, "Track", UiTheme.Panel(9), UiTheme.C(Palette.GlassDeep), true);
+            track = Ui.Image(Rt, "Track", UiTheme.Panel(9), UiTheme.C(Palette.SlotGlassDeep), true);
             Ui.Place(track.rectTransform, 0f, 2f, 36f, 18f);
-            knob = Ui.Image(track.rectTransform, "Knob", UiTheme.White, UiTheme.C(Palette.TextDim));
-            label = Ui.Text(Rt, "Label", text, 13, UiTheme.C(Palette.Text));
+            knob = Ui.Image(track.rectTransform, "Knob", UiTheme.White, UiTheme.C(Palette.SlotTextDim));
+            label = Ui.Text(Rt, "Label", text, 13, UiTheme.C(Palette.SlotText));
             Ui.Place(label.rectTransform, 44f, 0f, w - 44f, 22f);
             button = Rt.gameObject.AddComponent<Button>();
             button.targetGraphic = track;
@@ -184,8 +181,8 @@ namespace WTTG2MP.Game.UI.Kit
             if (v == on) return;
             on = v;
             Ui.Place(knob.rectTransform, v ? 20f : 2f, 2f, 14f, 14f);
-            Ui.Tint(knob, UiTheme.C(v ? Palette.Text : Palette.TextDim));
-            Ui.Tint(track, UiTheme.C(v ? Palette.AccentDim : Palette.GlassDeep));
+            Ui.Tint(knob, UiTheme.C(v ? Palette.SlotText : Palette.SlotTextDim));
+            Ui.Tint(track, UiTheme.C(v ? Palette.SlotAccentDim : Palette.SlotGlassDeep));
         }
 
         public void SetText(string s) { Ui.Set(label, s); }
@@ -197,7 +194,7 @@ namespace WTTG2MP.Game.UI.Kit
             {
                 if (button.interactable == value) return;
                 button.interactable = value;
-                Ui.Tint(label, UiTheme.C(value ? Palette.Text : Palette.TextFaint));
+                Ui.Tint(label, UiTheme.C(value ? Palette.SlotText : Palette.SlotTextFaint));
             }
         }
     }
@@ -212,11 +209,11 @@ namespace WTTG2MP.Game.UI.Kit
 
         public UMeter(Transform parent, float x, float y, float w, float h, bool label)
         {
-            Image track = Ui.Image(parent, "Meter", UiTheme.Panel(3), UiTheme.C(Palette.GlassDeep));
+            Image track = Ui.Image(parent, "Meter", UiTheme.Panel(3), UiTheme.C(Palette.SlotGlassDeep));
             Rt = Ui.Place(track.rectTransform, x, y, w, h);
-            Image edge = Ui.Image(Rt, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.Hairline));
+            Image edge = Ui.Image(Rt, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.SlotHairline));
             Ui.Fill(edge.rectTransform);
-            fill = Ui.Image(Rt, "Fill", UiTheme.Panel(3), UiTheme.C(Palette.Accent));
+            fill = Ui.Image(Rt, "Fill", UiTheme.Panel(3), UiTheme.C(Palette.SlotAccent));
             fillRt = fill.rectTransform;
             fillRt.anchorMin = new Vector2(0f, 0f);
             fillRt.anchorMax = new Vector2(0f, 1f);
@@ -225,7 +222,7 @@ namespace WTTG2MP.Game.UI.Kit
             fillRt.offsetMax = new Vector2(1.5f, -1.5f);
             if (label)
             {
-                Label = Ui.Text(Rt, "Label", "", 11, UiTheme.C(Palette.Text), TextAnchor.MiddleCenter, FontRole.Mono, true);
+                Label = Ui.Text(Rt, "Label", "", 11, UiTheme.C(Palette.SlotText), TextAnchor.MiddleCenter, FontRole.Mono, true);
                 Ui.Fill(Label.rectTransform);
             }
         }
@@ -233,7 +230,7 @@ namespace WTTG2MP.Game.UI.Kit
         float shown = -1f;
 
         /// <summary>Fill 0..1 (the width animates towards the value).</summary>
-        public void Set(float value, Color color)
+        public void Set(float value, ThemeColor color)
         {
             value = Mathf.Clamp01(value);
             shown = shown < 0f ? value : Mathf.Lerp(shown, value, Mathf.Clamp01(Time.unscaledDeltaTime * 10f));
@@ -250,9 +247,9 @@ namespace WTTG2MP.Game.UI.Kit
         readonly Image bg;
         readonly Text text;
 
-        public UBadge(Transform parent, string word, UiColor color, float x, float y, float w, float h, int fontSize = 11)
+        public UBadge(Transform parent, string word, ThemeColor color, float x, float y, float w, float h, int fontSize = 11)
         {
-            bg = Ui.Image(parent, "Badge_" + word, UiTheme.Panel(Mathf.Max(2, (int)(h * 0.5f) - 1)), UiTheme.C(color));
+            bg = Ui.Image(parent, "Badge_" + word, UiTheme.Panel(Mathf.Max(2, (int)(h * 0.5f) - 1)), color);
             Rt = Ui.Place(bg.rectTransform, x, y, w, h);
             text = Ui.Text(Rt, "Text", word, fontSize, new Color(0.02f, 0.04f, 0.05f, 1f), TextAnchor.MiddleCenter, FontRole.Mono);
             text.fontStyle = FontStyle.Bold;
@@ -260,17 +257,17 @@ namespace WTTG2MP.Game.UI.Kit
             Ui.Fill(text.rectTransform);
         }
 
-        public void Set(string word, UiColor color)
+        public void Set(string word, ThemeColor color)
         {
             Ui.Set(text, word);
-            Ui.Tint(bg, UiTheme.C(color));
+            Ui.Tint(bg, color);
         }
 
         public void SetActive(bool on) { Ui.SetActive(Rt, on); }
     }
 
     /// <summary>A window in the style of the game's computer OS: a flat black title bar with the program name in the
-    /// game's condensed face, square green minimise/close buttons, a thin green border. The title bar drags the window.
+    /// game's condensed face, square orange minimise/close buttons, a thin orange border. The title bar drags the window.
     /// The icon is kept in the signature but not drawn: the game's windows have none.</summary>
     internal sealed class UWindow
     {
@@ -282,30 +279,30 @@ namespace WTTG2MP.Game.UI.Kit
 
         public UWindow(Transform parent, string title, UiIcon icon, float x, float y, float w, float h, UnityAction onClose)
         {
-            Rt = Ui.Glass(parent, "Window_" + title, 0, true, Palette.Window);
+            Rt = Ui.Glass(parent, "Window_" + title, 0, true, UiTheme.C(Palette.SlotWindow));
             Ui.Place(Rt, x, y, w, h);
-            Image bar = Ui.Image(Rt, "TitleBar", UiTheme.White, UiTheme.C(Palette.WindowTitle), true);
+            Image bar = Ui.Image(Rt, "TitleBar", UiTheme.White, UiTheme.C(Palette.SlotWindowTitle), true);
             RectTransform br = bar.rectTransform;
             br.anchorMin = new Vector2(0f, 1f);
             br.anchorMax = new Vector2(1f, 1f);
             br.pivot = new Vector2(0.5f, 1f);
             br.offsetMin = new Vector2(1f, -TitleHeight);
             br.offsetMax = new Vector2(-1f, -1f);
-            bar.transform.SetSiblingIndex(0); // under the border, so the green edge runs round the title bar too
-            Title = Ui.Text(br, "Title", title, 18, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Display);
+            bar.transform.SetSiblingIndex(0); // under the border, so the orange edge runs round the title bar too
+            Title = Ui.Text(br, "Title", title, 18, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Display);
             Ui.Fill(Title.rectTransform, 11f, 0f, 70f, 0f);
             // Minimise and close buttons like the game's windows (close is live, minimise only decorative).
-            Image min = Ui.Image(br, "Minimize", UiTheme.White, UiTheme.C(Palette.Chrome));
+            Image min = Ui.Image(br, "Minimize", UiTheme.White, UiTheme.C(Palette.SlotChrome));
             Chrome(min.rectTransform, onClose != null ? -(10f + ChromeButton) : -6f);
-            Image dash = Ui.Image(min.rectTransform, "Dash", UiTheme.White, UiTheme.C(Palette.Text));
+            Image dash = Ui.Image(min.rectTransform, "Dash", UiTheme.White, UiTheme.C(Palette.SlotText));
             dash.rectTransform.anchorMin = dash.rectTransform.anchorMax = dash.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             dash.rectTransform.sizeDelta = new Vector2(12f, 3f);
             if (onClose != null)
             {
-                UButton close = new UButton(br, "", onClose, null, Palette.Chrome, 12);
+                UButton close = new UButton(br, "", onClose, null, UiTheme.C(Palette.SlotChrome), 12);
                 Chrome(close.Rt, -6f);
                 Ui.SetActive(close.Rt.Find("Edge"), false);
-                Image cross = Ui.Icon(close.Rt, UiIcon.Close, UiTheme.C(Palette.Text));
+                Image cross = Ui.Icon(close.Rt, UiIcon.Close, UiTheme.C(Palette.SlotText));
                 Ui.Fill(cross.rectTransform, 5f, 5f, 5f, 5f);
             }
             bar.gameObject.AddComponent<UDrag>().Target = Rt;
@@ -379,8 +376,8 @@ namespace WTTG2MP.Game.UI.Kit
         public static UTooltip Build(RectTransform layer)
         {
             var t = layer.gameObject.AddComponent<UTooltip>();
-            t.box = Ui.Glass(layer, "Tooltip", 6, false, Palette.GlassDeep);
-            t.text = Ui.Text(t.box, "Text", "", 13, UiTheme.C(Palette.Text), TextAnchor.UpperLeft);
+            t.box = Ui.Glass(layer, "Tooltip", 6, false, UiTheme.C(Palette.SlotGlassDeep));
+            t.text = Ui.Text(t.box, "Text", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft);
             Ui.Fill(t.text.rectTransform, 9f, 7f, 9f, 7f);
             t.box.gameObject.SetActive(false);
             return t;

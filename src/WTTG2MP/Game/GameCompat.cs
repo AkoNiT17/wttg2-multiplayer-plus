@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using WTTG2MP.Core.Protocol;
+using WTTG2MP.Core.State;
 
 namespace WTTG2MP.Game
 {
@@ -35,6 +37,9 @@ namespace WTTG2MP.Game
         public static readonly string SensorPlacedField = Plus ? Backing("Placed") : "amPlaced";
         public static readonly string DollReleasedField = Plus ? Backing("IsDollMakerActive") : "dollMakerReleased";
 
+        /// <summary>The hacker holds the main door shut (smoke).</summary>
+        public static readonly string BracingField = Plus ? Backing("BracingDoor") : "playerIsBracing";
+
         static string Backing(string property) { return "<" + property + ">k__BackingField"; }
 
         // ---- DOS coins ----
@@ -62,24 +67,99 @@ namespace WTTG2MP.Game
 
         static readonly Func<bool> GetLeet = Bind<Func<bool>>(Getter(LeetType, "LeetMode"));
 
-        /// <summary>1337 mode. Setting it in WTTG2+ also clears that mod's other difficulties.</summary>
-        public static bool LeetMode
+        static readonly Func<bool> GetCasual = Plus ? Bind<Func<bool>>(Getter(LeetType, "CasualMode")) : null;
+        static readonly Func<bool> GetNightmare = Plus ? Bind<Func<bool>>(Getter(LeetType, "Nightmare")) : null;
+        static readonly Func<bool> GetHacker = Plus ? Bind<Func<bool>>(Getter(LeetType, "HackerMode")) : null;
+
+        /// <summary>1337 mode.</summary>
+        public static bool LeetMode { get { return GetLeet(); } }
+
+        /// <summary>The difficulty; the original game has only normal and 1337 (another one is set as normal there).</summary>
+        public static GameDifficulty Difficulty
         {
-            get { return GetLeet(); }
+            get
+            {
+                if (GetHacker != null && GetHacker()) return GameDifficulty.Hacker;
+                if (GetNightmare != null && GetNightmare()) return GameDifficulty.Nightmare;
+                if (GetCasual != null && GetCasual()) return GameDifficulty.Casual;
+                return GetLeet() ? GameDifficulty.Leet : GameDifficulty.Normal;
+            }
             set
             {
-                if (Plus)
-                    foreach (string other in new[] { "CasualMode", "Nightmare", "HackerMode" })
-                        SetProperty(LeetType, other, false);
-                SetProperty(LeetType, "LeetMode", value);
+                SetFlag(LeetType, "LeetMode", value == GameDifficulty.Leet);
+                if (!Plus) return;
+                SetFlag(LeetType, "CasualMode", value == GameDifficulty.Casual);
+                SetFlag(LeetType, "Nightmare", value == GameDifficulty.Nightmare);
+                SetFlag(LeetType, "HackerMode", value == GameDifficulty.Hacker);
             }
         }
 
-        static void SetProperty(Type t, string name, bool value)
+        static void SetFlag(Type t, string name, bool value)
         {
             PropertyInfo p = AccessTools.Property(t, name);
             if (p != null) p.SetValue(null, value, null);
         }
+
+        // ---- WTTG2+'s date events ----
+
+        /// <summary>WTTG2+ only: which date events run, set from the PC's date at start.</summary>
+        public static readonly Type EventsType = Game.GetType("EventSlinger");
+        public static readonly string[] EventFlags = { "AprilFoolsEvent", "EasterEvent", "HalloweenEvent", "ChristmasEvent", "NewYearsEvent" };
+        static bool eventsReplaced;
+
+        /// <summary>The date events, one bit per <see cref="EventFlags"/> entry. None in the original game.</summary>
+        public static DateEvents Events
+        {
+            get
+            {
+                int e = 0;
+                if (EventsType != null)
+                    for (int i = 0; i < EventFlags.Length; i++)
+                    {
+                        PropertyInfo p = AccessTools.Property(EventsType, EventFlags[i]);
+                        if (p != null && (bool)p.GetValue(null, null)) e |= 1 << i;
+                    }
+                return (DateEvents)e;
+            }
+        }
+
+        /// <summary>A guest's next world runs the host's date events, until <see cref="RestoreEvents"/>.</summary>
+        public static void ReplaceEvents(DateEvents events)
+        {
+            if (EventsType == null) return;
+            eventsReplaced = true;
+            for (int i = 0; i < EventFlags.Length; i++) SetFlag(EventsType, EventFlags[i], ((int)events & 1 << i) != 0);
+        }
+
+        /// <summary>The events by this PC's own date again.</summary>
+        public static void RestoreEvents()
+        {
+            if (!eventsReplaced) return;
+            eventsReplaced = false;
+            Find(EventsType, "SetEvents").Invoke(null, null);
+        }
+
+        // ---- what this game can do (sent to the guest) ----
+
+        public static GameCapabilities Capabilities()
+        {
+            var c = new GameCapabilities { Plus = Plus };
+            if (!Plus) return c;
+            c.Enemies = 0;
+            foreach (ENEMY_STATE s in PlusStates) c.Enemies |= EnemySet.Of((byte)s);
+            Feature(c, "KeypadManager", GameFeatures.Keypad);
+            Feature(c, "CustomElevatorManager", GameFeatures.Elevator);
+            Feature(c, "TarotManager", GameFeatures.Tarot);
+            Feature(c, "PhoneManager", GameFeatures.Phone);
+            Feature(c, "TheSwan", GameFeatures.Swan);
+            Feature(c, "LucasLaserManager", GameFeatures.Laser);
+            return c;
+        }
+
+        static void Feature(GameCapabilities c, string type, GameFeatures f) { if (TypeOf(type) != null) c.Features |= f; }
+
+        /// <summary>A type of the game by name (null when this game does not have it).</summary>
+        public static Type TypeOf(string name) { return Game.GetType(name); }
 
         // ---- the enemy mutex ----
 
@@ -131,6 +211,77 @@ namespace WTTG2MP.Game
                 else if (now != ENEMY_STATE.IDLE) RemoveState(now);
                 if (value == ENEMY_STATE.LOCKED) LockState.Invoke(null, new[] { Occasion(OwnLock) });
                 else if (value != ENEMY_STATE.IDLE) AddState(value);
+            }
+        }
+
+        /// <summary>This enemy is active, whatever else is (WTTG2+ can hold several).</summary>
+        public static bool HasEnemy(ENEMY_STATE s) { return Plus ? HasState(s) : VanillaStateRef() == s; }
+
+        /// <summary>Every active enemy as an <see cref="EnemySet"/>.</summary>
+        public static uint Enemies
+        {
+            get
+            {
+                if (!Plus) return EnemySet.Of((byte)VanillaStateRef());
+                uint set = 0;
+                foreach (ENEMY_STATE s in PlusStates) if (HasState(s)) set |= EnemySet.Of((byte)s);
+                return set;
+            }
+        }
+
+        /// <summary>
+        /// The mirror's write: exactly these enemies, or the lock (<paramref name="first"/> = LOCKED). Values this game does not have
+        /// are ignored.
+        /// </summary>
+        public static void SetEnemies(ENEMY_STATE first, uint all)
+        {
+            if (!Plus)
+            {
+                if (first <= ENEMY_STATE.LOCKED) VanillaStateRef() = first;
+                return;
+            }
+            foreach (ENEMY_STATE s in PlusStates)
+            {
+                bool want = EnemySet.Has(all, (byte)s);
+                if (want == HasState(s)) continue;
+                if (want) AddState(s);
+                else RemoveState(s);
+            }
+            if (first == ENEMY_STATE.LOCKED)
+            {
+                if (!StateLocked()) LockState.Invoke(null, new[] { Occasion(OwnLock) });
+            }
+            else if (StateLocked())
+            {
+                foreach (object o in Enum.GetValues(Game.GetType("STATE_LOCK_OCCASION"))) UnlockState.Invoke(null, new[] { o });
+            }
+        }
+
+        // ---- the breather ----
+
+        /// <summary>WTTG2+ only: its next won roll at the dead drop brings the Breather himself, without its cooldown and rotation.</summary>
+        public static readonly FieldInfo BreatherHimself = Plus ? AccessTools.Field(typeof(BreatherManager), "InvisiblePerson") : null;
+
+        /// <summary>
+        /// The game's roll at the dead drop for the guard (mode A). In WTTG2+ the same roll may bring the new Noir or Delfalco, who
+        /// would then wait for the hacker, so for the guard it is always the Breather's.
+        /// </summary>
+        public static void RollBreather(BreatherManager bm)
+        {
+            if (BreatherHimself == null)
+            {
+                bm.PlayerSpawnedToDeadDrop();
+                return;
+            }
+            object before = BreatherHimself.GetValue(null);
+            BreatherHimself.SetValue(null, true);
+            try
+            {
+                bm.PlayerSpawnedToDeadDrop();
+            }
+            finally
+            {
+                BreatherHimself.SetValue(null, before);
             }
         }
 

@@ -38,8 +38,12 @@ namespace WTTG2MP.Core.State
         /// <summary>Highest hour index the game's clock text can show (TimeKeeper.hourArray has 24 entries).</summary>
         public const byte MaxHour = 23;
         public const byte MaxMinute = 59;
-        /// <summary>Highest ENEMY_STATE value (LOCKED).</summary>
-        public const byte MaxEnemyState = 6;
+        /// <summary>
+        /// Highest enemy state accepted from the wire: what fits an <see cref="EnemySet"/>. The original game's highest is 6 (LOCKED),
+        /// WTTG2+ 1.615's is 12. The build check of the handshake makes both games the same, and the game layer ignores a value its
+        /// game does not have.
+        /// </summary>
+        public const byte MaxEnemyState = 31;
 
         /// <summary>False until the clock was read (TimeKeeper staged).</summary>
         public bool HasClock;
@@ -51,6 +55,13 @@ namespace WTTG2MP.Core.State
         public bool PowerLockedOut;
         /// <summary>EnemyManager.State as its enum value (0 = IDLE).</summary>
         public byte EnemyState;
+        /// <summary>
+        /// The enemies active besides <see cref="EnemyState"/> (an <see cref="EnemySet"/>; WTTG2+ only, always 0 in the original game).
+        /// Not in <see cref="Write"/>: the messages append it (protocol 1.15), so an older guest still reads the block.
+        /// </summary>
+        public uint MoreEnemies;
+        /// <summary>Every active enemy.</summary>
+        public uint AllEnemies { get { return EnemySet.Of(EnemyState) | MoreEnemies; } }
         /// <summary>StageManager.ThreatsNowActivated has fired on the host.</summary>
         public bool ThreatsActivated;
 
@@ -75,6 +86,7 @@ namespace WTTG2MP.Core.State
             PowerOn = o.PowerOn;
             PowerLockedOut = o.PowerLockedOut;
             EnemyState = o.EnemyState;
+            MoreEnemies = o.MoreEnemies;
             ThreatsActivated = o.ThreatsActivated;
             Doors.Clear();
             foreach (KeyValuePair<string, DoorState> kv in o.Doors) Doors.Add(kv.Key, kv.Value);
@@ -91,6 +103,7 @@ namespace WTTG2MP.Core.State
             PowerOn = true;
             PowerLockedOut = false;
             EnemyState = 0;
+            MoreEnemies = 0;
             ThreatsActivated = false;
             Doors.Clear();
             Lights.Clear();
@@ -140,6 +153,7 @@ namespace WTTG2MP.Core.State
             PowerLockedOut = r.ReadBoolean();
             EnemyState = r.ReadByte();
             CheckEnemyState(EnemyState);
+            MoreEnemies = 0;
             ThreatsActivated = r.ReadBoolean();
             Doors.Clear();
             int n = r.ReadUInt16();
@@ -169,6 +183,7 @@ namespace WTTG2MP.Core.State
             sb.Append("clock=").Append(HasClock ? Hour + ":" + Minute.ToString("00") : "-");
             sb.Append(";power=").Append(PowerOn ? "on" : "off").Append(PowerLockedOut ? "/lockedout" : "");
             sb.Append(";enemy=").Append(EnemyState);
+            if (MoreEnemies != 0) sb.Append('+').Append(MoreEnemies.ToString("x"));
             if (includeThreats) sb.Append(";threats=").Append(ThreatsActivated ? 1 : 0);
             sb.Append(";doors=");
             bool first = true;
@@ -201,7 +216,7 @@ namespace WTTG2MP.Core.State
             foreach (bool l in Lights.Values) if (l) on++;
             return "clock " + (HasClock ? ClockText(Hour, Minute) : "-")
                 + ", power " + (PowerOn ? "on" : "OFF") + (PowerLockedOut ? " (locked out)" : "")
-                + ", enemy " + EnemyState + (ThreatsActivated ? ", threats active" : "")
+                + ", enemy " + EnemyState + (MoreEnemies != 0 ? " and " + EnemySet.Count(MoreEnemies) + " more" : "") + (ThreatsActivated ? ", threats active" : "")
                 + ", doors " + open + " open/" + locked + " locked of " + Doors.Count
                 + ", lights " + on + "/" + Lights.Count + " on";
         }

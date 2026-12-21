@@ -91,9 +91,10 @@ namespace WTTG2MP.Game.UI.Kit
             return rt;
         }
 
-        /// <summary>Once a second: an EventSystem must exist for clicks; ours only while the scene has none.</summary>
+        /// <summary>Applies queued theme colour changes once per frame, then once a second checks the EventSystem.</summary>
         public void Update()
         {
+            ThemeRuntime.Flush();
             if (Time.realtimeSinceStartup < nextEventCheck) return;
             nextEventCheck = Time.realtimeSinceStartup + 1f;
             CheckEventSystem();

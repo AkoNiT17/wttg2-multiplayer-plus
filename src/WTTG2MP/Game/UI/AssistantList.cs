@@ -123,18 +123,18 @@ namespace WTTG2MP.Game.UI
         {
             int size = 13;
             FontRole role = FontRole.Body;
-            UiColor color = Palette.Text;
+            PaletteSlot color = Palette.SlotText;
             bool bold = false;
             switch (kind)
             {
-                case LineKind.Heading: size = 13; role = FontRole.Os; color = Palette.Accent; bold = true; break;
+                case LineKind.Heading: size = 13; role = FontRole.Os; color = Palette.SlotAccent; bold = true; break;
                 case LineKind.Title: size = 15; bold = true; break;
                 case LineKind.Body: size = 13; break;
-                case LineKind.Dim: size = 12; color = Palette.TextDim; break;
+                case LineKind.Dim: size = 12; color = Palette.SlotTextDim; break;
                 case LineKind.Mono: size = 13; role = FontRole.Mono; break;
-                case LineKind.Good: size = 13; color = Palette.Ok; break;
-                case LineKind.Warn: size = 13; color = Palette.Warn; break;
-                case LineKind.Cracked: size = 14; role = FontRole.Mono; color = Palette.Ok; break;
+                case LineKind.Good: size = 13; color = Palette.SlotOk; break;
+                case LineKind.Warn: size = 13; color = Palette.SlotWarn; break;
+                case LineKind.Cracked: size = 14; role = FontRole.Mono; color = Palette.SlotOk; break;
             }
             Text t = Ui.Text(content, "Line_" + kind, "", size, UiTheme.C(color), TextAnchor.UpperLeft, role);
             if (bold) t.fontStyle = FontStyle.Bold;

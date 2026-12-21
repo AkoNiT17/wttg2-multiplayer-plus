@@ -7,6 +7,22 @@ using WTTG2MP.Core.Ui;
 
 namespace WTTG2MP.Game.UI.Kit
 {
+    /// <summary>A colour together with the Palette slot it came from (null for an untinted or custom colour).</summary>
+    internal struct ThemeColor
+    {
+        public readonly Color Color;
+        public readonly PaletteSlot Slot;
+
+        public ThemeColor(Color color, PaletteSlot slot)
+        {
+            Color = color;
+            Slot = slot;
+        }
+
+        public static implicit operator Color(ThemeColor c) { return c.Color; }
+        public static implicit operator ThemeColor(PaletteSlot slot) { return UiTheme.C(slot); }
+    }
+
     /// <summary>Which font a text uses (resolved at runtime from what the game has loaded).</summary>
     internal enum FontRole
     {
@@ -55,6 +71,14 @@ namespace WTTG2MP.Game.UI.Kit
 
         public static Color C(UiColor c) { return new Color(c.R, c.G, c.B, c.A); }
         public static Color C(UiColor c, float alpha) { return new Color(c.R, c.G, c.B, alpha); }
+        /// <summary>The current colour of a Palette slot, tagged with that slot so graphics follow later changes.</summary>
+        public static ThemeColor C(PaletteSlot slot, float alpha = -1f)
+        {
+            UiColor c = slot.Value;
+            return new ThemeColor(new Color(c.R, c.G, c.B, alpha < 0f ? c.A : alpha), slot);
+        }
+        /// <summary>A custom colour that belongs to no Palette slot (never recoloured by the theme).</summary>
+        public static ThemeColor Custom(Color c) { return new ThemeColor(c, null); }
 
         // ------------------------------------------------------------ fonts
 

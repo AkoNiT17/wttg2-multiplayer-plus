@@ -122,7 +122,7 @@ namespace WTTG2MP.Game.Modes.Operator
             if (threatSend && needThreatSnapshot) SendThreatSnapshot(s);
             while (OperatorFeed.Threats.Count > 0) Report(s, OperatorFeed.Threats.Dequeue(), threatSend);
             reconciled.Clear();
-            threats.Reconcile(sync.Current.EnemyState, MpSession.Now, reconciled);
+            threats.Reconcile(sync.Current.EnemyState, sync.Current.MoreEnemies, MpSession.Now, reconciled);
             foreach (ThreatEvent e in reconciled) Send(s, e, threatSend, "reconciled with the enemy mutex");
             if (reconciled.Count > 0) watchdog.Progress(MpSession.Now);
             if (Time.realtimeSinceStartup >= watchdogNext)

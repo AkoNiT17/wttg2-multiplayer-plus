@@ -171,7 +171,8 @@ namespace WTTG2MP.Game.Modes.Operator
             {
                 if (HostWorld == null) return null;
                 bool deadDrop = HostAvatar != null && (HostAvatar.Location == Core.Interp.InterpolationBuffer.LocationDeadDrop || HostAvatar.Location == Core.Interp.InterpolationBuffer.LocationDeadDropRoom);
-                return ThreatBoard.Banner(HostWorld.EnemyState, hostState, threats.StepOf(ThreatKind.Hitman), threats.StepOf(ThreatKind.DollMaker), HostWorld.PowerOn, deadDrop);
+                string line = ThreatBoard.Banner(HostWorld.EnemyState, hostState, threats.StepOf(ThreatKind.Hitman), threats.StepOf(ThreatKind.DollMaker), HostWorld.PowerOn, deadDrop);
+                return GameCompat.Plus ? ThreatBoard.PlusBanner(line, HostWorld.EnemyState, HostWorld.AllEnemies, deadDrop) : line;
             }
         }
         public string ClockText { get { return HostWorld != null && HostWorld.HasClock ? WorldState.ClockText(HostWorld.Hour, HostWorld.Minute) : "--:--"; } }
@@ -393,7 +394,11 @@ namespace WTTG2MP.Game.Modes.Operator
                     if (a.Open != b.Open) Add(a.Open ? "The main door opened" : "The main door closed", false);
                     if (a.Locked != b.Locked) Add(a.Locked ? "The main door is locked" : "The main door is unlocked", false);
                 }
-                if (t.EnemyState != lastTarget.EnemyState && t.EnemyState == ThreatBoard.EnemyLocked) Add("The night is over", false);
+                // WTTG2+ also locks the enemies for a while (a tarot card)
+                if (!GameCompat.Plus && t.EnemyState != lastTarget.EnemyState && t.EnemyState == ThreatBoard.EnemyLocked) Add("The night is over", false);
+                uint now = t.AllEnemies, was = lastTarget.AllEnemies;
+                for (byte s = EnemySet.FirstPlus; now != was && s <= WorldState.MaxEnemyState; s++)
+                    if (EnemySet.Has(now ^ was, s)) Add(EnemySet.PlusName(s) + (EnemySet.Has(now, s) ? " is here" : " is gone"), EnemySet.Has(now, s));
                 lastTarget.CopyFrom(t);
             }
             else

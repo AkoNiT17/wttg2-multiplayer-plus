@@ -85,8 +85,8 @@ namespace WTTG2MP.Game.UI
             }
             StatusText = sb.ToString();
             Ui.Set(status, StatusText);
-            Ui.Tint(status, UiTheme.C(alert ? Palette.Caution : Palette.Text));
-            Ui.Tint(edge, UiTheme.C(alert ? Palette.Caution : Palette.Accent, alert ? 0.9f : 0.5f));
+            Ui.Tint(status, UiTheme.C(alert ? Palette.SlotCaution : Palette.SlotText));
+            Ui.Tint(edge, UiTheme.C(alert ? Palette.SlotCaution : Palette.SlotAccent, alert ? 0.9f : 0.5f));
 
             sb.Length = 0;
             IList<FeedLine> lines = f.Lines;
@@ -95,7 +95,7 @@ namespace WTTG2MP.Game.UI
             {
                 FeedLine l = lines[i];
                 if (sb.Length > 0) sb.Append('\n');
-                if (l.Alert) sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(UiTheme.C(Palette.Caution))).Append('>');
+                if (l.Alert) sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(UiTheme.C(Palette.SlotCaution))).Append('>');
                 if (l.Clock.Length > 0) sb.Append(l.Clock).Append("  ");
                 sb.Append(Cut(l.Text, 52));
                 if (l.Alert) sb.Append("</color>");
@@ -122,18 +122,18 @@ namespace WTTG2MP.Game.UI
         void Build()
         {
             layer = UiRoot.Get().Layer("HackerFeed", 12);
-            box = Ui.Glass(layer, "Feed", 10, false, Palette.GlassDeep);
-            edge = Ui.Image(box, "Edge", UiTheme.Outline(10, 1.4f), UiTheme.C(Palette.Accent, 0.5f));
+            box = Ui.Glass(layer, "Feed", 10, false, UiTheme.C(Palette.SlotGlassDeep));
+            edge = Ui.Image(box, "Edge", UiTheme.Outline(10, 1.4f), UiTheme.C(Palette.SlotAccent, 0.5f));
             Ui.Fill(edge.rectTransform);
-            icon = Ui.Icon(box, UiIcon.Monitor, UiTheme.C(Palette.Accent));
+            icon = Ui.Icon(box, UiIcon.Monitor, UiTheme.C(Palette.SlotAccent));
             Ui.Place(icon.rectTransform, 14f, 10f, 20f, 20f);
-            title = Ui.Text(box, "Title", "HACKER FEED", 14, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Os, true);
+            title = Ui.Text(box, "Title", "HACKER FEED", 14, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Os, true);
             title.fontStyle = FontStyle.Bold;
             Ui.Place(title.rectTransform, 42f, 8f, 200f, 24f);
-            Text key = Ui.Text(box, "Key", "[" + cfg.FeedKey.Value + "] hide", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleRight, FontRole.Os);
+            Text key = Ui.Text(box, "Key", "[" + cfg.FeedKey.Value + "] hide", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleRight, FontRole.Os);
             Ui.Place(key.rectTransform, W - 130f, 8f, 116f, 24f);
-            status = Ui.Text(box, "Status", "", 14, UiTheme.C(Palette.Text), TextAnchor.UpperLeft, FontRole.Mono);
-            body = Ui.Text(box, "Lines", "", 13, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft, FontRole.Body);
+            status = Ui.Text(box, "Status", "", 14, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft, FontRole.Mono);
+            body = Ui.Text(box, "Lines", "", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft, FontRole.Body);
             body.supportRichText = true;
         }
     }

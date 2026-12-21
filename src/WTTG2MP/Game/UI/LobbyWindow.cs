@@ -194,7 +194,7 @@ namespace WTTG2MP.Game.UI
             UiRoot root = UiRoot.Get();
             layer = root.Layer("Lobby", 30);
             // A modal look over the console: the scene behind is dimmed (clicks still go through, as before).
-            Image backdrop = Ui.Image(layer, "Backdrop", UiTheme.White, UiTheme.C(Palette.Backdrop));
+            Image backdrop = Ui.Image(layer, "Backdrop", UiTheme.White, UiTheme.C(Palette.SlotBackdrop));
             Ui.Fill(backdrop.rectTransform);
             win = new UWindow(layer, "Multiplayer.exe", UiIcon.Globe, 16f, 16f, WinW, 600f, () =>
             {
@@ -215,8 +215,8 @@ namespace WTTG2MP.Game.UI
                 cfg.File.Save();
             }, 0f, 0f, w - 70f, 26f);
             flow.Manage(modeTabs.Rt);
-            modeActive = flow.Manage(Ui.Text(b, "ModeActive", "", 14, UiTheme.C(Palette.Text)));
-            modeText = flow.Manage(Ui.Text(b, "ModeText", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft));
+            modeActive = flow.Manage(Ui.Text(b, "ModeActive", "", 14, UiTheme.C(Palette.SlotText)));
+            modeText = flow.Manage(Ui.Text(b, "ModeText", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft));
             allowToggle = new UToggle(b, "Host: allow the operator's remote actions", cfg.AllowRemoteActions.Value, 0f, 0f, w);
             allowToggle.Changed = v =>
             {
@@ -248,7 +248,7 @@ namespace WTTG2MP.Game.UI
                 cfg.File.Save();
             };
             flow.Manage(spCheatsToggle.Rt);
-            cheatsInfo = flow.Manage(Ui.Text(b, "CheatsInfo", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft));
+            cheatsInfo = flow.Manage(Ui.Text(b, "CheatsInfo", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft));
             directorLabel = flow.Manage(Label(b, "BUDGET"));
             directorBudgetTabs = new UTabBar(b, new[] { "Slow", "Normal", "Fast" }, null, i =>
             {
@@ -275,9 +275,9 @@ namespace WTTG2MP.Game.UI
             };
             flow.Manage(directorCueToggle.Rt);
             UTip.On(directorCueToggle.Rt.gameObject, "On (default): 3 s before a deadly card a small \"You feel watched...\" toast warns you. Off: no warning at all; the threat's own tells are all you get.");
-            directorInfo = flow.Manage(Ui.Text(b, "DirectorInfo", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft));
-            directorHold = flow.Manage(Ui.Text(b, "DirectorHold", "", 12, UiTheme.C(Palette.Caution), TextAnchor.UpperLeft));
-            directorLast = flow.Manage(Ui.Text(b, "DirectorLast", "", 12, UiTheme.C(Palette.Accent), TextAnchor.UpperLeft));
+            directorInfo = flow.Manage(Ui.Text(b, "DirectorInfo", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft));
+            directorHold = flow.Manage(Ui.Text(b, "DirectorHold", "", 12, UiTheme.C(Palette.SlotCaution), TextAnchor.UpperLeft));
+            directorLast = flow.Manage(Ui.Text(b, "DirectorLast", "", 12, UiTheme.C(Palette.SlotAccent), TextAnchor.UpperLeft));
             soloButton = Ui.Button(b, "Solo test", DoSolo, UiIcon.Camera);
             flow.Manage(soloButton.Rt);
             versusLabel = flow.Manage(Label(b, "DEATH"));
@@ -296,13 +296,13 @@ namespace WTTG2MP.Game.UI
                 cfg.File.Save();
             };
             flow.Manage(versusWebToggle.Rt);
-            versusThreats = flow.Manage(Ui.Text(b, "VersusThreats", "", 12, UiTheme.C(Palette.Text)));
+            versusThreats = flow.Manage(Ui.Text(b, "VersusThreats", "", 12, UiTheme.C(Palette.SlotText)));
             versusThreatsLess = Ui.Button(b, "-", () => { cfg.VersusGameThreats.Value = Mathf.Max(0, cfg.VersusGameThreats.Value - 10); cfg.File.Save(); }, null, null, 13);
             versusThreatsMore = Ui.Button(b, "+", () => { cfg.VersusGameThreats.Value = Mathf.Min(100, cfg.VersusGameThreats.Value + 10); cfg.File.Save(); }, null, null, 13);
             flow.Manage(versusThreatsLess.Rt);
             flow.Manage(versusThreatsMore.Rt);
-            versusInfo = flow.Manage(Ui.Text(b, "VersusInfo", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft));
-            versusLast = flow.Manage(Ui.Text(b, "VersusLast", "", 12, UiTheme.C(Palette.Accent), TextAnchor.UpperLeft));
+            versusInfo = flow.Manage(Ui.Text(b, "VersusInfo", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft));
+            versusLast = flow.Manage(Ui.Text(b, "VersusLast", "", 12, UiTheme.C(Palette.SlotAccent), TextAnchor.UpperLeft));
             micToggle = new UToggle(b, "Game microphone (Lucas hears you)", cfg.GameMicrophone.Value, 0f, 0f, w);
             micToggle.Changed = v =>
             {
@@ -311,16 +311,16 @@ namespace WTTG2MP.Game.UI
             };
             flow.Manage(micToggle.Rt);
             UTip.On(micToggle.Rt.gameObject, "Host, every mode: the game's own microphone check. While Lucas searches the room the game listens to your microphone and a loud voice gets you caught - your voice chat too. Off (default): the game does not listen in a session. Your game's Mic option is kept; single player is unchanged.");
-            micInfo = flow.Manage(Ui.Text(b, "MicInfo", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft));
+            micInfo = flow.Manage(Ui.Text(b, "MicInfo", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft));
 
             tabs = new UTabBar(b, new[] { "STEAM", "DIRECT IP / TAILSCALE" }, new UiIcon?[] { UiIcon.Steam, UiIcon.Link }, i => tab = i, 0f, 0f, w, 28f);
             flow.Manage(tabs.Rt);
 
             // Steam tab
-            steamError = flow.Manage(Ui.Text(b, "SteamError", "", 13, UiTheme.C(Palette.Danger), TextAnchor.UpperLeft));
-            steamHint = flow.Manage(Ui.Text(b, "SteamHint", "Use the Direct IP / Tailscale tab instead.", 13, UiTheme.C(Palette.TextDim)));
-            steamSignedIn = flow.Manage(Ui.Text(b, "SignedIn", "", 13, UiTheme.C(Palette.Text)));
-            steamInvite = flow.Manage(Ui.Text(b, "Invite", "", 13, UiTheme.C(Palette.Caution)));
+            steamError = flow.Manage(Ui.Text(b, "SteamError", "", 13, UiTheme.C(Palette.SlotDanger), TextAnchor.UpperLeft));
+            steamHint = flow.Manage(Ui.Text(b, "SteamHint", "Use the Direct IP / Tailscale tab instead.", 13, UiTheme.C(Palette.SlotTextDim)));
+            steamSignedIn = flow.Manage(Ui.Text(b, "SignedIn", "", 13, UiTheme.C(Palette.SlotText)));
+            steamInvite = flow.Manage(Ui.Text(b, "Invite", "", 13, UiTheme.C(Palette.SlotCaution)));
             acceptInvite = Ui.Button(b, "Accept (ends the current session)", () =>
             {
                 session.Stop("accepted a Steam invite");
@@ -329,13 +329,13 @@ namespace WTTG2MP.Game.UI
             flow.Manage(acceptInvite.Rt);
             dismissInvite = Ui.Button(b, "Dismiss", () => { if (SteamLobby != null) SteamLobby.DismissInvite(); }, UiIcon.Close);
             flow.Manage(dismissInvite.Rt);
-            steamState = flow.Manage(Ui.Text(b, "SteamState", "", 13, UiTheme.C(Palette.Text), TextAnchor.UpperLeft));
+            steamState = flow.Manage(Ui.Text(b, "SteamState", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft));
             hostSteam = Ui.Button(b, "Host via Steam", () => { if (SteamLobby != null) SteamLobby.Host(); }, UiIcon.Steam);
             flow.Manage(hostSteam.Rt);
             inviteOverlay = Ui.Button(b, "Invite friend (Steam overlay)", () => { if (SteamLobby != null) SteamLobby.OpenInviteDialog(); }, UiIcon.Person);
             flow.Manage(inviteOverlay.Rt);
-            steamLobbyError = flow.Manage(Ui.Text(b, "LobbyError", "", 13, UiTheme.C(Palette.Danger), TextAnchor.UpperLeft));
-            steamNotice = flow.Manage(Ui.Text(b, "Notice", "", 13, UiTheme.C(Palette.Caution), TextAnchor.UpperLeft));
+            steamLobbyError = flow.Manage(Ui.Text(b, "LobbyError", "", 13, UiTheme.C(Palette.SlotDanger), TextAnchor.UpperLeft));
+            steamNotice = flow.Manage(Ui.Text(b, "Notice", "", 13, UiTheme.C(Palette.SlotCaution), TextAnchor.UpperLeft));
             friendsHeader = Ui.Header(b, "Friends", 0f, 0f, 120f, UiIcon.Person);
             flow.Manage((RectTransform)friendsHeader.transform.parent);
             allFriends = new UToggle(b, "also friends not in WTTG2", showAllFriends, 0f, 0f, 240f);
@@ -345,12 +345,12 @@ namespace WTTG2MP.Game.UI
                 if (SteamLobby != null) SteamLobby.RefreshFriendsSoon();
             };
             flow.Manage(allFriends.Rt);
-            friendsEmpty = flow.Manage(Ui.Text(b, "FriendsEmpty", "", 13, UiTheme.C(Palette.TextDim)));
+            friendsEmpty = flow.Manage(Ui.Text(b, "FriendsEmpty", "", 13, UiTheme.C(Palette.SlotTextDim)));
             friendsContent = Ui.Scroll(b, "Friends", out friendsScroll);
             flow.Manage((RectTransform)friendsScroll.transform);
 
             // Direct tab
-            directBusy = flow.Manage(Ui.Text(b, "DirectBusy", "A Steam session is running (see the Steam tab).", 13, UiTheme.C(Palette.Caution)));
+            directBusy = flow.Manage(Ui.Text(b, "DirectBusy", "A Steam session is running (see the Steam tab).", 13, UiTheme.C(Palette.SlotCaution)));
             hostHeader = Ui.Header(b, "Host", 0f, 0f, w, UiIcon.Monitor);
             flow.Manage((RectTransform)hostHeader.transform.parent);
             portLabel = flow.Manage(Label(b, "PORT"));
@@ -376,12 +376,12 @@ namespace WTTG2MP.Game.UI
             // Status
             statusHeader = Ui.Header(b, "Status", 0f, 0f, w, UiIcon.Signal);
             flow.Manage((RectTransform)statusHeader.transform.parent);
-            status = flow.Manage(Ui.Text(b, "Status", "", 13, UiTheme.C(Palette.Text), TextAnchor.UpperLeft, FontRole.Mono));
-            phase = flow.Manage(Ui.Text(b, "Phase", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono));
-            peer = flow.Manage(Ui.Text(b, "Peer", "", 12, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Mono));
-            error = flow.Manage(Ui.Text(b, "Error", "", 13, UiTheme.C(Palette.Danger), TextAnchor.UpperLeft));
-            guard = flow.Manage(Ui.Text(b, "Guard", "Your own save file is protected in this session.", 12, UiTheme.C(Palette.Ok)));
-            stopButton = Ui.Button(b, "Disconnect", () => session.Stop("left from the menu"), UiIcon.Close, Palette.ButtonDanger);
+            status = flow.Manage(Ui.Text(b, "Status", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft, FontRole.Mono));
+            phase = flow.Manage(Ui.Text(b, "Phase", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono));
+            peer = flow.Manage(Ui.Text(b, "Peer", "", 12, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Mono));
+            error = flow.Manage(Ui.Text(b, "Error", "", 13, UiTheme.C(Palette.SlotDanger), TextAnchor.UpperLeft));
+            guard = flow.Manage(Ui.Text(b, "Guard", "Your own save file is protected in this session.", 12, UiTheme.C(Palette.SlotOk)));
+            stopButton = Ui.Button(b, "Disconnect", () => session.Stop("left from the menu"), UiIcon.Close, UiTheme.C(Palette.SlotButtonDanger));
             flow.Manage(stopButton.Rt);
             // the guest has no pause menu: leave the session first, or FollowHost would start the game again
             leaveButton = Ui.Button(b, "Leave to title", () =>
@@ -437,7 +437,7 @@ namespace WTTG2MP.Game.UI
             flow.Manage(coinsToggle.Rt);
             coinsLess = Ui.Button(b, "-", () => StepCoins(-1), null, null, 13);
             flow.Manage(coinsLess.Rt);
-            coinsText = flow.Manage(Ui.Text(b, "Coins", "", 13, UiTheme.C(Palette.Text), TextAnchor.MiddleCenter, FontRole.Mono));
+            coinsText = flow.Manage(Ui.Text(b, "Coins", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.MiddleCenter, FontRole.Mono));
             coinsMore = Ui.Button(b, "+", () => StepCoins(1), null, null, 13);
             flow.Manage(coinsMore.Rt);
             scoreToggle = new UToggle(b, "Score card at the end of the run", cfg.ShowScore.Value, 0f, 0f, w);
@@ -447,9 +447,9 @@ namespace WTTG2MP.Game.UI
                 cfg.File.Save();
             };
             flow.Manage(scoreToggle.Rt);
-            variantNote = flow.Manage(Ui.Text(b, "VariantNote", "", 12, UiTheme.C(Palette.Caution)));
-            variantInfo = flow.Manage(Ui.Text(b, "VariantInfo", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft));
-            lastScore = flow.Manage(Ui.Text(b, "LastScore", "", 12, UiTheme.C(Palette.Accent)));
+            variantNote = flow.Manage(Ui.Text(b, "VariantNote", "", 12, UiTheme.C(Palette.SlotCaution)));
+            variantInfo = flow.Manage(Ui.Text(b, "VariantInfo", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft));
+            lastScore = flow.Manage(Ui.Text(b, "LastScore", "", 12, UiTheme.C(Palette.SlotAccent)));
             if (cfg.CoinsPerReport.Value > 0) lastCoins = cfg.CoinsPerReport.Value;
         }
 
@@ -697,7 +697,7 @@ namespace WTTG2MP.Game.UI
 
         static Text Label(Transform parent, string s)
         {
-            Text t = Ui.Text(parent, "Label_" + s, s, 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Os);
+            Text t = Ui.Text(parent, "Label_" + s, s, 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Os);
             t.fontStyle = FontStyle.Bold;
             return t;
         }
@@ -768,7 +768,7 @@ namespace WTTG2MP.Game.UI
             flow.Row((RectTransform)statusHeader.transform.parent, 20f, 4f);
             Ui.Set(status, session.StatusText);
             flow.Row(status, Mathf.Max(18f, status.preferredHeight), 2f);
-            Ui.Set(phase, "Game: " + GameBridge.Phase + (GameBridge.Phase == GamePhase.Live ? (GameBridge.LeetMode ? " (1337)" : " (normal)") : ""));
+            Ui.Set(phase, "Game: " + GameBridge.Phase + (GameBridge.Phase == GamePhase.Live ? " (" + Difficulties.Name(GameCompat.Difficulty) + ")" : ""));
             flow.Row(phase, 18f, 2f);
             if (session.PeerConnected)
             {
@@ -917,11 +917,11 @@ namespace WTTG2MP.Game.UI
         FriendRow NewFriendRow(float w)
         {
             var r = new FriendRow();
-            Image back = Ui.Image(friendsContent, "Friend", UiTheme.Panel(4), UiTheme.C(Palette.GlassLight, 0.5f));
+            Image back = Ui.Image(friendsContent, "Friend", UiTheme.Panel(4), UiTheme.C(Palette.SlotGlassLight, 0.5f));
             r.Rt = back.rectTransform;
-            Image ic = Ui.Icon(r.Rt, UiIcon.Person, UiTheme.C(Palette.Accent));
+            Image ic = Ui.Icon(r.Rt, UiIcon.Person, UiTheme.C(Palette.SlotAccent));
             Ui.Place(ic.rectTransform, 6f, 5f, 16f, 16f);
-            r.Name = Ui.Text(r.Rt, "Name", "", 13, UiTheme.C(Palette.Text));
+            r.Name = Ui.Text(r.Rt, "Name", "", 13, UiTheme.C(Palette.SlotText));
             Ui.Place(r.Name.rectTransform, 28f, 0f, w - 200f, 26f);
             FriendRow self = r;
             r.Invite = Ui.Button(r.Rt, "Invite", () => { if (SteamLobby != null && self.HasFriend) SteamLobby.Invite(self.Friend); }, null, null, 12).At(w - 170f, 2f, 76f, 22f);

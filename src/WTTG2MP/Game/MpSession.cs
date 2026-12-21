@@ -186,11 +186,18 @@ namespace WTTG2MP.Game
 
         bool StartHostOn(ITransport t, int port, string password, string name, ModeId mode)
         {
+            if (GameBridge.Phase != GamePhase.Title && GameCompat.Difficulty == GameDifficulty.Hacker)
+            {
+                Refuse(Difficulties.HackerModeRefused);
+                t.Close();
+                return false;
+            }
             transport = t;
             SessionConfig cfg = MakeConfig(name, password, mode);
             cfg.Anomalies = mode == ModeId.Operator ? Plugin.Instance.AnomalySettingsNow : null;
             cfg.Cheats = mode != ModeId.Director && mode != ModeId.Versus && Plugin.Instance.HostCheatsNow;
             cfg.Director = mode == ModeId.Director ? Plugin.Instance.DirectorSettingsNow : null;
+            cfg.Game = GameCompat.Capabilities();
             cfg.Versus = mode == ModeId.Versus ? Plugin.Instance.VersusSettingsNow : null;
             host = new HostSession(transport, cfg, () => Now);
             host.Log += m => MpLog.Info("[host] " + m);
@@ -335,7 +342,8 @@ namespace WTTG2MP.Game
             if (Role == Role.Host && host != null)
             {
                 bool paused = myPhase == GamePhase.Live && GameManager.PauseManager.Paused;
-                host.SetPhase(myPhase, GameBridge.LeetMode, paused);
+                host.SetPhase(myPhase, GameCompat.Difficulty, GameCompat.Events, paused);
+                if (myPhase == GamePhase.Live) ClearRefusal();
                 // solo: the in-process director's world is the host's own, live with it (Ready once per world, like FollowHost)
                 if (solo != null)
                 {
@@ -356,13 +364,38 @@ namespace WTTG2MP.Game
             if (PeerConnected && myPhase == GamePhase.Live && !operatorGuest && Mode != ModeId.Versus) SendAvatar(now);
         }
 
+        string refusal;
+
+        /// <summary>Something this session cannot play: shown in the lobby window until it no longer applies.</summary>
+        public void Refuse(string why)
+        {
+            if (LastError == why) return;
+            LastError = refusal = why;
+            MpLog.Warn(why);
+        }
+
+        void ClearRefusal()
+        {
+            if (refusal != null && LastError == refusal) LastError = null;
+            refusal = null;
+        }
+
         void FollowHost(double now, GamePhase myPhase)
         {
             GamePhase hp = guest.HostPhase;
+            if (guest.HostDifficulty == GameDifficulty.Hacker && (hp == GamePhase.Loading || hp == GamePhase.Live))
+            {
+                Refuse("The host started WTTG2+'s Hacker Mode, which has no multiplayer. Waiting for another game");
+                return;
+            }
+            if (hp == GamePhase.Loading || hp == GamePhase.Live) ClearRefusal();
             bool versus = Mode == ModeId.Versus;
             // mode D: the versus side decides when the guest starts (after the host's web seed, decisions R119)
             if ((hp == GamePhase.Loading || hp == GamePhase.Live) && myPhase == GamePhase.Title && GameBridge.TitleReady && (!versus || VersusMayFollow()))
-                GameBridge.StartIsolatedNewGame(guest.HostLeetMode, versus ? "the next race (mode D)" : "following the host into its game");
+            {
+                if (guest.HostEvents.HasValue) GameCompat.ReplaceEvents(guest.HostEvents.Value);
+                GameBridge.StartIsolatedNewGame(guest.HostDifficulty, versus ? "the next race (mode D)" : "following the host into its game");
+            }
 
             if (myPhase == GamePhase.Live && !readySent)
             {

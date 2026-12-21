@@ -128,9 +128,33 @@ namespace WTTG2MP.Core.Ui
         public UiColor Value { get { return get(); } }
         /// <summary>The current red, green and blue as "#RRGGBB".</summary>
         public string Hex { get { return get().RgbHex(); } }
+        /// <summary>The wttg2mp.cfg [Theme] value to store: empty for the built-in default, otherwise "#RRGGBB".</summary>
+        public string ConfigValue
+        {
+            get
+            {
+                string hex = Hex;
+                return hex == DefaultHex ? "" : hex;
+            }
+        }
+
         /// <summary>Sets red, green and blue, keeping the slot's built-in alpha.</summary>
         public void SetRgb(UiColor rgb) { set(new UiColor(rgb.R, rgb.G, rgb.B, Default.A)); }
         public void Reset() { set(Default); }
+
+        /// <summary>Loads a saved [Theme] value: empty restores the built-in default, "#RRGGBB" sets it; false for bad text.</summary>
+        public bool TryLoadConfig(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                Reset();
+                return true;
+            }
+            UiColor rgb;
+            if (!UiColor.TryParseRgb(text, out rgb)) return false;
+            SetRgb(rgb);
+            return true;
+        }
 
         /// <summary>Applies "#RRGGBB" (or "RRGGBB"); false and an error text for anything else.</summary>
         public bool TrySetHex(string text, out string error)
@@ -153,9 +177,8 @@ namespace WTTG2MP.Core.Ui
     /// camera picture, so text colours are chosen (and unit-tested) to stay readable over both a black and a white scene
     /// behind them.
     /// Every colour is a public static field that <see cref="Slots"/> can read and change: the F8 menu's colour settings
-    /// override them and save the choices in wttg2mp.cfg [Theme]. Built-in RGBA values are all different (Edge and Chrome
-    /// share their red, green and blue but not their alpha, as do Shadow and Backdrop), which is what the game side uses to
-    /// recolour an open screen.
+    /// override them and save the choices in wttg2mp.cfg [Theme]. The UI remembers the slot a graphic was made from, not
+    /// its colour, so two slots may share a colour (for example plain white text and white hairlines).
     /// </summary>
     public static class Palette
     {
@@ -226,6 +249,15 @@ namespace WTTG2MP.Core.Ui
         /// <summary>Every colour the user can change in the settings window, in the order the groups are listed there.</summary>
         public static readonly List<PaletteSlot> Slots;
 
+        // Named handles for the slots, so UI code can pass the slot a colour comes from instead of matching the colour.
+        public static readonly PaletteSlot SlotAccent, SlotAccentDim, SlotEdge, SlotChrome, SlotSelected, SlotHairline,
+            SlotWindow, SlotWindowTitle, SlotGlass, SlotGlassDeep, SlotGlassLight,
+            SlotButtonFace, SlotButtonDanger, SlotDisabled, SlotSurround, SlotBackdrop,
+            SlotText, SlotTextDim, SlotTextFaint, SlotTextOnAccent, SlotOsd, SlotShadow,
+            SlotDanger, SlotWarn, SlotCaution, SlotOk, SlotInfrared, SlotRec,
+            SlotMarkerHacker, SlotMarkerSensor, SlotMarkerHitman, SlotMarkerPolice, SlotMarkerCult, SlotMarkerDollMaker, SlotMarkerBreather,
+            SlotAreaStairwell, SlotAreaStreet, SlotAreaBalcony, SlotAreaRooms, SlotAreaHall;
+
         static Palette()
         {
             var slots = new List<PaletteSlot>();
@@ -277,6 +309,46 @@ namespace WTTG2MP.Core.Ui
             Add(slots, "AreaRooms", GroupAreas, "Rooms", "The rooms bands: the apartment, the lobby, the maintenance room.", () => areaColours[3], c => areaColours[3] = c);
             Add(slots, "AreaHall", GroupAreas, "Corridor", "The corridors of every built floor.", () => areaColours[4], c => areaColours[4] = c);
             Slots = slots;
+            SlotAccent = FindSlot("Accent");
+            SlotAccentDim = FindSlot("AccentDim");
+            SlotEdge = FindSlot("Edge");
+            SlotChrome = FindSlot("Chrome");
+            SlotSelected = FindSlot("Selected");
+            SlotHairline = FindSlot("Hairline");
+            SlotWindow = FindSlot("Window");
+            SlotWindowTitle = FindSlot("WindowTitle");
+            SlotGlass = FindSlot("Glass");
+            SlotGlassDeep = FindSlot("GlassDeep");
+            SlotGlassLight = FindSlot("GlassLight");
+            SlotButtonFace = FindSlot("ButtonFace");
+            SlotButtonDanger = FindSlot("ButtonDanger");
+            SlotDisabled = FindSlot("Disabled");
+            SlotSurround = FindSlot("Surround");
+            SlotBackdrop = FindSlot("Backdrop");
+            SlotText = FindSlot("Text");
+            SlotTextDim = FindSlot("TextDim");
+            SlotTextFaint = FindSlot("TextFaint");
+            SlotTextOnAccent = FindSlot("TextOnAccent");
+            SlotOsd = FindSlot("Osd");
+            SlotShadow = FindSlot("Shadow");
+            SlotDanger = FindSlot("Danger");
+            SlotWarn = FindSlot("Warn");
+            SlotCaution = FindSlot("Caution");
+            SlotOk = FindSlot("Ok");
+            SlotInfrared = FindSlot("Infrared");
+            SlotRec = FindSlot("Rec");
+            SlotMarkerHacker = FindSlot("MarkerHacker");
+            SlotMarkerSensor = FindSlot("MarkerSensor");
+            SlotMarkerHitman = FindSlot("MarkerHitman");
+            SlotMarkerPolice = FindSlot("MarkerPolice");
+            SlotMarkerCult = FindSlot("MarkerCult");
+            SlotMarkerDollMaker = FindSlot("MarkerDollMaker");
+            SlotMarkerBreather = FindSlot("MarkerBreather");
+            SlotAreaStairwell = FindSlot("AreaStairwell");
+            SlotAreaStreet = FindSlot("AreaStreet");
+            SlotAreaBalcony = FindSlot("AreaBalcony");
+            SlotAreaRooms = FindSlot("AreaRooms");
+            SlotAreaHall = FindSlot("AreaHall");
         }
 
         static void Add(List<PaletteSlot> into, string key, string group, string name, string hint, Func<UiColor> get, Action<UiColor> set)
@@ -304,11 +376,39 @@ namespace WTTG2MP.Core.Ui
             }
         }
 
+        /// <summary>The slot behind <see cref="Level"/>.</summary>
+        public static PaletteSlot LevelSlot(int level)
+        {
+            switch (level)
+            {
+                case 0: return SlotOk;
+                case 1: return SlotCaution;
+                case 2: return SlotWarn;
+                default: return SlotDanger;
+            }
+        }
+
         /// <summary>The map marker colour of each kind (the hacker cyan, so it never reads as a warm threat colour).</summary>
         public static UiColor Marker(MarkerKind k)
         {
             int i = (int)k;
             return i >= 0 && i < markerColours.Length ? markerColours[i] : Text;
+        }
+
+        /// <summary>The slot behind <see cref="Marker"/>.</summary>
+        public static PaletteSlot MarkerSlot(MarkerKind k)
+        {
+            switch (k)
+            {
+                case MarkerKind.Hacker: return SlotMarkerHacker;
+                case MarkerKind.Sensor: return SlotMarkerSensor;
+                case MarkerKind.Hitman: return SlotMarkerHitman;
+                case MarkerKind.Police: return SlotMarkerPolice;
+                case MarkerKind.Cult: return SlotMarkerCult;
+                case MarkerKind.DollMaker: return SlotMarkerDollMaker;
+                case MarkerKind.Breather: return SlotMarkerBreather;
+                default: return SlotText;
+            }
         }
 
         /// <summary>The single letter on a map marker.</summary>
@@ -335,6 +435,16 @@ namespace WTTG2MP.Core.Ui
             if (lane == MapLane.Outside) return areaColours[2];
             if (lane == MapLane.Rooms) return areaColours[3];
             return areaColours[4];
+        }
+
+        /// <summary>The slot behind <see cref="Area"/>.</summary>
+        public static PaletteSlot AreaSlot(MapLane lane, int floor)
+        {
+            if (lane == MapLane.Full) return SlotAreaStairwell;
+            if (floor == 0) return SlotAreaStreet;
+            if (lane == MapLane.Outside) return SlotAreaBalcony;
+            if (lane == MapLane.Rooms) return SlotAreaRooms;
+            return SlotAreaHall;
         }
     }
 }

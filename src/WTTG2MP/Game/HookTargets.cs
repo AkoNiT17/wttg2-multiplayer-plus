@@ -170,6 +170,42 @@ namespace WTTG2MP.Game
             l.Add(Patch(typeof(SteamSlinger), "UnlockSteamAchievement", "replayed host events unlock no achievements",
                 typeof(GuestSchedulers), "AchievementPrefix", null));
 
+            // WTTG2+'s own killers, timers, statistics and stream events (plus-plan P0). Its Kidnapper roll in the power and the
+            // rotation at the dead drop sit in PowerBehaviour.Update and BreatherManager.PlayerSpawnedToDeadDrop, skipped above.
+            if (GameCompat.Plus)
+            {
+                SkipPlus(l, "BombMakerManager", "no Bomb Maker of its own", "Update", "ReleaseTheBombMaker", "ReleaseTheBombMakerInstantly");
+                SkipPlus(l, "KidnapperManager", "no Kidnapper of its own", "Update", "ReleaseKidnapper", "AddKidnapperPowerEvent", "ExecutePowerOffEvent");
+                SkipPlus(l, "EXEManager", "no Executioner of its own", "Update", "TriggerJump");
+                SkipPlus(l, "TannerManager", "no Tanner of its own", "Update");
+                SkipPlus(l, "DelfalcoBehaviour", "no Delfalco of its own", "Update", "ReleaseMe", "StartAlleywayPatrol", "StageBehindJump");
+                SkipPlus(l, "FemaleNoirBehavior", "no new Noir of its own", "Stage8thFloor", "Spawn8thFloor", "SpawnOnAlleywayEntry", "StageBehindJump");
+                SkipPlus(l, "MaleNoirBehavior", "no new Noir of its own", "StageBehindJump", "Stage8thFloorHallwayJump");
+                SkipPlus(l, "HitManManager", "no hitman of WTTG2+'s new ways in", "HitmanEventDone", "StageLucasHolmes");
+                SkipPlus(l, "DollMakerManager", "no forced marker", "ForceMarker");
+                SkipPlus(l, "PhoneManager", "no phone calls of its own", "Update", "threatsActivated");
+                SkipPlus(l, "VoIPManager", "no phone calls of its own", "ShowVoIP");
+                SkipPlus(l, "LucasLaserManager", "no laser of its own", "SpawnLaser");
+                SkipPlus(l, "KeypadManager", "no keypad timer of its own", "Update");
+                SkipPlus(l, "TheSwan", "no Swan of its own", "ActivateTheSwan");
+                SkipPlus(l, "HackerManager", "no forced hacks", "ForceTwitchHack", "ForceCustomHack");
+                SkipPlus(l, "RandomDOSDrainer", "no DOS drainer of its own", "Update");
+                SkipPlus(l, "TheCloud", "no nightmare or ending of its own", "attemptNightmare", "ForceInsanityEnding");
+                SkipPlus(l, "TwitchManager", "Twitch acts on the host only", "InitDOSTwitch");
+                SkipPlus(l, "DOSTwitch", "Twitch acts on the host only", "Update", "ChatMessageReceived");
+                SkipPlus(l, "PowerBehaviour", "Twitch acts on the host only", "ForceTwitchPowerOff");
+                SkipPlus(l, "HalloweenEvent", "the event's blackout and light lock would break the light mirror", "FireEvent");
+                SkipPlus(l, "EventManager", "a mirrored night earns no event rewards or trophies", "AddEventRewards");
+                SkipPlus(l, "StatisticsManager", "a mirrored night counts in no statistics", "HackLaunched", "HackBeaten", "StartRun", "BeatRun");
+                l.Add(PlusPatch("NewMenuManager", "hackerModeAction", "WTTG2+: Hacker Mode does not start in a session", "HackerModePrefix"));
+                foreach (string f in new[] { "LeetMode", "CasualMode", "Nightmare", "HackerMode" })
+                    l.Add(Property(GameCompat.LeetType, f, "WTTG2+: the difficulty sent to the guest"));
+                foreach (string f in GameCompat.EventFlags)
+                    l.Add(Property(GameCompat.EventsType, f, "WTTG2+: the date events sent to the guest"));
+                l.Add(Method(GameCompat.EventsType, "SetEvents", "WTTG2+: the guest's own date events after the session"));
+                l.Add(Field(typeof(BreatherManager), "InvisiblePerson", "WTTG2+: the guard's roll brings the Breather himself"));
+            }
+
             // M2 world mirror: host reads, guest applies (Mirror/WorldObjects.cs).
             l.Add(Patch(typeof(PowerBehaviour), "SwitchPowerOn", "host: a power-on by the breaker is replayed with the breaker",
                 typeof(PowerPatches), "SwitchPowerOnPostfix", "postfix"));
@@ -610,6 +646,23 @@ namespace WTTG2MP.Game
         static void Skip(List<HookTarget> l, Type t, string method, string purpose)
         {
             l.Add(Patch(t, method, "guest kill-switch: " + purpose, typeof(GuestSchedulers), "SkipPrefix", null));
+        }
+
+        /// <summary>The kill-switch on methods only WTTG2+ has, by type name (a missing type shows up in the audit).</summary>
+        static void SkipPlus(List<HookTarget> l, string type, string purpose, params string[] methods)
+        {
+            foreach (string m in methods) l.Add(PlusPatch(type, m, "guest kill-switch on WTTG2+: " + purpose, "SkipPrefix"));
+        }
+
+        static HookTarget PlusPatch(string type, string method, string purpose, string prefix)
+        {
+            return new HookTarget
+            {
+                Id = type + "." + method,
+                Purpose = purpose,
+                Resolve = () => GameCompat.TypeOf(type) != null ? AccessTools.Method(GameCompat.TypeOf(type), method) : null,
+                Prefix = AccessTools.Method(typeof(GuestSchedulers), prefix),
+            };
         }
 
         static HookTarget Patch(Type t, string method, string purpose, Type patchClass, string patchMethod, string kind)
