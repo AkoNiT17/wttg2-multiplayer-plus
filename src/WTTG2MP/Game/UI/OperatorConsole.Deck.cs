@@ -116,10 +116,7 @@ namespace WTTG2MP.Game.UI
             spotLabel.fontStyle = FontStyle.Bold;
             Ui.Place(spotLabel.rectTransform, 0f, ry, 34f, 20f);
             spotText = Ui.Text(deckRoot, "Spot", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft);
-            spotText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            spotText.resizeTextForBestFit = true;
-            spotText.resizeTextMinSize = TextSize.MinMono;
-            spotText.resizeTextMaxSize = 12;
+            spotText.horizontalOverflow = HorizontalWrapMode.Overflow; // one line, cut to fit (SetFit); the tooltip has it all
             Ui.Place(spotText.rectTransform, bx, ry, w - bx - 64f, 20f);
             spotAny = Ui.Button(deckRoot, "ANY", () => DBoard.SetSpot(CultSpot.None), null, Palette.GlassDeep, 11).At(w - 60f, ry, 60f, 20f);
             spotAny.Rt.name = "SpotAny";
@@ -321,8 +318,10 @@ namespace WTTG2MP.Game.UI
                 bool picked = b.TryGetSpot(b.Spot, out cs);
                 // sent now, the spot must be in the hacker's room (the host decides; this only says so before the click)
                 bool elsewhere = picked && b.Aim == DirectorTrigger.Now && op.HostAvatar != null && op.HostAvatar.Location != cs.Location;
-                Ui.Set(spotText, !picked ? "the game picks · click a pin on the map to choose"
-                    : elsewhere ? cs.Name + ": not the hacker's room, arm it as a trap" : cs.Describe());
+                string spot = !picked ? "the game picks · click a pin on the map to choose"
+                    : elsewhere ? cs.Name + ": not the hacker's room, arm it as a trap" : cs.Describe();
+                Ui.SetFit(spotText, !picked ? "any · click a pin on the map" : elsewhere ? cs.Name + " · only as a trap" : spot, spotText.rectTransform.rect.width);
+                UTip.On(spotText.gameObject, spot);
                 Ui.Tint(spotText, UiTheme.C(!picked ? Palette.TextDim : elsewhere ? Palette.Warn : Palette.Caution));
             }
             Ui.Set(budgetValue, b.PointsText(now));

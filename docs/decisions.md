@@ -2845,7 +2845,17 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - Raising the physics rate was not chosen: it changes every other `FixedUpdate` and still beats against the frame rate. The camera is
   shifted only from LateUpdate to the end of the frame, so game logic sees its own positions. Cost: the picture is up to 20 ms behind.
 
-### R153. Director card "Slow internet" (owner request 21 Dec 2026, protocol 1.15)
+### R145. The client's big view draws everything with one projection (owner report 21 Dec 2026)
+- On a client the big view is the game's main camera. The game's `PostProcessLayer` sets that camera's `nonJitteredProjectionMatrix` by hand
+  every frame, and its TAA makes forward-drawn materials use it. The console switches the layer off, which froze that matrix at the
+  hacker's eye. The cult figures' shader is forward-only, so they were drawn with the old lens over rooms drawn with the CCTV lens: in the
+  wrong place, floating, and cut by the rooms' depth. The thumbnails and the solo test use cameras of our own and were right.
+- `OperatorGuest.OneProjection` sets the matrix to the current lens after every camera move; leaving the console resets it.
+- Checked by calculation on the owner's picture: the figure at D1 belongs at x 1214 and was drawn at about 1380; a 60 degree
+  hacker's-eye lens gives 1384. Not yet run in the game.
+- The deck's SPOT row is one line, cut to fit, with the full text in its tooltip (it ran over the AIM and SEND rows).
+
+### R154. Director card "Slow internet" (owner request 21 Dec 2026, protocol 1.15)
 - The owner asked whether the director could change the hacker's internet speed for a short time and chose: cooldown 200 s,
   multiplier 1.5 (first 2.0, changed by the owner the same day) and the card right after "Message" in the deck. New card
   `DirectorCard.SlowInternet` (wire value 13, protocol 1.15): "Slow internet", cost 2, cooldown
@@ -2873,7 +2883,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
   (the new gauge icon draws and differs). `SmokeRunner.Cheats` checks the effect and resets it after the cheat so the
   smoke's own pages are not slowed. Built and unit-tested (972/972); not yet tried in the running game.
 
-### R154. Director: Blackout is refused while the hacker is on "The Rule Of Three" (owner request 21 Dec 2026, protocol 1.16)
+### R155. Director: Blackout is refused while the hacker is on "The Rule Of Three" (owner request 21 Dec 2026, protocol 1.16)
 - The owner asked to make it impossible for the director to play Blackout while the hacker is on the site "The Rule Of
   Three". The game's site is the wiki page `TheRuleOfThree` (title "The Rule Of Three", document root `thethree`).
 - Core: `DirectorWorld.OnRuleOfThree` (the host's world read); `DirectorReason.OnRuleOfThree` = 40 (appended) with the
