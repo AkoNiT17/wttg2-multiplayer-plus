@@ -7,7 +7,7 @@ using WTTG2MP.Game.UI.Kit;
 namespace WTTG2MP.Game.UI
 {
     /// <summary>
-    /// The interface colour settings, opened by the F8 menu's "Settings: interface colours" button (R150, R154). At the
+    /// The interface colour settings, opened by the F8 menu's "Settings: interface colours" button (R152, R158). At the
     /// top is an interactive colour picker: a hue/saturation/brightness wheel (see <see cref="UColorWheel"/>) that edits
     /// the picked colour live, with a preview, its hex and RGB values and a "Use default" button. Below it every
     /// <see cref="Palette"/> colour is listed in three columns, each with a swatch and an editable "#RRGGBB" field;

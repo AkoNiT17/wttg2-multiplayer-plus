@@ -7,7 +7,7 @@ using WTTG2MP.Core.Ui;
 namespace WTTG2MP.Game.UI.Kit
 {
     /// <summary>
-    /// The interactive colour wheel of the Settings window (R154): a hue ring with a saturation/brightness square inside
+    /// The interactive colour wheel of the Settings window (R158): a hue ring with a saturation/brightness square inside
     /// it, drawn from <see cref="ColorWheel"/>'s buffers and dragged with the mouse. Clicking or dragging the ring sets the
     /// hue, clicking or dragging the square sets saturation (left to right) and brightness (bottom to top). The caller
     /// places <see cref="Rt"/> and listens to <see cref="Changed"/> (every move: apply live) and <see cref="Released"/>

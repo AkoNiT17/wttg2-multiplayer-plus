@@ -4,7 +4,7 @@ using Xunit;
 
 namespace WTTG2MP.Core.Tests
 {
-    /// <summary>The colour wheel picker's HSV conversion, hit testing and generated textures (R154).</summary>
+    /// <summary>The colour wheel picker's HSV conversion, hit testing and generated textures (R158).</summary>
     public class ColorWheelTests
     {
         [Fact]

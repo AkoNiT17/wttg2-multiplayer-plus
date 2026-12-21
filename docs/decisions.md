@@ -2857,7 +2857,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
 
 ## The mod's accent colour is green (21 Dec 2026)
 
-### R146. Green accent instead of the game's orange (owner request 21 Dec 2026)
+### R148. Green accent instead of the game's orange (owner request 21 Dec 2026)
 - The owner asked for the mod interface's main colour to be green rather than orange, in the whole mod. Only the shared
   Ui.Palette accent colours changed; alert and threat colours (`Danger`, `Warn`, `Caution`, `Ok`, `Infrared`,
   `Rec`) and the map markers are untouched.
@@ -2869,7 +2869,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
 
 ## Darker hacker-terminal surfaces (21 Dec 2026)
 
-### R147. Near-black, slightly green-tinted menu backgrounds (owner request 21 Dec 2026)
+### R149. Near-black, slightly green-tinted menu backgrounds (owner request 21 Dec 2026)
 - The owner asked for the menu backgrounds to be darker, in a hacker style. The surface colours of `Ui.Palette` were
   darkened with a faint green tint; the accent, alert colours, text colours and map markers are unchanged.
 - `Window` #1A1A1AFF -> #070D0AFF and `WindowTitle` #151515FF -> #040806FF (OS windows such as the lobby and the
@@ -2880,7 +2880,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
   behind a panel cannot wash the dark body grey. Windows stay fully opaque. Contrast improves on the old palette: the
   unit tests for text on glass (4.5:1) and text on the accent face (7:1) pass with larger margins.
 
-### R149. Brighter green and even darker surfaces (owner request 21 Dec 2026)
+### R151. Brighter green and even darker surfaces (owner request 21 Dec 2026)
 - The owner asked for the background to be darker still and the green brighter. `Accent` #3FE07A -> #4DFF88,
   `Edge` #2FB35AB3 -> #3BD873B3, `Chrome` #2FB35A -> #3BD873, `AccentDim` #1F6B3A -> #1D7440.
 - Surfaces darkened again: `Window` #070D0AFF -> #020604FF, `WindowTitle` #040806FF -> #010302FF, `Glass`
@@ -2892,7 +2892,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
 
 ## Interface colours in the F8 menu (21 Dec 2026)
 
-### R150. A settings button in the F8 menu to change every interface colour (owner request 21 Dec 2026)
+### R152. A settings button in the F8 menu to change every interface colour (owner request 21 Dec 2026)
 - The F8 lobby has a new button "Interface Colours" (next to "Web Assistant"); it opens a separate OS window, "Settings.exe",
   beside the lobby, shown while the lobby is visible. It lists every colour of `Palette` in three columns with a
   swatch and a "#RRGGBB" field, grouped as ACCENT & LINES, SURFACES, BUTTONS & OVERLAYS, TEXT, ALERTS, MAP MARKERS and
@@ -2912,7 +2912,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
   another slot already uses, so a colour has one owner. Screens built later read the current Palette.
 - Tests: `ThemeTests` (40 unique keys and distinct built-in colours, none pure white or black, set/reset keeping alpha,
   hex parsing, markers and areas follow their slots). Built and unit-tested; not yet run in the game.
-### R151. A stairwell camera on every built floor and a Stairs page (owner request 21 Dec 2026)
+### R153. A stairwell camera on every built floor and a Stairs page (owner request 21 Dec 2026)
 - The owner asked for stairwell cameras like the existing Stairs top / middle / bottom on every stairwell landing. The
   built floors are 1, 3, 5, 6, 8 and 10; default cameras already covered 10 (Stairs top), 8 (Stairwell, on Main), 6
   (Stairs middle) and 1 (Stairs bottom). Two cameras are added in the same spot on their floor as the others (x 26.0,
@@ -2923,23 +2923,23 @@ every console, the Assistant, the director's summary and the rival panel read). 
   and unchanged; their names are kept, so existing anomaly and smoke references still match.
 - A camera file still holding exactly the 24 defaults of 0.15.2 (`CameraTable.PreviousDefaults()`) is replaced by the
   new defaults on load; an edited or picked file is kept as always.
-- Also the F8 button of R150 is called "Interface Colours" (owner request). Tests: defaults count 26, four pages, every
+- Also the F8 button of R152 is called "Interface Colours" (owner request). Tests: defaults count 26, four pages, every
   built floor has exactly one stairwell camera, the 24-camera file is recognised for the upgrade. Built and unit-tested;
   the two new camera views have not yet been looked at in the game.
 
-### R152. Main's Stairwell cloned to the Stairs page as Stairs floor 8 (owner request 21 Dec 2026)
+### R154. Main's Stairwell cloned to the Stairs page as Stairs floor 8 (owner request 21 Dec 2026)
 - The owner asked to clone "Stairwell" (Main's floor 8 stairwell camera, old nine cameras) into the Stairs page. A new
   default "Stairs floor 8" is the same place and view (26.0, 43.0, -10.5; pitch 25, yaw 37, fov 85; building power) on
   the Stairs page, between Stairs top and Stairs middle, so the Stairs page has all six built floors: 10, 8, 6, 5, 3, 1.
   Main keeps "Stairwell" unchanged, the old nine first cameras are untouched. Total default cameras: 27 (Main 9,
   Floors 6, Lobby & street 6, Stairs 6).
-- A camera file still holding exactly the untouched 26 defaults of R151 (`CameraTable.DefaultsBeforeFloor8Clone()`) or
+- A camera file still holding exactly the untouched 26 defaults of R153 (`CameraTable.DefaultsBeforeFloor8Clone()`) or
   the 24 of 0.15.2 is replaced by the new defaults on load; edited and picked files stay as they are.
 - Tests: defaults count 27, Stairs page 6, every built floor on the Stairs page has exactly one camera, Stairs floor 8 is
   the same place as Main's Stairwell, the 26-camera file is recognised for the upgrade. Built and unit-tested; the clone
   has not been looked at in the game yet.
 
-### R153. The default interface colours are main's again (owner request 21 Dec 2026)
+### R155. The default interface colours are main's again (owner request 21 Dec 2026)
 - The owner asked to set the interface colours back to what they were in main before the theme changes: only the colours.
   The default values of `Palette` are main's palette again: `Glass` #161616EB, `GlassDeep` #0E0E0EF2, `GlassLight`
   #2C2C2C99, `Edge` #D16A2FB3, `Hairline` #FFFFFF26, `Chrome` #D16A2F, `Accent` #F0843C, `AccentDim` #8A4A22,
@@ -2956,9 +2956,9 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - Tests: `ThemeTests` assert every slot's RGBA default is unique, the default values above are main's, and the contrast
   tests still pass with main's palette. Built and unit-tested; deployed for the owner.
 
-### R154. The interface colour picker: a colour wheel on top of the manual #RRGGBB codes (owner request 21 Dec 2026)
+### R158. The interface colour picker: a colour wheel on top of the manual #RRGGBB codes (owner request 21 Dec 2026)
 - The owner asked for an interactive colour selection in the form of a wheel on top of the manual RGB codes. The
-  Settings.exe window (R150) keeps every "#RRGGBB" field and gains a picker panel at the top: an HSV colour wheel with a
+  Settings.exe window (R152) keeps every "#RRGGBB" field and gains a picker panel at the top: an HSV colour wheel with a
   hue ring (hue 0, red, at the right; the hue rises counter-clockwise) and a saturation/brightness square inside it
   (saturation left to right, brightness bottom to top). Dragging on the ring sets the hue, dragging in the square sets
   saturation and brightness; the two markers follow the picked colour.

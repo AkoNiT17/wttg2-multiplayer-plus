@@ -3,7 +3,7 @@ using System;
 namespace WTTG2MP.Core.Ui
 {
     /// <summary>
-    /// The maths and textures behind the interface colour picker (R154): an HSV colour wheel with a hue ring (hue 0,
+    /// The maths and textures behind the interface colour picker (R158): an HSV colour wheel with a hue ring (hue 0,
     /// red, at the right; the hue rises counter-clockwise) and a saturation/brightness square inside it. Positions and
     /// radii are fractions of the wheel's size measured from its centre, x to the right and y down (the screen).
     /// Nothing here needs Unity; the game side turns the RGBA buffers into textures and the points into pointer
