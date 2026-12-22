@@ -282,119 +282,286 @@ namespace WTTG2MP.Core.State
         /// <summary>
         /// Keeps camera icons from covering each other. Several cameras of one floor share a lane (the apartment's rooms,
         /// the lobby) or a corridor camera meets a stairwell one, so their icons would land on the same spot. Icons whose
-        /// footprints overlap vertically (a run of neighbours, top to bottom) are spread sideways in their left-to-right
-        /// order around their true spots, at most <see cref="IconFootprint"/> apart and inside the map width outside the
-        /// floor-label column. A crowded row shrinks its step so every icon stays on the map; an icon stays inside its
-        /// area when the area is wide enough for the footprint, otherwise it falls back to the map bounds.
+        /// footprints actually overlap are spread sideways around their true spots, at most <see cref="IconFootprint"/>
+        /// apart and inside the map width outside the floor-label column. A crowded row shrinks its step so every icon
+        /// stays on the map; an icon that has a neighbour stays inside its area when the area is wide enough for the
+        /// footprint, otherwise it falls back to the map bounds. An icon with no overlapping neighbour keeps its exact
+        /// projected spot.
         /// </summary>
         void SpreadCameraIcons(List<MapCameraIcon> icons, IList<AnchorSpec> cams)
         {
             int n = icons.Count;
             if (n == 0) return;
+            var rawU = new float[n];
+            var rawV = new float[n];
             var byV = new List<int>(n);
-            for (int i = 0; i < n; i++) byV.Add(i);
+            for (int i = 0; i < n; i++)
+            {
+                rawU[i] = icons[i].U;
+                rawV[i] = icons[i].V;
+                byV.Add(i);
+            }
             byV.Sort((a, b) =>
             {
-                int c = icons[a].V.CompareTo(icons[b].V);
+                int c = rawV[a].CompareTo(rawV[b]);
                 if (c != 0) return c;
-                c = icons[a].U.CompareTo(icons[b].U);
+                c = rawU[a].CompareTo(rawU[b]);
                 return c != 0 ? c : icons[a].Camera.CompareTo(icons[b].Camera);
             });
             int start = 0;
             while (start < n)
             {
                 int end = start + 1;
-                while (end < n && icons[byV[end]].V - icons[byV[end - 1]].V < IconFootprint) end++;
-                SpreadRun(icons, byV, start, end - start, cams);
+                while (end < n && rawV[byV[end]] - rawV[byV[end - 1]] < IconFootprint) end++;
+                SpreadRun(icons, byV, start, end - start, cams, rawU, rawV);
                 start = end;
             }
         }
 
         /// <summary>
-        /// One row of icons: sorts them by U (camera number breaks ties) and fits them near their raw U with a minimum
-        /// spacing of min(<see cref="IconFootprint"/>, available / (count - 1)), inside the map's usable width and inside
-        /// each icon's area where that area is wide enough. Area limits that cannot all be met are relaxed to the map bounds.
+        /// One vertical component of icons: splits it into rows of icons that really overlap, sorts each row by U and
+        /// fits it near its raw U with a minimum spacing of min(<see cref="IconFootprint"/>, available / (count - 1)),
+        /// inside the map's usable width and inside each icon's area where that area is wide enough. Icons that overlap
+        /// no other icon keep their raw U (clamped only to the map width); area limits that cannot all be met are relaxed
+        /// to the map bounds.
         /// </summary>
-        void SpreadRun(List<MapCameraIcon> icons, List<int> byV, int first, int count, IList<AnchorSpec> cams)
+        void SpreadRun(List<MapCameraIcon> icons, List<int> byV, int first, int count, IList<AnchorSpec> cams,
+            float[] rawU, float[] rawV)
         {
-            var run = byV.GetRange(first, count);
-            run.Sort((a, b) =>
-            {
-                int c = icons[a].U.CompareTo(icons[b].U);
-                return c != 0 ? c : icons[a].Camera.CompareTo(icons[b].Camera);
-            });
             float half = IconFootprint * 0.5f;
             float left = LabelWidth + half, right = Width - half;
-            float available = right - left;
-            float step = count > 1 ? Math.Min(IconFootprint, available / (count - 1)) : IconFootprint;
+            if (count == 1)
+            {
+                int solo = byV[first];
+                MapCameraIcon only = icons[solo];
+                only.U = Math.Max(left, Math.Min(right, only.U));
+                icons[solo] = only;
+                return;
+            }
+            var run = byV.GetRange(first, count);
+            var localU = new float[count];
+            var localV = new float[count];
             var lo = new float[count];
             var hi = new float[count];
             var limited = new bool[count];
-            var iconLo = new float[icons.Count];
-            var iconHi = new float[icons.Count];
-            var iconLimited = new bool[icons.Count];
             for (int k = 0; k < count; k++)
             {
                 int id = run[k];
-                IconBounds(icons[id].Camera, cams, left, right, half, out iconLo[id], out iconHi[id], out iconLimited[id]);
+                localU[k] = rawU[id];
+                localV[k] = rawV[id];
             }
-            FillBounds(run, iconLo, iconHi, iconLimited, lo, hi, limited);
-            if (FirstInfeasible(lo, hi, step, count) >= 0)
+            for (int k = 0; k < count; k++)
             {
-                // The camera number tie-breaker can put a room icon between two icons of areas that meet at the right
-                // edge (two stairwell cameras with the maintenance room): ties may be ordered left to right by their
-                // areas when the camera order cannot fit them all.
-                bool tie = false;
-                for (int k = 1; k < count; k++)
-                    if (icons[run[k]].U == icons[run[k - 1]].U) { tie = true; break; }
-                if (tie)
-                {
-                    run.Sort((a, b) =>
+                int id = run[k];
+                bool neighbour = false;
+                for (int j = 0; j < count; j++)
+                    if (j != k && Math.Abs(localU[j] - localU[k]) < IconFootprint
+                        && Math.Abs(localV[j] - localV[k]) < IconFootprint)
                     {
-                        int c = icons[a].U.CompareTo(icons[b].U);
-                        if (c != 0) return c;
-                        c = iconLo[a].CompareTo(iconLo[b]);
-                        if (c != 0) return c;
-                        c = iconHi[a].CompareTo(iconHi[b]);
-                        return c != 0 ? c : icons[a].Camera.CompareTo(icons[b].Camera);
-                    });
-                    FillBounds(run, iconLo, iconHi, iconLimited, lo, hi, limited);
-                }
-            }
-            // If the area limits cannot be satisfied together (a crowded area, or areas touching in the run), relax
-            // them one at a time to the map bounds; global bounds and the shrunk step always leave a feasible layout.
-            for (int guard = 0; guard <= count * 2; guard++)
-            {
-                int bad = FirstInfeasible(lo, hi, step, count);
-                if (bad < 0) break;
-                if (limited[bad])
-                {
-                    lo[bad] = left;
-                    hi[bad] = right;
-                    limited[bad] = false;
-                    continue;
-                }
-                int relax = -1;
-                float worst = float.NegativeInfinity;
-                for (int t = 0; t <= bad; t++)
-                    if (limited[t])
-                    {
-                        float push = lo[t] - t * step;
-                        if (relax < 0 || push > worst) { relax = t; worst = push; }
+                        neighbour = true;
+                        break;
                     }
+                if (neighbour)
+                    IconBounds(icons[id].Camera, cams, left, right, half, out lo[k], out hi[k], out limited[k]);
+                else
+                {
+                    lo[k] = left;
+                    hi[k] = right;
+                    limited[k] = false;
+                }
+            }
+            float available = right - left;
+            float step = Math.Min(IconFootprint, available / (count - 1));
+            var order = new List<int>(count);
+            for (int k = 0; k < count; k++) order.Add(k);
+            order.Sort((a, b) =>
+            {
+                int c = localU[a].CompareTo(localU[b]);
+                if (c != 0) return c;
+                c = icons[run[a]].Camera.CompareTo(icons[run[b]].Camera);
+                return c != 0 ? c : a.CompareTo(b);
+            });
+            float[] best;
+            float bestCost;
+            SolveRun(order, localU, localV, lo, hi, limited, step, left, right, out best, out bestCost);
+            // Equal-U ties may be ordered by their areas (the maintenance room left of the stairwell, for example);
+            // pick whichever tie order moves the icons less.
+            var areaOrder = new List<int>(order);
+            areaOrder.Sort((a, b) =>
+            {
+                int c = localU[a].CompareTo(localU[b]);
+                if (c != 0) return c;
+                c = lo[a].CompareTo(lo[b]);
+                if (c != 0) return c;
+                c = hi[a].CompareTo(hi[b]);
+                if (c != 0) return c;
+                c = icons[run[a]].Camera.CompareTo(icons[run[b]].Camera);
+                return c != 0 ? c : a.CompareTo(b);
+            });
+            bool differs = false;
+            for (int k = 0; k < count; k++)
+                if (areaOrder[k] != order[k]) { differs = true; break; }
+            if (differs)
+            {
+                float[] alternative;
+                float alternativeCost;
+                SolveRun(areaOrder, localU, localV, lo, hi, limited, step, left, right, out alternative, out alternativeCost);
+                if (alternativeCost < bestCost - 0.0001f) best = alternative;
+            }
+            for (int k = 0; k < count; k++)
+            {
+                MapCameraIcon ic = icons[run[k]];
+                ic.U = best[k];
+                icons[run[k]] = ic;
+            }
+        }
+
+        /// <summary>
+        /// Fits one ordered run: spacing constraints between icons that overlap vertically, map/area bounds, and a
+        /// Dykstra projection back towards the raw U. Area limits that make the constraints infeasible are relaxed one
+        /// at a time to the map bounds. Returns the positions by local icon index and their total movement.
+        /// </summary>
+        void SolveRun(List<int> order, float[] localU, float[] localV, float[] localLo, float[] localHi,
+            bool[] localLimited, float step, float left, float right, out float[] result, out float cost)
+        {
+            int n = order.Count;
+            var target = new float[n];
+            var lo = new float[n];
+            var hi = new float[n];
+            var limited = new bool[n];
+            for (int k = 0; k < n; k++)
+            {
+                int local = order[k];
+                target[k] = localU[local];
+                lo[k] = localLo[local];
+                hi[k] = localHi[local];
+                limited[k] = localLimited[local];
+            }
+            // Only icons whose footprints overlap vertically need horizontal spacing; a chain A-B-C must not also
+            // separate A from C.
+            var direct = new bool[n, n];
+            for (int a = 0; a < n; a++)
+                for (int b = a + 1; b < n; b++)
+                    if (Math.Abs(localV[order[a]] - localV[order[b]]) < IconFootprint)
+                        direct[a, b] = true;
+            var reach = (bool[,])direct.Clone();
+            for (int m = 0; m < n; m++)
+                for (int a = 0; a < n; a++)
+                    if (reach[a, m])
+                        for (int b = 0; b < n; b++)
+                            if (reach[m, b]) reach[a, b] = true;
+            // An edge already implied by a two-or-more-edge path is unnecessary: every edge adds at least one step.
+            var edgeA = new List<int>();
+            var edgeB = new List<int>();
+            for (int a = 0; a < n; a++)
+                for (int b = a + 1; b < n; b++)
+                {
+                    if (!direct[a, b]) continue;
+                    bool implied = false;
+                    for (int m = a + 1; m < b && !implied; m++)
+                        if (direct[a, m] && reach[m, b]) implied = true;
+                    if (!implied) { edgeA.Add(a); edgeB.Add(b); }
+                }
+            for (int guard = 0; guard <= n; guard++)
+            {
+                var earliest = new float[n];
+                var pred = new int[n];
+                for (int k = 0; k < n; k++)
+                {
+                    earliest[k] = lo[k];
+                    pred[k] = -1;
+                }
+                for (int k = 0; k < n; k++)
+                    for (int e = 0; e < edgeB.Count; e++)
+                        if (edgeB[e] == k)
+                        {
+                            int a = edgeA[e];
+                            float need = earliest[a] + step;
+                            if (need > earliest[k])
+                            {
+                                earliest[k] = need;
+                                pred[k] = a;
+                            }
+                        }
+                int bad = -1;
+                for (int k = 0; k < n; k++)
+                    if (earliest[k] > hi[k] + 0.0001f) { bad = k; break; }
+                if (bad < 0) break;
+                int relax = -1;
+                if (limited[bad]) relax = bad;
+                else
+                {
+                    int t = pred[bad];
+                    while (t >= 0)
+                    {
+                        if (limited[t]) { relax = t; break; }
+                        t = pred[t];
+                    }
+                }
+                if (relax < 0)
+                    for (int k = bad; k >= 0; k--)
+                        if (limited[k]) { relax = k; break; }
                 if (relax < 0) break;
                 lo[relax] = left;
                 hi[relax] = right;
                 limited[relax] = false;
             }
-            var target = new float[count];
-            for (int k = 0; k < count; k++) target[k] = icons[run[k]].U;
-            float[] pos = FitRun(target, lo, hi, step);
-            for (int k = 0; k < count; k++)
+            // Dykstra's alternating projections between the bounds and the pairwise spacing constraints.
+            var x = (float[])target.Clone();
+            var correction = new float[n];
+            var qa = new float[edgeA.Count];
+            var qb = new float[edgeB.Count];
+            var start = new float[n];
+            for (int iter = 0; iter < 5000; iter++)
             {
-                MapCameraIcon ic = icons[run[k]];
-                ic.U = pos[k];
-                icons[run[k]] = ic;
+                float change = 0f;
+                for (int k = 0; k < n; k++) start[k] = x[k];
+                for (int k = 0; k < n; k++)
+                {
+                    float old = correction[k];
+                    float y = x[k] + correction[k];
+                    float b = Math.Max(lo[k], Math.Min(hi[k], y));
+                    correction[k] = y - b;
+                    x[k] = b;
+                    float d = Math.Abs(correction[k] - old);
+                    if (d > change) change = d;
+                }
+                for (int e = 0; e < edgeA.Count; e++)
+                {
+                    int a = edgeA[e], b = edgeB[e];
+                    float oldQa = qa[e], oldQb = qb[e];
+                    float ya = x[a] + qa[e];
+                    float yb = x[b] + qb[e];
+                    float za = ya, zb = yb;
+                    if (zb - za < step)
+                    {
+                        float delta = (step - (zb - za)) * 0.5f;
+                        za -= delta;
+                        zb += delta;
+                    }
+                    qa[e] = ya - za;
+                    qb[e] = yb - zb;
+                    x[a] = za;
+                    x[b] = zb;
+                    float d = Math.Max(Math.Abs(qa[e] - oldQa), Math.Abs(qb[e] - oldQb));
+                    if (d > change) change = d;
+                }
+                for (int k = 0; k < n; k++)
+                {
+                    float d = Math.Abs(x[k] - start[k]);
+                    if (d > change) change = d;
+                }
+                // Corrections count too: Dykstra's x can stall for several steps while the corrections still move.
+                if (change < 0.001f) break;
+            }
+            for (int k = 0; k < n; k++) x[k] = Math.Max(lo[k], Math.Min(hi[k], x[k]));
+            result = new float[n];
+            cost = 0f;
+            for (int k = 0; k < n; k++)
+            {
+                int local = order[k];
+                result[local] = x[k];
+                cost += Math.Abs(x[k] - target[k]);
             }
         }
 
@@ -413,18 +580,6 @@ namespace WTTG2MP.Core.State
             limited = true;
         }
 
-        static void FillBounds(List<int> run, float[] iconLo, float[] iconHi, bool[] iconLimited,
-            float[] lo, float[] hi, bool[] limited)
-        {
-            for (int k = 0; k < run.Count; k++)
-            {
-                int id = run[k];
-                lo[k] = iconLo[id];
-                hi[k] = iconHi[id];
-                limited[k] = iconLimited[id];
-            }
-        }
-
         /// <summary>The map box of the camera's area, when its world spot lies in one.</summary>
         bool CameraAreaRect(IList<AnchorSpec> cams, int camera, out MapRect rect)
         {
@@ -436,83 +591,6 @@ namespace WTTG2MP.Core.State
             foreach (MapAreaBox box in Boxes)
                 if (box.Area.Id == area.Id) { rect = box.Rect; return true; }
             return false;
-        }
-
-        /// <summary>The first icon whose box and minimum spacing cannot be met (greedy earliest placement), or -1.</summary>
-        static int FirstInfeasible(float[] lo, float[] hi, float step, int count)
-        {
-            float prev = 0f;
-            for (int k = 0; k < count; k++)
-            {
-                float x = k == 0 ? lo[0] : Math.Max(lo[k], prev + step);
-                if (x > hi[k] + 0.0001f) return k;
-                prev = x;
-            }
-            return -1;
-        }
-
-        /// <summary>
-        /// Closest positions to <paramref name="target"/> with each icon in [lo, hi] and neighbours at least
-        /// <paramref name="step"/> apart: Dykstra's alternating projections between the bounds and the spacing constraints.
-        /// </summary>
-        static float[] FitRun(float[] target, float[] lo, float[] hi, float step)
-        {
-            int n = target.Length;
-            var x = (float[])target.Clone();
-            var p = new float[n];
-            var q = new float[n];
-            var bounded = new float[n];
-            var shifted = new float[n];
-            var next = new float[n];
-            for (int iter = 0; iter < 5000; iter++)
-            {
-                for (int k = 0; k < n; k++)
-                {
-                    float y = x[k] + p[k];
-                    float b = Math.Max(lo[k], Math.Min(hi[k], y));
-                    p[k] = y - b;
-                    bounded[k] = b;
-                }
-                for (int k = 0; k < n; k++) shifted[k] = bounded[k] + q[k];
-                ProjectSpacing(shifted, step, next);
-                float diff = 0f;
-                for (int k = 0; k < n; k++)
-                {
-                    q[k] = shifted[k] - next[k];
-                    float d = Math.Abs(next[k] - x[k]);
-                    if (d > diff) diff = d;
-                    x[k] = next[k];
-                }
-                if (diff < 0.000001f) break;
-            }
-            for (int k = 0; k < n; k++) x[k] = Math.Max(lo[k], Math.Min(hi[k], x[k]));
-            return x;
-        }
-
-        /// <summary>Projects positions onto "neighbours at least step apart" (pool-adjacent-violators on U - k * step).</summary>
-        static void ProjectSpacing(float[] positions, float step, float[] result)
-        {
-            int n = positions.Length;
-            var val = new float[n];
-            var num = new int[n];
-            int blocks = 0;
-            for (int i = 0; i < n; i++)
-            {
-                val[blocks] = positions[i] - i * step;
-                num[blocks] = 1;
-                blocks++;
-                while (blocks > 1 && val[blocks - 2] > val[blocks - 1])
-                {
-                    int b = blocks - 1;
-                    int total = num[b - 1] + num[b];
-                    val[b - 1] = (val[b - 1] * num[b - 1] + val[b] * num[b]) / total;
-                    num[b - 1] = total;
-                    blocks--;
-                }
-            }
-            int at = 0;
-            for (int b = 0; b < blocks; b++)
-                for (int c = 0; c < num[b]; c++, at++) result[at] = val[b] + at * step;
         }
 
         /// <summary>The camera icon under a click (nearest within <paramref name="radius"/>), -1 when none.</summary>

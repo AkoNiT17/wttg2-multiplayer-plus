@@ -1,4 +1,4 @@
-﻿# Decisions and open questions
+# Decisions and open questions
 
 Key technical decisions for the WTTG2 multiplayer mod, with the reasons, and the questions the owner should
 answer. Details are in `docs/plan.md`; game facts are in `docs/code-map.md`.
@@ -2897,6 +2897,33 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - **Banner:** WTTG2+'s enemies are named ("Tanner is here"). LOCKED is not "the night is over" there, because a tarot card also locks the
   enemies for a while.
 - Not run in the game yet. Smoke scenario: `plus` (sets the enemy states, not the real visits). Core tests: `PlusSessionTests`.
+
+## Camera icons no longer cover each other on the map (21 Dec 2026)
+
+### R149. Map camera icons are spread sideways instead of overlapping (owner report 21 Dec 2026)
+- Several cameras of one floor share a map lane (the apartment's Desk and Bathroom are both in floor 8's Rooms band, the
+  lobby cameras in floor 1's Rooms band), and a corridor camera at the stairwell end meets the stairwell camera of the
+  same floor. All of them projected to nearly the same point, so their 16-unit icons covered each other.
+- `BuildingMapLayout.CameraIcons` now runs a spreading pass after projecting: only icons whose footprints actually
+  overlap (both vertically and horizontally) are spread, and only those icons have their positions pulled into their
+  area. An icon with no overlapping neighbour keeps its exact projected spot (as when it is alone on its floor or in
+  its lane; only the map's label-column bounds still apply, `IconFootprint` 18 units: the 16 drawn plus a 2-unit gap).
+  A vertical chain A-B-C does not spread A and C
+  when they do not overlap; the spacing constraints are only between overlapping pairs.
+- Overlapping icons are sorted by their raw U and placed as close to their raw spots as possible, with the step shrunk
+  to `available / (count - 1)` on a crowded row so every icon stays on the map. Equal-U ties are tried both in camera
+  order and by area bounds, and the order that moves the icons less is used (the maintenance room goes left of the
+  stairwell on floor 8).
+- Icons stay out of the floor-label column: the horizontal limits are `LabelWidth + half` and `Width - half` (30 + 9 and
+  334 - 9), leaving room for 16 full-size icons at the normal 18-unit step. An icon with a neighbour also stays inside
+  its own area's horizontal box, inset by half a footprint, when that area is wide enough for it; where the areas of a
+  row cannot all be satisfied (a crowded room or two areas meeting), the area limits are relaxed to the map bounds.
+- The drawn icon, the click test (`CameraAt`) and the area-label avoidance all read the spread positions. Core tests:
+  `Camera_icons_never_cover_each_other_on_the_map`,
+  `Cameras_of_one_room_are_fanned_out_around_their_spots`, `Crowded_camera_rows_stay_on_the_map`,
+  `Camera_icons_stay_inside_their_area_where_it_fits`, `A_lone_camera_keeps_its_exact_projected_spot`,
+  `Maintenance_room_is_placed_left_of_the_stairwell`, `Icons_that_only_chain_vertically_do_not_spread` and
+  `Camera_icons_tied_on_spot_are_ordered_by_camera`.
 
 ### R156. Director card "Slow internet" (owner request 21 Dec 2026, protocol 1.16)
 - The owner asked whether the director could change the hacker's internet speed for a short time and chose: cooldown 200 s,
