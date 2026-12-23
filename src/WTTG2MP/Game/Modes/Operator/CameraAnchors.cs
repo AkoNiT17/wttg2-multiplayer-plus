@@ -45,12 +45,12 @@ namespace WTTG2MP.Game.Modes.Operator
                     var errors = new List<string>();
                     List<AnchorSpec> list = AnchorFile.Parse(text, errors);
                     foreach (string e in errors) MpLog.Warn(FileName + " " + e);
-                    if (text.IndexOf(CameraTable.FormatMark, StringComparison.Ordinal) < 0 && AnchorFile.SameListExact(list, CameraTable.OldDefaults()))
+                    if (CameraTable.IsOldNineFile(text, list))
                     {
                         File.WriteAllText(path, AnchorFile.Format(Defaults(), Header));
                         MpLog.Info(FileName + " had the old nine default cameras: replaced by the " + Defaults().Count + " building cameras");
                     }
-                    else if (AnchorFile.SameListExact(list, CameraTable.PreviousDefaults()) || AnchorFile.SameListExact(list, CameraTable.DefaultsBeforeFloor8Clone()))
+                    else if (CameraTable.IsUntouchedOlderDefaults(list))
                     {
                         // still the untouched 24 defaults of 0.15.2 or the 26 of R153: take the stairwell cameras, the Stairs page and its floor 8 clone (R153, R154)
                         File.WriteAllText(path, AnchorFile.Format(Defaults(), Header));

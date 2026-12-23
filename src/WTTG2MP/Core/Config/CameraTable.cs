@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace WTTG2MP.Core.Config
@@ -127,6 +128,18 @@ namespace WTTG2MP.Core.Config
                 new KeyValuePair<AnchorSpec, AnchorSpec>(new AnchorSpec("Maintenance room", 25.67f, 42.26f, -1.85f, 20f, 135f, 85f, 8, O, PageGround), now.Find(a => a.Name == "Maintenance room")),
                 new KeyValuePair<AnchorSpec, AnchorSpec>(new AnchorSpec("Street", -6.0f, 4.5f, 192.0f, 15f, 45f, 80f, 0, O, PageGround), null),
             };
+        }
+
+        /// <summary>Whether the text and cameras are an untouched pre-format-2 file of the old nine defaults.</summary>
+        public static bool IsOldNineFile(string text, IList<AnchorSpec> list)
+        {
+            return text != null && text.IndexOf(FormatMark, StringComparison.Ordinal) < 0 && AnchorFile.SameListExact(list, OldDefaults());
+        }
+
+        /// <summary>Whether the cameras are exactly the untouched 24 defaults of 0.15.2 or 26 defaults of R153.</summary>
+        public static bool IsUntouchedOlderDefaults(IList<AnchorSpec> list)
+        {
+            return AnchorFile.SameListExact(list, PreviousDefaults()) || AnchorFile.SameListExact(list, DefaultsBeforeFloor8Clone());
         }
 
         /// <summary>

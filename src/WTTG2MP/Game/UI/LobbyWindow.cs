@@ -183,7 +183,7 @@ namespace WTTG2MP.Game.UI
             // Fade and a short slide in when shown.
             float k = UiMotion.EaseOutCubic((Time.unscaledTime - shownAt) / 0.25f);
             group.alpha = k;
-            themeWin.Tick(true);
+            themeWin.Tick();
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + 0.1f;
             Refresh();
@@ -393,7 +393,7 @@ namespace WTTG2MP.Game.UI
             flow.Manage(leaveButton.Rt);
             closeButton = Ui.Button(b, "Close menu", () => open = false, UiIcon.Close);
             flow.Manage(closeButton.Rt);
-            assistantButton = Ui.Button(b, "Web Assistant (fan tool; " + cfg.AssistantKey.Value + ")", cfg.OpenAssistant, UiIcon.Globe);
+            assistantButton = Ui.Button(b, "Web Assistant (fan tool; the panel is " + cfg.AssistantKey.Value + ")", cfg.OpenAssistant, UiIcon.Globe);
             flow.Manage(assistantButton.Rt);
             settingsButton = Ui.Button(b, "Interface Colours", themeWin.Toggle, UiIcon.Gear);
             settingsButton.Tip("Interface colours: change every colour of the mod (accents, backgrounds, borders, text, alerts, map) and see the change at once. Saved in wttg2mp.cfg [Theme].");

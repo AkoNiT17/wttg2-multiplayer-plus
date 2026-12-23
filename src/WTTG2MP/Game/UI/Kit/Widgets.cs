@@ -62,7 +62,9 @@ namespace WTTG2MP.Game.UI.Kit
             {
                 if (Button.interactable == value) return;
                 Button.interactable = value;
-                Ui.Tint(Face, value ? baseFace : UiTheme.C(Palette.SlotDisabled));
+                // Look the slot's colour up again: a live theme edit changed the Palette field since the button was built.
+                ThemeColor restore = baseFace.Slot != null ? UiTheme.C(baseFace.Slot, baseFace.Color.a) : baseFace;
+                Ui.Tint(Face, value ? restore : UiTheme.C(Palette.SlotDisabled));
                 Ui.Tint(Label, UiTheme.C(value ? Palette.SlotText : Palette.SlotTextFaint));
                 if (IconImage != null) Ui.Tint(IconImage, UiTheme.C(value ? Palette.SlotAccent : Palette.SlotTextFaint));
             }
@@ -129,7 +131,7 @@ namespace WTTG2MP.Game.UI.Kit
             {
                 bool on = k == i;
                 tabs[k].SetFace(UiTheme.C(on ? Palette.SlotButtonFace : Palette.SlotGlassDeep));
-                Ui.Tint(tabs[k].Label, UiTheme.C(on ? Palette.SlotText : Palette.SlotTextDim));
+                if (tabs[k].Button.interactable) Ui.Tint(tabs[k].Label, UiTheme.C(on ? Palette.SlotText : Palette.SlotTextDim));
                 Ui.SetActive(lines[k], on);
             }
             if (notify && changed != null) changed(i);
@@ -170,7 +172,9 @@ namespace WTTG2MP.Game.UI.Kit
             Ui.Place(label.rectTransform, 44f, 0f, w - 44f, 22f);
             button = Rt.gameObject.AddComponent<Button>();
             button.targetGraphic = track;
-            button.colors = Ui.Tints();
+            ColorBlock colors = Ui.Tints();
+            colors.disabledColor = Color.white; // the Disabled slot itself is the switched-off face colour (as on UButton)
+            button.colors = colors;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.onClick.AddListener(() =>
             {
@@ -357,7 +361,11 @@ namespace WTTG2MP.Game.UI.Kit
     {
         public Action Down;
 
-        public void OnPointerDown(PointerEventData e) { if (Down != null) Down(); }
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (e != null && e.button != PointerEventData.InputButton.Left) return;
+            if (Down != null) Down();
+        }
     }
 
     /// <summary>Hover text of an element (shown by the root's tooltip after a short delay).</summary>

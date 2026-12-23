@@ -24,7 +24,7 @@ namespace WTTG2MP.Core.Ui
         {
             string h = hex.TrimStart('#');
             if (h.Length != 6 && h.Length != 8) throw new FormatException("colour must be #RRGGBB or #RRGGBBAA: " + hex);
-            Func<int, float> c = i => int.Parse(h.Substring(i, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255f;
+            Func<int, float> c = i => int.Parse(h.Substring(i, 2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture) / 255f;
             return new UiColor(c(0), c(2), c(4), h.Length == 8 ? c(6) : 1f);
         }
 
@@ -37,9 +37,9 @@ namespace WTTG2MP.Core.Ui
             if (h.StartsWith("#", StringComparison.Ordinal)) h = h.Substring(1);
             if (h.Length != 6) return false;
             int r, g, b;
-            if (!int.TryParse(h.Substring(0, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out r)) return false;
-            if (!int.TryParse(h.Substring(2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out g)) return false;
-            if (!int.TryParse(h.Substring(4, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out b)) return false;
+            if (!int.TryParse(h.Substring(0, 2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out r)) return false;
+            if (!int.TryParse(h.Substring(2, 2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out g)) return false;
+            if (!int.TryParse(h.Substring(4, 2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out b)) return false;
             c = new UiColor(r / 255f, g / 255f, b / 255f, 1f);
             return true;
         }
@@ -184,9 +184,8 @@ namespace WTTG2MP.Core.Ui
     /// </summary>
     public static class Palette
     {
-        // The default colours are those of main before the green theme (owner request 21 Dec 2026, R155): the game's orange
-        // accent on flat near-black surfaces. Only the defaults are restored; the settings window still lets every colour
-        // be changed and saved in [Theme].
+        // The default colours are the original palette of main (R155): the game's orange accent on flat near-black
+        // surfaces. The settings window still lets every colour be changed and saved in [Theme].
         public static UiColor Glass = UiColor.Hex("#161616EB");       // panel body
         public static UiColor GlassDeep = UiColor.Hex("#0E0E0EF2");   // headers, inputs, the lobby window
         public static UiColor GlassLight = UiColor.Hex("#2C2C2C99");  // rows, hovered rows

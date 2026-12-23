@@ -3,9 +3,20 @@
 Test results per chunk: automated smoke runs in the real game (`tools/smoke.ps1`) and the human two-player
 checklists for the owner and the friend. Newest first.
 
+## Interface branch after the fifth review: UI and anomaly smokes (23 Dec 2026, 0.15.2 plus R152-R160 and main R156-R157)
+
+Branch `ui/interface` with the final review fixes (explicit-slot runtime registry, button/toggle disabled colours, typed-field save on finish, strict hex parsing, Core camera-upgrade helpers, reduced branch history in `docs/decisions.md`). Unit tests: **995 passed, 0 failed**; plugin build Release: 0 errors, 0 warnings. Deployed DLL SHA-256 `dd0979b4fe413575aad5948bf825c7b59dde1401b0c395a3307cb20ae6d9cd64`. Real game smoke runs on Windows, TCP loopback:
+
+| Scenario | Result | Notes |
+|---|---|---|
+| `ui` | pass (135.8 s / 128.1 s) | host lobby on title, ping banner and toast; guest console at 720p/1080p, thumbnail and map-icon click paths, normal/IR/blackout/threat map, PC tab, F8 lobby; UI cost 4.9 % (93.8 vs 98.6 fps); 0 exceptions |
+| `anomaly` | pass (293.2 s / 284.7 s) | 25 of 25 anomaly types rendered and reported, 48 spawned, 36 reports, 49 acks with 0 failures, reference frames 27/27, score card 3702/B on both screens; 0 exceptions |
+
+The first `anomaly` attempt exited during startup before either smoke wrote a result (the known splash/title flake; the logs showed no exception), and the retry above passed. Not run in this round: `building`, `camaudit`, `props`, `cheats` and the two-player modes other than the `ui`/`anomaly` runs above.
+
 ## Interface branch after the third review: stairwell camera smokes (23 Dec 2026, 0.15.2 plus R152-R160 and main R156-R157)
 
-Branch `ui/interface` merged with `origin/main` `6e98bc6` (PR #3 not pushed yet). Unit tests: **994 passed, 0 failed**; plugin build
+Branch `ui/interface` merged with `origin/main` `6e98bc6`. Unit tests: **994 passed, 0 failed**; plugin build
 Release: 0 errors, 0 warnings. Deployed DLL SHA-256 `6814d08a994502edbc3849abe17d9f641c26922baa178298cbac06d7555e1fe2`.
 Real game smoke runs on Windows, TCP loopback:
 

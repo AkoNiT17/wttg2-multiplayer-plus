@@ -190,6 +190,33 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
+        public void Camera_file_upgrade_recognises_formatted_old_default_sets()
+        {
+            var errors = new List<string>();
+            string oldText = AnchorFile.Format(CameraTable.OldDefaults(), "old header");
+            Assert.DoesNotContain(CameraTable.FormatMark, oldText);
+            List<AnchorSpec> old = AnchorFile.Parse(oldText, errors);
+            Assert.Empty(errors);
+            Assert.True(CameraTable.IsOldNineFile(oldText, old));
+            Assert.False(CameraTable.IsOldNineFile(AnchorFile.Format(CameraTable.Defaults(), CameraTable.FormatMark), CameraTable.Defaults()));
+            foreach (List<AnchorSpec> set in new[] { CameraTable.PreviousDefaults(), CameraTable.DefaultsBeforeFloor8Clone() })
+            {
+                string text = AnchorFile.Format(set, "header with " + CameraTable.FormatMark);
+                List<AnchorSpec> parsed = AnchorFile.Parse(text, errors);
+                Assert.Empty(errors);
+                Assert.True(CameraTable.IsUntouchedOlderDefaults(parsed));
+                Assert.False(CameraTable.IsOldNineFile(text, parsed));
+                Assert.Contains(" | floor 8 | building | Main", text); // floor, power and page columns survive the round trip
+                parsed[0].Page = "My page";
+                Assert.False(CameraTable.IsUntouchedOlderDefaults(parsed));
+            }
+            string editedText = AnchorFile.Format(CameraTable.PreviousDefaults(), CameraTable.FormatMark)
+                .Replace("| " + CameraTable.PageMain, "| My page");
+            Assert.False(CameraTable.IsUntouchedOlderDefaults(AnchorFile.Parse(editedText, errors)));
+            Assert.Empty(errors);
+        }
+
+        [Fact]
         public void Camera_file_round_trip_keeps_floor_power_and_page()
         {
             List<AnchorSpec> d = CameraTable.Defaults();

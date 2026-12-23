@@ -145,7 +145,7 @@ namespace WTTG2MP.Game
             VersusSeedTimeout = File.Bind("Versus", "SeedTimeout", 20f, "Host, mode D: the guest waits this long (seconds after the host's world is live) for the host's web before it makes its own.");
             VersusCountdown = File.Bind("Versus", "CountdownSeconds", 3, "Host, mode D: the countdown before GO (0-10).");
             foreach (PaletteSlot slot in Palette.Slots)
-                theme[slot.Key] = File.Bind("Theme", slot.Key, "", slot.Name + ": #RRGGBB (empty = the built-in " + slot.DefaultHex + "). " + slot.Hint + " Also in the F8 menu's Interface colours window.");
+                theme[slot.Key] = File.Bind("Theme", slot.Key, "", slot.Name + ": #RRGGBB (empty = the built-in default). " + slot.Hint + " Also in the F8 menu's Interface colours window.");
             File.Save(); // writes the defaults on the first run
         }
 

@@ -71,6 +71,7 @@ namespace WTTG2MP.Game.UI.Kit
 
             hueMarker = BuildMarker("HueMarker", HueMarkerSize);
             svMarker = BuildMarker("SvMarker", SvMarkerSize);
+            shownHue = 0f; // the square texture above is already for hue 0
             SetHsv(0f, 1f, 1f);
         }
 

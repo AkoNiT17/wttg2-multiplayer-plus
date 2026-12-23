@@ -69,11 +69,10 @@ namespace WTTG2MP.Game.UI
             if (layer != null && layer.gameObject.activeSelf) layer.gameObject.SetActive(false);
         }
 
-        /// <summary>Shows, builds on first use and keeps the fields in sync; hidden while the lobby is not visible.</summary>
-        public void Tick(bool lobbyVisible)
+        /// <summary>Shows, builds on first use and keeps the fields in sync; the lobby calls it only while visible.</summary>
+        public void Tick()
         {
-            bool show = open && lobbyVisible;
-            if (!show)
+            if (!open)
             {
                 if (layer != null && layer.gameObject.activeSelf) layer.gameObject.SetActive(false);
                 return;
@@ -221,7 +220,7 @@ namespace WTTG2MP.Game.UI
             Sync(true);
         }
 
-        /// <summary>Live preview while a valid colour is typed (the caller saves; nothing happens for a partial value).</summary>
+        /// <summary>Live preview while a valid colour is typed (nothing is saved until the field finishes; partial values do nothing).</summary>
         void Typed(PaletteSlot slot, string text)
         {
             if (syncing || text == null) return;
@@ -230,18 +229,18 @@ namespace WTTG2MP.Game.UI
             string error;
             if (!ThemeRuntime.ApplyHex(slot, trimmed, out error)) return;
             MakeActive(slot);
-            Save(slot);
             note = slot.Name + " set to " + slot.Hex + ".";
             noteError = false;
             Sync(false);
         }
 
-        /// <summary>Enter, a click elsewhere or leaving the field: apply the colour or explain what is wrong and restore the field.</summary>
+        /// <summary>Enter, a click elsewhere or leaving the field: save the colour or explain what is wrong and restore the field.</summary>
         void Finished(PaletteSlot slot, string text)
         {
             if (syncing) return;
             text = (text ?? "").Trim();
-            if (text == slot.Hex) return; // losing focus without an edit: no save and no "set to" note
+            // Losing focus without an edit (and with nothing pending from Typed): no save and no "set to" note.
+            if (text == slot.Hex && cfg.ThemeEntry(slot.Key) == slot.ConfigValue) return;
             MakeActive(slot);
             if (text.Length == 0)
             {

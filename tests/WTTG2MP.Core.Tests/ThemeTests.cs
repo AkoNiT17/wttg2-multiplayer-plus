@@ -39,9 +39,9 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
-        public void Default_colours_are_the_main_palette_before_the_green_theme()
+        public void Default_colours_are_the_original_main_palette()
         {
-            // R155: only the colours went back to main; the settings window and every other feature stay
+            // R155: the built-in defaults are main's original palette; every colour can still be changed in the settings window
             Assert.Equal("#161616EB", Palette.Glass.RgbaHex());
             Assert.Equal("#0E0E0EF2", Palette.GlassDeep.RgbaHex());
             Assert.Equal("#2C2C2C99", Palette.GlassLight.RgbaHex());
@@ -201,6 +201,9 @@ namespace WTTG2MP.Core.Tests
             Assert.False(UiColor.TryParseRgb("", out c));
             Assert.False(UiColor.TryParseRgb(null, out c));
             Assert.False(UiColor.TryParseRgb("#4DFF8", out c));
+            Assert.False(UiColor.TryParseRgb("# 1 2 3", out c));
+            Assert.False(UiColor.TryParseRgb("#01 02 03", out c));
+            Assert.Throws<System.FormatException>(() => UiColor.Hex("# 1 2 3"));
             Assert.Equal("#161616", Palette.Glass.RgbHex());
             Assert.Equal("#161616EB", Palette.Glass.RgbaHex());
         }

@@ -199,6 +199,7 @@ namespace WTTG2MP.Core.Tests
         }
     }
 
+    [Collection("ThemePalette")]
     public class UiPaletteTests
     {
         static readonly UiColor White = new UiColor(1, 1, 1), Black = new UiColor(0, 0, 0);
