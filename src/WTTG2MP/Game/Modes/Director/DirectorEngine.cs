@@ -64,6 +64,8 @@ namespace WTTG2MP.Game.Modes.Director
     {
         const double StateInterval = 0.25;
 
+        static readonly AccessTools.FieldRef<TheCloud, WebSiteDefinition> CurrentSite = AccessTools.FieldRefAccess<TheCloud, WebSiteDefinition>("curWebsiteDef");
+
         readonly HostToasts toasts;
         readonly Func<DirectorSettings> settings;
         readonly PeerLink link;
@@ -372,6 +374,7 @@ namespace WTTG2MP.Game.Modes.Director
                 LucasArmed = Escalation.HitmanArmedByGame,
                 PowerOn = g.PowerOn,
                 LockedOut = g.LockedOut,
+                RuleOfThreeSite = RuleOfThreeSiteOpen(),
                 Online = g.Online,
                 OpenForHacks = g.OpenForHacks,
                 AtPc = ForceAtPc ?? g.AtComputer,
@@ -386,11 +389,29 @@ namespace WTTG2MP.Game.Modes.Director
             w.Location = (byte)loc;
             w.CultSpotRooms = cultSpotRooms;
             w.PlaceName = loc.ToString();
+            w.OnRuleOfThree = w.RuleOfThreeSite != null;
             w.CultSpawnHere = ForceLocation.HasValue ? Escalation.CultSpawnAt(loc) : g.CultSpawnHere;
             double left;
             w.TraceRunning = CheatActions.TraceLeft(out left);
             w.TraceLeft = left;
             return w;
+        }
+
+        /// <summary>
+        /// The hacker is on the site "The Rule Of Three" (owner request 21 Dec 2026): the browser window is open — minimized
+        /// counts too, the game keeps the page loaded (owner follow-up) — and the game's current site is that wiki page
+        /// (<c>TheCloud.curWebsiteDef</c>, matched by title or document root, including WTTG2+'s "Claffis" and "ChosenAwake"
+        /// puzzle variants). The core gate refuses Blackout only while the hacker is also at the PC; closing the browser,
+        /// leaving the site or leaving the PC lifts the refusal. Returns the site's name for the refusal text, null when not on it.
+        /// </summary>
+        static string RuleOfThreeSiteOpen()
+        {
+            TheCloud cloud = GameManager.TheCloud;
+            AnnBehaviour ann = GameManager.BehaviourManager != null ? GameManager.BehaviourManager.AnnBehaviour : null;
+            if (cloud == null || ann == null || ann.Window == null || !ann.Window.activeSelf) return null;
+            WebSiteDefinition site = CurrentSite(cloud);
+            if (site == null) return null;
+            return DirectorDeck.RuleOfThreeSiteName(site.PageTitle, site.DocumentRoot, GameCompat.Plus);
         }
 
         /// <summary>A card's game call (the cheats' entry points, R72); false with the game's reason when it refused.</summary>
@@ -418,6 +439,7 @@ namespace WTTG2MP.Game.Modes.Director
                 case DirectorCard.Virus: return CheatActions.Run(CheatId.Virus, 0, out detail);
                 case DirectorCard.Blackout: return CheatActions.Run(CheatId.Blackout, 0, out detail);
                 case DirectorCard.Hack: return CheatActions.Run(CheatId.HackAttack, 0, out detail);
+                case DirectorCard.SlowInternet: return CheatActions.Run(CheatId.SlowInternet, 0, out detail);
                 case DirectorCard.Trace: return opts.PoliceTipOff ? CheatActions.PoliceTipOffCheck(out detail) : CheatActions.Run(CheatId.PoliceTrace, 0, out detail);
                 case DirectorCard.Cult:
                     // a chosen spot (protocol 1.14): that definition, wherever the hacker is (the rules checked "now" against his room)

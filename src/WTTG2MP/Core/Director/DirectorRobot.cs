@@ -145,6 +145,7 @@ namespace WTTG2MP.Core.Director
                 case DirectorCard.Cult: return p < 0.25 ? 0 : 0.3 + 1.2 * p;
                 case DirectorCard.Lucas: return p < 0.4 ? 0 : 0.4 + 1.4 * p;
                 case DirectorCard.DollMaker: return p < 0.6 ? 0 : 0.3 + 1.0 * p;
+                case DirectorCard.SlowInternet: return p < 0.08 ? 0 : 0.5 + 0.5 * p;
                 default: return 0;
             }
         }

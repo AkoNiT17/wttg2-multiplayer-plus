@@ -1132,23 +1132,40 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
-        public void Mode_D_needs_a_guest_with_protocol_1_13_and_the_other_modes_keep_their_minimums()
+        public void Mode_D_needs_a_guest_with_protocol_1_16_and_the_other_modes_keep_their_minimums()
         {
-            Assert.Equal(15, ProtocolInfo.ProtoMinor); // 1.15: two players on WTTG2+ (the original game keeps its minimums below)
-            Assert.Equal(13, ProtocolInfo.RequiredGuestMinor(ModeId.Versus, false));
-            Assert.Equal(11, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false));
+            Assert.Equal(16, ProtocolInfo.ProtoMinor); // 1.16: Slow internet card and the Rule Of Three refusal reason (modes B and D)
+            Assert.Equal(16, ProtocolInfo.RequiredGuestMinor(ModeId.Versus, false));
+            Assert.Equal(16, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false));
+            // WTTG2+ raises every mode to at least 1.15, but keeps the higher 1.16 minimum of modes B and D
+            Assert.Equal(16, ProtocolInfo.RequiredGuestMinor(ModeId.Versus, false, true));
+            Assert.Equal(16, ProtocolInfo.RequiredGuestMinor(ModeId.Director, false, true));
+            Assert.Equal(15, ProtocolInfo.RequiredGuestMinor(ModeId.Guard, false, true));
+            Assert.Equal(15, ProtocolInfo.RequiredGuestMinor(ModeId.Operator, false, true));
+            Assert.Equal(15, ProtocolInfo.RequiredGuestMinor(ModeId.GhostTest, false, true));
             Assert.Equal(8, ProtocolInfo.RequiredGuestMinor(ModeId.Guard, false));
             Assert.Equal(4, ProtocolInfo.RequiredGuestMinor(ModeId.Operator, false));
             Assert.Equal(5, ProtocolInfo.RequiredGuestMinor(ModeId.Operator, true));
             Assert.Equal("Hacker vs Hacker", ProtocolInfo.ModeName(ModeId.Versus));
             var host = new HostHandshakeContext { GameBuildId = "b", PasswordHash = "", Mode = ModeId.Versus };
-            HandshakeDecision d = Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Versus, ProtoMinor = 12 }, host);
-            Assert.Equal(RejectReason.ProtocolMismatch, d.Reject); // a 0.15.0 guest has no coin guard and no tip-off
-            Assert.Contains("1.13", d.Detail);
+            HandshakeDecision d = Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Versus, ProtoMinor = 15 }, host);
+            Assert.Equal(RejectReason.ProtocolMismatch, d.Reject); // a 1.15 guest rejects the Slow internet card and the Rule Of Three reason
+            Assert.Contains("1.16", d.Detail);
             Assert.Contains("Hacker vs Hacker", d.Detail);
-            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Versus, ProtoMinor = 13 }, host).Accepted);
-            // a 1.11 guest still joins mode B
-            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 11 },
+            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Versus, ProtoMinor = 16 }, host).Accepted);
+            // the same on WTTG2+: 1.15 is no longer enough for modes B and D there either
+            var plusVersus = new HostHandshakeContext { GameBuildId = "b", PasswordHash = "", Mode = ModeId.Versus, Plus = true };
+            HandshakeDecision dpv = Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Versus, ProtoMinor = 15 }, plusVersus);
+            Assert.Equal(RejectReason.ProtocolMismatch, dpv.Reject);
+            Assert.Contains("1.16", dpv.Detail);
+            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Versus, ProtoMinor = 16 }, plusVersus).Accepted);
+            var plusDirector = new HostHandshakeContext { GameBuildId = "b", PasswordHash = "", Mode = ModeId.Director, Plus = true };
+            HandshakeDecision dpd = Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 15 }, plusDirector);
+            Assert.Equal(RejectReason.ProtocolMismatch, dpd.Reject);
+            Assert.Contains("1.16", dpd.Detail);
+            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 16 }, plusDirector).Accepted);
+            // a 1.16 guest joins mode B too
+            Assert.True(Handshake.Evaluate(new HelloMsg { GameBuildId = "b", Mode = ModeId.Director, ProtoMinor = 16 },
                 new HostHandshakeContext { GameBuildId = "b", PasswordHash = "", Mode = ModeId.Director }).Accepted);
         }
 
@@ -1169,7 +1186,7 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal("knockout", c.VersusRule);
             LobbyCheck old = LobbyMetadata.Check(get, "0.15.0", "b", ModeId.Versus, 12); // 0.15.0 has no coin guard and no tip-off
             Assert.False(old.Ok);
-            Assert.Contains("1.13", old.Error);
+            Assert.Contains("1.16", old.Error);
             data.Clear();
             foreach (KeyValuePair<string, string> kv in LobbyMetadata.Make("0.15.0", "b", ModeId.Director, "Host", null, false, new DirectorSettings(), new VersusSettings()))
                 data[kv.Key] = kv.Value;

@@ -47,6 +47,8 @@ namespace WTTG2MP.Core.Ui
         Figure,
         Strange,
         Flag,
+        // Director: slow internet (a gauge with its needle low)
+        SlowNet,
     }
 
     /// <summary>
@@ -220,6 +222,13 @@ namespace WTTG2MP.Core.Ui
                     p.RoundRect(3f, 15f, 4f, 6f, 0.8f);
                     p.RoundRect(10f, 10f, 4f, 11f, 0.8f);
                     p.RoundRect(17f, 4f, 4f, 17f, 0.8f);
+                    break;
+                case UiIcon.SlowNet:
+                    // a speed gauge: the upper arc, a base line and the needle resting low on the left
+                    p.Arc(12f, 16f, 9.5f, 2.2f, 195f, 345f);
+                    p.Line(4f, 19.5f, 20f, 19.5f, 2.2f);
+                    p.Line(12f, 16f, 7.2f, 11.5f, 2.2f);
+                    p.Circle(12f, 16f, 2.1f);
                     break;
                 case UiIcon.Steam:
                     // a generic "game platform" mark: a disc with a linked piston (not the Steam logo)

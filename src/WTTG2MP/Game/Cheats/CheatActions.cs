@@ -61,6 +61,7 @@ namespace WTTG2MP.Game.Cheats
         {
             CheatPatches.Reset();
             Escalation.Reset();
+            NetThrottle.Reset();
         }
 
         /// <summary>The night's threats have begun (StageManager's own flag; in 1337 mode the game raises the event without it).</summary>
@@ -145,6 +146,7 @@ namespace WTTG2MP.Game.Cheats
                 case CheatId.DollMaker: return DollMaker(out detail);
                 case CheatId.Breather: return Breather(out detail);
                 case CheatId.HackAttack: return Hack(out detail);
+                case CheatId.SlowInternet: return SlowInternet(out detail);
                 case CheatId.Virus:
                     if (UnityEngine.Object.FindObjectOfType<VirusManager>() == null)
                     {
@@ -299,6 +301,21 @@ namespace WTTG2MP.Game.Cheats
             }
             CheatPatches.BreatherArmed = true;
             detail = "he wins his roll on the next dead drop visit";
+            return true;
+        }
+
+        /// <summary>Slows the hacker's browser page loads (the director's "Slow internet" card and its cheat): online only.</summary>
+        static bool SlowInternet(out string detail)
+        {
+            detail = null;
+            if (!Escalation.ReadGates().Online)
+            {
+                detail = "the hacker is offline";
+                return false;
+            }
+            double seconds = NetThrottle.Apply();
+            detail = "page loads x" + NetThrottle.Factor.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture)
+                + " for " + seconds.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " s";
             return true;
         }
 
