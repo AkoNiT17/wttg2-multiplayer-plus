@@ -110,6 +110,8 @@ namespace WTTG2MP.Core.Ui
     {
         public readonly string Key, Group, Name, Hint, DefaultHex;
         public readonly UiColor Default;
+        /// <summary>Position in <see cref="Palette.Slots"/> (stored once so tracking a graphic needs no lookup).</summary>
+        public int Index { get; internal set; }
         readonly Func<UiColor> get;
         readonly Action<UiColor> set;
 
@@ -145,7 +147,7 @@ namespace WTTG2MP.Core.Ui
         /// <summary>Loads a saved [Theme] value: empty restores the built-in default, "#RRGGBB" sets it; false for bad text.</summary>
         public bool TryLoadConfig(string text)
         {
-            if (string.IsNullOrEmpty(text))
+            if (text == null || text.Trim().Length == 0)
             {
                 Reset();
                 return true;
@@ -286,7 +288,7 @@ namespace WTTG2MP.Core.Ui
             Add(slots, "TextFaint", GroupText, "Faint text", "The faintest text: notes, footers, empty fields.", () => TextFaint, c => TextFaint = c);
             Add(slots, "TextOnAccent", GroupText, "Text on accent", "Text on a solid accent face (the selected deck row).", () => TextOnAccent, c => TextOnAccent = c);
             Add(slots, "Osd", GroupText, "VHS text", "The CCTV overlay: REC, camera tag, time stamp, NO SIGNAL.", () => Osd, c => Osd = c);
-            Add(slots, "Shadow", GroupText, "Shadows", "The drop shadow of the VHS overlay text and other shadows.", () => Shadow, c => Shadow = c);
+            Add(slots, "Shadow", GroupText, "Shadows", "The drop shadow behind text that has one (the VHS overlay, titles and banners).", () => Shadow, c => Shadow = c);
             // ALERTS
             Add(slots, "Danger", GroupAlerts, "Danger", "Deaths, kills, refused actions and the no-signal camera.", () => Danger, c => Danger = c);
             Add(slots, "Warn", GroupAlerts, "Warning", "Warnings: a locked open door, the connection lost, the 30 s trace.", () => Warn, c => Warn = c);
@@ -354,7 +356,9 @@ namespace WTTG2MP.Core.Ui
         static void Add(List<PaletteSlot> into, string key, string group, string name, string hint, Func<UiColor> get, Action<UiColor> set)
         {
             UiColor d = get();
-            into.Add(new PaletteSlot(key, group, name, hint + " Default " + d.RgbHex() + ".", d.RgbaHex(), get, set));
+            var slot = new PaletteSlot(key, group, name, hint + " Default " + d.RgbHex() + ".", d.RgbaHex(), get, set);
+            slot.Index = into.Count;
+            into.Add(slot);
         }
 
         /// <summary>The slot with this key, or null.</summary>

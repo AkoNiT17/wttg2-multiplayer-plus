@@ -35,7 +35,9 @@ possible.** Please report them on the GitHub Issues page with `BepInEx\LogOutput
   Both players need the **same game build**; the mod refuses to connect otherwise. If a hook is missing after an update, a feature
   may stop working and the log says which.
 - **Mod versions.** Both players should use the **same mod version**. A protocol that is too old for the chosen mode is refused
-  with a message (mode D needs 0.15.1 or later on both PCs).
+  with a message (mode D needs 0.15.1 or later on both PCs). A guest on a newer build connected to an older host on the same
+  protocol can still pick the new **Stairs floor 8** camera, but that host refuses reports from it (it does not know the camera
+  name); update both PCs or use Main's **Stairwell** for reports there.
 - **One rare native crash.** In an automatic run the guest's game once died about 5 s after a "light back in a blackout" step (an
   exception inside Unity, nothing in the mod log). It never came back in later runs. The cause is unknown.
 - **Startup flake.** In automatic runs a game window sometimes dies in the splash screen. A second start works.

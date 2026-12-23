@@ -163,6 +163,15 @@ namespace WTTG2MP.Core.Ui
         {
             if (size <= 0) throw new ArgumentException("square size must be positive");
             var px = new byte[size * size * 4];
+            SquareRgba(hue, size, px);
+            return px;
+        }
+
+        /// <summary>Fills an existing RGBA buffer with the saturation/brightness square (no allocation per hue change).</summary>
+        public static void SquareRgba(float hue, int size, byte[] px)
+        {
+            if (size <= 0) throw new ArgumentException("square size must be positive");
+            if (px == null || px.Length < size * size * 4) throw new ArgumentException("the buffer is too small for the square", "px");
             hue = WrapHue(hue);
             for (int y = 0; y < size; y++)
             {
@@ -178,7 +187,6 @@ namespace WTTG2MP.Core.Ui
                     px[i + 3] = 255;
                 }
             }
-            return px;
         }
     }
 }

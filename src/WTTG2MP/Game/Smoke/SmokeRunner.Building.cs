@@ -188,6 +188,11 @@ namespace WTTG2MP.Game.Smoke
             while (d.MoveNext()) yield return null;
             shot = Screenshot(0, 0, "smoke-building-page-ground.png");
             while (shot.MoveNext()) yield return null;
+            op.ShowPage(3);
+            d = Delay(2f);
+            while (d.MoveNext()) yield return null;
+            shot = Screenshot(0, 0, "smoke-building-page-stairs.png");
+            while (shot.MoveNext()) yield return null;
 
             // Every camera inside the space it names (CameraCheck: not in a wall, floor or ceiling, no wall seen from behind,
             // nothing in the near clip, indoors not open to the sky, not just outside a DistanceLOD box its spot leaves off),

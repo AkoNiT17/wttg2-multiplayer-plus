@@ -172,6 +172,16 @@ namespace WTTG2MP.Core.Tests
             AssertRange(blue, n, n - 1, 0, 0, 12, 0, 12, 240, 255);
         }
 
+        [Fact]
+        public void Square_texture_can_be_filled_into_a_reused_buffer()
+        {
+            const int n = 40;
+            byte[] buffer = new byte[n * n * 4];
+            ColorWheel.SquareRgba(2f / 3f, n, buffer);
+            Assert.Equal(ColorWheel.SquareRgba(2f / 3f, n), buffer);
+            Assert.Throws<System.ArgumentException>(() => ColorWheel.SquareRgba(0f, n, new byte[n * n * 4 - 1]));
+        }
+
         static int Alpha(byte[] px, int size, int x, int y)
         {
             return px[(y * size + x) * 4 + 3];

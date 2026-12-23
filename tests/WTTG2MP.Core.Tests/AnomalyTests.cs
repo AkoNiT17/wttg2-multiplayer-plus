@@ -96,14 +96,18 @@ namespace WTTG2MP.Core.Tests
             Assert.True(exit.SeenBy("Stairs floor 8"));
             Assert.True(maintenanceDoor.SeenBy("Stairs floor 8"));
             Assert.True(lamp.SeenBy("Stairs floor 8"));
-            // a report on the floor 8 exit door from the cloned camera is accepted, not a wrong report
-            var active = new List<ActiveAnomaly>
+            // reports on all three floor 8 stairwell targets from the cloned camera are accepted, not wrong reports
+            foreach (AnomalyTarget target in new[] { exit, maintenanceDoor, lamp })
             {
-                new ActiveAnomaly { Info = new AnomalyInfo { Type = AnomalyType.Door, Area = exit.Area, Target = exit.Key }, Cameras = exit.Cameras, Acked = true }
-            };
-            var report = new AnomalyReportMsg { Kind = AnomalyType.Door, Area = "stairwell", Camera = "Stairs floor 8" };
-            ReportVerdict v = new ReportValidator().Validate(report, active, TestCatalog.On(), true, 10);
-            Assert.Equal(ReportOutcome.Correct, v.Outcome);
+                AnomalyType kind = target.Kind == TargetKind.Lamp ? AnomalyType.Light : AnomalyType.Door;
+                var active = new List<ActiveAnomaly>
+                {
+                    new ActiveAnomaly { Info = new AnomalyInfo { Type = kind, Area = target.Area, Target = target.Key }, Cameras = target.Cameras, Acked = true }
+                };
+                var report = new AnomalyReportMsg { Kind = kind, Area = "stairwell", Camera = "Stairs floor 8" };
+                ReportVerdict v = new ReportValidator().Validate(report, active, TestCatalog.On(), true, 10);
+                Assert.Equal(ReportOutcome.Correct, v.Outcome);
+            }
             // the floor 5 and floor 3 cameras look at landings with no curated targets of their own or from another camera
             foreach (AnomalyTarget t in AnomalyProps.Targets())
             {

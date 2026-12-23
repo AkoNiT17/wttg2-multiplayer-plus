@@ -2934,7 +2934,8 @@ every console, the Assistant, the director's summary and the rival panel read). 
   new defaults on load; an edited or picked file is kept as always.
 - Also the F8 button of R152 is called "Interface Colours" (owner request). Tests: defaults count 26, four pages, every
   built floor has exactly one stairwell camera, the 24-camera file is recognised for the upgrade. Built and unit-tested;
-  the two new camera views have not yet been looked at in the game.
+  the `building`, `camaudit` and `props` smoke runs of 23 Dec 2026 (docs/playtests.md) fit and render the two new cameras
+  (not inspected one by one by a person yet).
 
 ### R154. Main's Stairwell cloned to the Stairs page as Stairs floor 8 (owner request 21 Dec 2026)
 - The owner asked to clone "Stairwell" (Main's floor 8 stairwell camera, old nine cameras) into the Stairs page. A new
@@ -2951,8 +2952,9 @@ every console, the Assistant, the director's summary and the rival panel read). 
   coordinates and camera views leaves no other camera's target in their picture (not re-measured in the game yet).
 - Tests: defaults count 27, Stairs page 6, every built floor on the Stairs page has exactly one camera, Stairs floor 8 is
   the same place as Main's Stairwell, the 26-camera file is recognised for the upgrade,
-  `AnomalyCatalogTests.The_floor_8_stairs_clone_sees_the_same_targets_as_Stairwell` checks the clone's targets and a
-  report from it. Built and unit-tested; the clone has not been looked at in the game yet.
+  `AnomalyCatalogTests.The_floor_8_stairs_clone_sees_the_same_targets_as_Stairwell` checks the clone's targets and
+  reports from it. Built and unit-tested; the smoke runs of 23 Dec 2026 fit and render it and the Stairs page screenshot
+  (smoke-building-page-stairs.png) lists all six cameras.
 
 ### R155. The default interface colours are main's again (owner request 21 Dec 2026)
 - The owner asked to set the interface colours back to what they were in main before the theme changes: only the colours.
@@ -2960,8 +2962,8 @@ every console, the Assistant, the director's summary and the rival panel read). 
   #2C2C2C99, `Edge` #D16A2FB3, `Hairline` #FFFFFF26, `Chrome` #D16A2F, `Accent` #F0843C, `AccentDim` #8A4A22,
   `TextOnAccent` #140A04, `Shadow` #000000B3, `ButtonFace` #2A2A2AF2, `ButtonDanger` #5A1C16F2, `Disabled`
   #2E2E2EB3, `Window` #1A1A1AFF, `WindowTitle` #151515FF, `Backdrop` #000000A0, `Surround` #0D0D0DF5 (text, alert,
-  marker and area colours were never changed). The F8 colour settings, the Settings window, the stairwell cameras and the
-  map fix stay: only the default colours moved, so the user can still pick the green theme in the window and it is saved
+  marker and area colours were never changed). The F8 colour settings, the Settings window and the stairwell cameras
+  stay: only the default colours moved, so the user can still pick the green theme in the window and it is saved
   in [Theme].
 - Because main's palette shares colours (Edge and Chrome are both #D16A2F, Shadow and Backdrop are both black, Hairline is
   white), the first version of the runtime matched a graphic's colour to a slot by RGBA then RGB. That rule is gone:
@@ -3063,7 +3065,7 @@ every console, the Assistant, the director's summary and the rival panel read). 
   picker panel and keeps the wheel, preview and fields in sync. No new hook target, protocol or config entry.
 - Tests: `ColorWheelTests` (HSV conversion, wrapping and clamping, RGB round trips, hue order, ring/square/none hit
   zones, square mapping and clamping, ring texture alpha and hues around it, square texture white/hue/black). Built
-  (0 warnings, 0 errors) and unit-tested (973/973); checked in the running game (Settings.exe with the wheel picking the
+  (0 warnings, 0 errors) and unit-tested (994/994); checked in the running game (Settings.exe with the wheel picking the
   active colour).
 
 ### R159. The reverted green theme (history note, 21 Dec 2026)
@@ -3095,3 +3097,15 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - **Docs.** The old camera count in `README.md`, `docs/building-survey.md` and `docs/release/known-issues.md` is updated
   to 27; the green-theme comments in `Ui.cs` and `Widgets.cs` say orange again; the four damaged UTF-8 lines in
   `docs/decisions.md` are repaired.
+- **Colour fixes after the third review (23 Dec 2026).** `SlotDisabled` now paints disabled buttons and toggles (and
+  `UITabBar.SetInteractable` goes through `UButton.Interactable`); badge text and the map marker letters use
+  `SlotTextOnAccent` instead of fixed near-black; `MpConfig.SaveTheme` relies on the config entry's own save and
+  `ClearTheme` writes the file once for Reset all; leaving an unchanged hex field does not save or report a change;
+  `UiTheme.C(UiColor)`/`C(UiColor, alpha)` are `[Obsolete]` and custom colours use `UiTheme.Custom`; a slot stores its
+  index; `TryLoadConfig` treats whitespace as empty; the colour wheel reuses its square buffers and ignores other
+  mouse buttons; the camera file upgrade compares floor/power/page too (so an edited page or power is not replaced
+  without a backup); `ThemeWindow` and `LobbyWindow` no longer hide an already-closed window every frame. The Stairs
+  floor 8 clone nudges its map icon one footprint away from Main's Stairwell (R149's spread replaces this once merged).
+  Tests: slot helpers against the colour helpers for every value, blank config values, reports from Stairs floor 8 for
+  all three floor 8 targets, every default camera icon clickable, edited page/power not an untouched default, the
+  reused colour wheel buffer.

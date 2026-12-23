@@ -23,8 +23,10 @@ namespace WTTG2MP.Core.Tests
                 Palette.GroupAlerts, Palette.GroupMarkers, Palette.GroupAreas,
             };
             Assert.Equal(40, Palette.Slots.Count);
-            foreach (PaletteSlot s in Palette.Slots)
+            for (int i = 0; i < Palette.Slots.Count; i++)
             {
+                PaletteSlot s = Palette.Slots[i];
+                Assert.Equal(i, s.Index);
                 Assert.True(keys.Add(s.Key), "duplicate key " + s.Key);
                 Assert.Contains(s.Group, groups);
                 Assert.False(string.IsNullOrEmpty(s.Name));
@@ -57,7 +59,7 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal("#151515FF", Palette.WindowTitle.RgbaHex());
             Assert.Equal("#000000A0", Palette.Backdrop.RgbaHex());
             Assert.Equal("#0D0D0DF5", Palette.Surround.RgbaHex());
-            // shared red/green/blue but different alpha: how the game side tells the slots apart
+            // shared red/green/blue with the original alpha values kept (R160 tags every graphic with its slot, not its colour)
             Assert.True(Palette.Edge.SameRgb(Palette.Chrome));
             Assert.NotEqual(Palette.Edge.RgbaHex(), Palette.Chrome.RgbaHex());
             Assert.True(Palette.Shadow.SameRgb(Palette.Backdrop));
@@ -137,6 +139,53 @@ namespace WTTG2MP.Core.Tests
             }
             Assert.Equal(accentBefore.RgbaHex(), Palette.Accent.RgbaHex());
             Assert.Equal(textBefore.RgbaHex(), Palette.Text.RgbaHex());
+        }
+
+        [Fact]
+        public void Empty_and_blank_config_values_restore_a_slot_to_its_default()
+        {
+            PaletteSlot accent = Palette.FindSlot("Accent");
+            UiColor before = Palette.Accent;
+            try
+            {
+                string error;
+                Assert.True(accent.TrySetHex("#123456", out error), error);
+                Assert.True(accent.TryLoadConfig(""));
+                Assert.Equal(accent.DefaultHex, accent.Hex);
+                Assert.Equal(before.RgbaHex(), Palette.Accent.RgbaHex());
+                Assert.True(accent.TrySetHex("#123456", out error), error);
+                Assert.True(accent.TryLoadConfig("   "));
+                Assert.Equal(accent.DefaultHex, accent.Hex);
+                Assert.Equal(before.RgbaHex(), Palette.Accent.RgbaHex());
+            }
+            finally
+            {
+                accent.Reset();
+            }
+        }
+
+        [Fact]
+        public void Slot_helpers_match_the_colour_helpers_for_every_value()
+        {
+            foreach (MarkerKind k in System.Enum.GetValues(typeof(MarkerKind)))
+            {
+                PaletteSlot slot = Palette.MarkerSlot(k);
+                Assert.NotNull(slot);
+                Assert.Equal(slot.Value.RgbaHex(), Palette.Marker(k).RgbaHex());
+            }
+            for (int level = -1; level <= 4; level++)
+            {
+                PaletteSlot slot = Palette.LevelSlot(level);
+                Assert.NotNull(slot);
+                Assert.Equal(slot.Value.RgbaHex(), Palette.Level(level).RgbaHex());
+            }
+            foreach (MapLane lane in System.Enum.GetValues(typeof(MapLane)))
+                foreach (int floor in new[] { 0, 5, 8 })
+                {
+                    PaletteSlot slot = Palette.AreaSlot(lane, floor);
+                    Assert.NotNull(slot);
+                    Assert.Equal(slot.Value.RgbaHex(), Palette.Area(lane, floor).RgbaHex());
+                }
         }
 
         [Fact]

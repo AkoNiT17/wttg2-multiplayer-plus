@@ -22,6 +22,8 @@ namespace WTTG2MP.Game.UI.Kit
         float size, hue, sat, val, shownHue = float.NaN;
         RawImage square;
         Texture2D ringTex, squareTex;
+        byte[] squareBytes;
+        Color32[] squarePixels;
         RectTransform hueMarker, svMarker;
         ColorWheel.Zone drag;
         bool active;
@@ -57,7 +59,10 @@ namespace WTTG2MP.Game.UI.Kit
 
             int sqSize = Mathf.Max(16, Mathf.RoundToInt(size * 2f * ColorWheel.SquareHalf));
             float inset = size * 0.5f - sqSize * 0.5f;
-            squareTex = MakeTexture(ColorWheel.SquareRgba(0f, SquareTextureSize), SquareTextureSize, SquareTextureSize, false);
+            squareBytes = new byte[SquareTextureSize * SquareTextureSize * 4];
+            squarePixels = new Color32[SquareTextureSize * SquareTextureSize];
+            ColorWheel.SquareRgba(0f, SquareTextureSize, squareBytes);
+            squareTex = MakeTexture(squareBytes, SquareTextureSize, SquareTextureSize, false);
             square = Ui.Raw(Rt, "SaturationBrightness", squareTex, Color.white);
             Ui.Place(square.rectTransform, inset, inset, sqSize, sqSize);
             square.raycastTarget = true;
@@ -95,7 +100,12 @@ namespace WTTG2MP.Game.UI.Kit
         /// <summary>Copies top-down RGBA bytes (ColorWheel's order) into a texture (Unity's row 0 is the bottom).</summary>
         static void Upload(Texture2D tex, byte[] rgba, int width, int height, bool noLongerReadable)
         {
-            var px = new Color32[width * height];
+            Upload(tex, rgba, width, height, noLongerReadable, new Color32[width * height]);
+        }
+
+        /// <summary>The same copy reusing <paramref name="px"/> (the saturation/brightness square changes on every drag).</summary>
+        static void Upload(Texture2D tex, byte[] rgba, int width, int height, bool noLongerReadable, Color32[] px)
+        {
             for (int y = 0; y < height; y++)
                 for (int x = 0; x < width; x++)
                 {
@@ -132,7 +142,8 @@ namespace WTTG2MP.Game.UI.Kit
         {
             if (float.IsNaN(shownHue) || Mathf.Abs(shownHue - hue) > 0.0001f)
             {
-                Upload(squareTex, ColorWheel.SquareRgba(hue, SquareTextureSize), SquareTextureSize, SquareTextureSize, false);
+                ColorWheel.SquareRgba(hue, SquareTextureSize, squareBytes);
+                Upload(squareTex, squareBytes, SquareTextureSize, SquareTextureSize, false, squarePixels);
                 shownHue = hue;
             }
             float nx, ny;
@@ -181,6 +192,7 @@ namespace WTTG2MP.Game.UI.Kit
 
         public void OnPointerDown(PointerEventData e)
         {
+            if (e.button != PointerEventData.InputButton.Left) return;
             float nx, ny;
             if (!ToWheel(e, out nx, out ny)) return;
             drag = ColorWheel.ZoneAt(nx, ny);
@@ -192,7 +204,7 @@ namespace WTTG2MP.Game.UI.Kit
 
         public void OnDrag(PointerEventData e)
         {
-            if (!active) return;
+            if (!active || e.button != PointerEventData.InputButton.Left) return;
             float nx, ny;
             if (!ToWheel(e, out nx, out ny)) return;
             Apply(nx, ny);
@@ -200,6 +212,7 @@ namespace WTTG2MP.Game.UI.Kit
 
         public void OnPointerUp(PointerEventData e)
         {
+            if (e.button != PointerEventData.InputButton.Left) return;
             if (!active) return;
             active = false;
             drag = ColorWheel.Zone.None;

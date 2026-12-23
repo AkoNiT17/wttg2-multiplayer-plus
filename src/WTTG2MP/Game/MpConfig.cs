@@ -156,7 +156,7 @@ namespace WTTG2MP.Game
             return theme.TryGetValue(key, out e) ? e.Value : "";
         }
 
-        /// <summary>Saves one [Theme] colour ("" clears the override) to wttg2mp.cfg.</summary>
+        /// <summary>Saves one [Theme] colour ("" clears the override) to wttg2mp.cfg (the entry's setter saves the file).</summary>
         public void SaveTheme(string key, string value)
         {
             ConfigEntry<string> e;
@@ -164,6 +164,22 @@ namespace WTTG2MP.Game
             value = value ?? "";
             if (e.Value == value) return;
             e.Value = value;
+        }
+
+        /// <summary>Clears every [Theme] override and writes wttg2mp.cfg once.</summary>
+        public void ClearTheme()
+        {
+            bool autoSave = File.SaveOnConfigSet;
+            File.SaveOnConfigSet = false;
+            try
+            {
+                foreach (KeyValuePair<string, ConfigEntry<string>> kv in theme)
+                    if (kv.Value.Value.Length > 0) kv.Value.Value = "";
+            }
+            finally
+            {
+                File.SaveOnConfigSet = autoSave;
+            }
             File.Save();
         }
 

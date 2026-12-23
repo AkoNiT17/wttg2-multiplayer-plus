@@ -176,6 +176,17 @@ namespace WTTG2MP.Core.Tests
             Assert.False(AnchorFile.SameList(prev26, CameraTable.Defaults()));
             foreach (AnchorSpec a in CameraTable.Defaults())
                 if (!prev26.Exists(p => p.Name == a.Name)) Assert.Equal("Stairs floor 8", a.Name);
+            // an edited page or power is not the untouched default file: it must stay a user file (and get a .bak if migrated)
+            Assert.True(AnchorFile.SameListExact(prev, CameraTable.PreviousDefaults()));
+            Assert.True(AnchorFile.SameListExact(prev26, CameraTable.DefaultsBeforeFloor8Clone()));
+            prev[0].Page = "My page";
+            Assert.True(AnchorFile.SameList(prev, CameraTable.PreviousDefaults()));
+            Assert.False(AnchorFile.SameListExact(prev, CameraTable.PreviousDefaults()));
+            prev[0].Page = CameraTable.PreviousDefaults()[0].Page;
+            prev[0].Power = CameraPower.Building;
+            Assert.False(AnchorFile.SameListExact(prev, CameraTable.PreviousDefaults()));
+            prev26[0].Page = "My page";
+            Assert.False(AnchorFile.SameListExact(prev26, CameraTable.DefaultsBeforeFloor8Clone()));
         }
 
         [Fact]
@@ -373,7 +384,14 @@ namespace WTTG2MP.Core.Tests
             {
                 Assert.InRange(ic.U, 0f, 334f);
                 Assert.InRange(ic.V, 0f, 520f);
+                // like the building smoke: a click at every icon's own point picks that camera
+                Assert.Equal(ic.Camera, BuildingMapLayout.CameraAt(icons, ic.U, ic.V, 8f));
             }
+            // the Stairs floor 8 clone of Main's Stairwell must not cover it on the map
+            MapCameraIcon stairwell = icons[cams.FindIndex(a => a.Name == "Stairwell")];
+            MapCameraIcon stairs8 = icons[cams.FindIndex(a => a.Name == "Stairs floor 8")];
+            Assert.True(System.Math.Abs(stairwell.U - stairs8.U) > 8f || System.Math.Abs(stairwell.V - stairs8.V) > 8f,
+                "Stairwell " + stairwell.U + "," + stairwell.V + " and Stairs floor 8 " + stairs8.U + "," + stairs8.V + " overlap");
             MapCameraIcon hall6 = icons[cams.FindIndex(a => a.Name == "Hall 6")];
             Assert.True(hall6.FacesLeft, "Hall 6 looks west, towards the elevator");
             Assert.Equal(hall6.Camera, BuildingMapLayout.CameraAt(icons, hall6.U + 2f, hall6.V - 1f, 8f));
@@ -463,7 +481,7 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal(-1, b.CameraForKey(9));
             b.ShowPage(-1); // wraps to the last page, Stairs
             Assert.Equal(3, b.Page);
-            Assert.Equal(-1, b.CameraForKey(7)); // that page has five
+            Assert.Equal(-1, b.CameraForKey(7)); // that page has six
             b.Select(12);
             Assert.Equal(1, b.Page);
             Assert.Equal(3, b.SlotOf(12));

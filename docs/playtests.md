@@ -3,6 +3,22 @@
 Test results per chunk: automated smoke runs in the real game (`tools/smoke.ps1`) and the human two-player
 checklists for the owner and the friend. Newest first.
 
+## Interface branch after the third review: stairwell camera smokes (23 Dec 2026, 0.15.2 plus R152-R160 and main R156-R157)
+
+Branch `ui/interface` merged with `origin/main` `6e98bc6` (PR #3 not pushed yet). Unit tests: **994 passed, 0 failed**; plugin build
+Release: 0 errors, 0 warnings. Deployed DLL SHA-256 `6814d08a994502edbc3849abe17d9f641c26922baa178298cbac06d7555e1fe2`.
+Real game smoke runs on Windows, TCP loopback:
+
+| Scenario | Result | Notes |
+|---|---|---|
+| `building` | pass 10 / 29 (181.4 s / 176.3 s) | 27 cameras on 4 pages (Main 9, Floors 6, Lobby & street 6, Stairs 6); `map_icon_per_camera_and_clicks_pick_it` passes with 27 icons (Stairwell and Stairs floor 8 no longer cover each other); `every_camera_inside_its_space` passes for all 27, including Stairs floor 5 and floor 3; all 27 camera renders (smoke-building-cam-NN.png); new `smoke-building-page-stairs.png` shows the Stairs page with its six cameras |
+| `camaudit` | pass (50.7 s) | 27 default cameras fit their space; contact sheets and camaudit.txt in `BepInEx/wttg2mp/camaudit/` |
+| `props` | pass (44.6 s) | 890 renderers, 139 curated targets resolve, each prop/door seen by a listed camera, 69 props / 10 doors / 18 lamps / 42 spots |
+
+Not run in this round: `ui`, `anomaly` and the two-player scenarios; the review changes to the colour settings window (Disabled
+slot, badge text, colour wheel input and buffers) were not exercised by a smoke run. The floor 5/3 camera pictures were checked
+by the fit/render checks, not inspected one by one by a person.
+
 ## Original game after the R146 changes (21 Dec 2026, 0.15.2 plus R146, protocol 1.14)
 
 The owner started the game without WTTG2+ and reports that it works correctly. Linux through Proton, one player; no smoke run, no log

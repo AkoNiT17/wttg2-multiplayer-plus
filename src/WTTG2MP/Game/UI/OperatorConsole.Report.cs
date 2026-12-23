@@ -114,7 +114,7 @@ namespace WTTG2MP.Game.UI
             Ui.Place(resetStatic.Rt, l.Picture);
             resetStatic.SetLabel(false);
             resetStatic.SetActive(false);
-            resetPlate = Ui.Glass(reportRoot, "ResetPlate", 8, false, UiTheme.Custom(UiTheme.C(UiColor.Hex("#120405EB"))));
+            resetPlate = Ui.Glass(reportRoot, "ResetPlate", 8, false, UiTheme.Custom(UiColor.Hex("#120405EB")));
             Ui.Place(resetPlate, l.Picture.X + 10f, l.KillBanner.Bottom + 10f, l.Picture.W - 20f, 34f);
             resetText = Ui.Text(resetPlate, "Reset", "CAMERAS RESET  ·  THE INTERFERENCE DREW SOMETHING TO THE HACKER", 18, UiTheme.C(Palette.SlotDanger), TextAnchor.MiddleCenter, FontRole.Display, true);
             resetText.fontStyle = FontStyle.Bold;

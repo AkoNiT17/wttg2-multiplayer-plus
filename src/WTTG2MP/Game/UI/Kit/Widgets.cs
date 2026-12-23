@@ -16,9 +16,11 @@ namespace WTTG2MP.Game.UI.Kit
         public readonly Image Face;
         public readonly Text Label;
         public readonly Image IconImage;
+        ThemeColor baseFace;
 
         public UButton(Transform parent, string label, UnityAction onClick, UiIcon? icon, ThemeColor face, int fontSize)
         {
+            baseFace = face;
             Face = Ui.Image(parent, "Button_" + label, UiTheme.Panel(5), face, true);
             Rt = Face.rectTransform;
             Image edge = Ui.Image(Rt, "Edge", UiTheme.Outline(5, 1f), UiTheme.C(Palette.SlotHairline));
@@ -39,7 +41,9 @@ namespace WTTG2MP.Game.UI.Kit
             Ui.Fill(Label.rectTransform, icon.HasValue ? left : 6f, 0f, 6f, 0f);
             Button = Rt.gameObject.AddComponent<Button>();
             Button.targetGraphic = Face;
-            Button.colors = Ui.Tints();
+            ColorBlock colors = Ui.Tints();
+            colors.disabledColor = Color.white; // the Disabled slot itself is the switched-off face colour
+            Button.colors = colors;
             Button.navigation = new Navigation { mode = Navigation.Mode.None };
             if (onClick != null) Button.onClick.AddListener(onClick);
             Button.onClick.AddListener(UiRoot.Unfocus);
@@ -58,6 +62,7 @@ namespace WTTG2MP.Game.UI.Kit
             {
                 if (Button.interactable == value) return;
                 Button.interactable = value;
+                Ui.Tint(Face, value ? baseFace : UiTheme.C(Palette.SlotDisabled));
                 Ui.Tint(Label, UiTheme.C(value ? Palette.SlotText : Palette.SlotTextFaint));
                 if (IconImage != null) Ui.Tint(IconImage, UiTheme.C(value ? Palette.SlotAccent : Palette.SlotTextFaint));
             }
@@ -67,7 +72,8 @@ namespace WTTG2MP.Game.UI.Kit
 
         public void SetFace(ThemeColor c)
         {
-            Ui.Tint(Face, c);
+            baseFace = c;
+            if (Button == null || Button.interactable) Ui.Tint(Face, c);
         }
 
         public void SetIcon(UiIcon icon)
@@ -139,7 +145,8 @@ namespace WTTG2MP.Game.UI.Kit
 
         public void SetInteractable(bool on)
         {
-            foreach (UButton b in tabs) b.Button.interactable = on;
+            foreach (UButton b in tabs) b.Interactable = on;
+            if (on) Select(Selected, false);
         }
     }
 
@@ -181,8 +188,15 @@ namespace WTTG2MP.Game.UI.Kit
             if (v == on) return;
             on = v;
             Ui.Place(knob.rectTransform, v ? 20f : 2f, 2f, 14f, 14f);
-            Ui.Tint(knob, UiTheme.C(v ? Palette.SlotText : Palette.SlotTextDim));
-            Ui.Tint(track, UiTheme.C(v ? Palette.SlotAccentDim : Palette.SlotGlassDeep));
+            Apply();
+        }
+
+        void Apply()
+        {
+            bool enabled = button == null || button.interactable;
+            Ui.Tint(knob, UiTheme.C(!enabled ? Palette.SlotTextFaint : on ? Palette.SlotText : Palette.SlotTextDim));
+            Ui.Tint(track, UiTheme.C(!enabled ? Palette.SlotDisabled : on ? Palette.SlotAccentDim : Palette.SlotGlassDeep));
+            Ui.Tint(label, UiTheme.C(!enabled ? Palette.SlotTextFaint : Palette.SlotText));
         }
 
         public void SetText(string s) { Ui.Set(label, s); }
@@ -194,7 +208,7 @@ namespace WTTG2MP.Game.UI.Kit
             {
                 if (button.interactable == value) return;
                 button.interactable = value;
-                Ui.Tint(label, UiTheme.C(value ? Palette.SlotText : Palette.SlotTextFaint));
+                Apply();
             }
         }
     }
@@ -251,7 +265,7 @@ namespace WTTG2MP.Game.UI.Kit
         {
             bg = Ui.Image(parent, "Badge_" + word, UiTheme.Panel(Mathf.Max(2, (int)(h * 0.5f) - 1)), color);
             Rt = Ui.Place(bg.rectTransform, x, y, w, h);
-            text = Ui.Text(Rt, "Text", word, fontSize, new Color(0.02f, 0.04f, 0.05f, 1f), TextAnchor.MiddleCenter, FontRole.Mono);
+            text = Ui.Text(Rt, "Text", word, fontSize, UiTheme.C(Palette.SlotTextOnAccent), TextAnchor.MiddleCenter, FontRole.Mono);
             text.fontStyle = FontStyle.Bold;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Fill(text.rectTransform);

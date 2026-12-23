@@ -272,6 +272,30 @@ namespace WTTG2MP.Core.State
                 if (!Project(cams[i].X, cams[i].Y, cams[i].Z, BuildingModel.LocNone, out u, out v)) continue;
                 list.Add(new MapCameraIcon { Camera = i, U = u, V = v, FacesLeft = Math.Sin(cams[i].Yaw * Math.PI / 180.0) < 0 });
             }
+            // Two cameras at exactly the same projected point (the Stairs floor 8 clone of Main's Stairwell) cannot be
+            // clicked or highlighted separately: move the later icon one footprint sideways, inside the map (R160).
+            const float Gap = 18f, Margin = 8f;
+            float[] offsets = { Gap, -Gap, 2f * Gap, -2f * Gap };
+            for (int i = 0; i < list.Count; i++)
+            {
+                MapCameraIcon ic = list[i];
+                bool clash = false;
+                for (int j = 0; j < i && !clash; j++)
+                    if (Math.Abs(list[j].U - ic.U) < 0.01f && Math.Abs(list[j].V - ic.V) < 0.01f) clash = true;
+                if (!clash) continue;
+                foreach (float dx in offsets)
+                {
+                    float u = ic.U + dx;
+                    if (u < Margin || u > Width - Margin) continue;
+                    bool free = true;
+                    for (int j = 0; j < i; j++)
+                        if (Math.Abs(list[j].U - u) < 0.01f && Math.Abs(list[j].V - ic.V) < 0.01f) { free = false; break; }
+                    if (!free) continue;
+                    ic.U = u;
+                    break;
+                }
+                list[i] = ic;
+            }
             return list;
         }
 

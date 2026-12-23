@@ -48,7 +48,7 @@ namespace WTTG2MP.Game.UI.Kit
 
         static int SlotIndex(PaletteSlot slot)
         {
-            return slot == null ? -1 : Palette.Slots.IndexOf(slot);
+            return slot == null ? -1 : slot.Index;
         }
 
         /// <summary>Remembers which slot a graphic's colour came from, so a later colour change can recolour it.</summary>

@@ -332,7 +332,7 @@ namespace WTTG2MP.Game.UI
             bannerGroup.blocksRaycasts = false;
             bannerGlow = Ui.Image(bannerRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.SlotDanger, 0.5f));
             Ui.Fill(bannerGlow.rectTransform, -4f, -4f, -4f, -4f);
-            RectTransform bb = Ui.Glass(bannerRt, "Body", 8, false, UiTheme.Custom(UiTheme.C(UiColor.Hex("#2A0A0BE6"))));
+            RectTransform bb = Ui.Glass(bannerRt, "Body", 8, false, UiTheme.Custom(UiColor.Hex("#2A0A0BE6")));
             Ui.Fill(bb);
             Image edge = Ui.Image(bb, "DangerEdge", UiTheme.Outline(8, 1.6f), UiTheme.C(Palette.SlotDanger, 0.9f));
             Ui.Fill(edge.rectTransform);
@@ -346,7 +346,7 @@ namespace WTTG2MP.Game.UI
             killRt = Ui.Place(Ui.Rect(topLayer, "Kill"), l.KillBanner);
             Image kg = Ui.Image(killRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.SlotDanger, 0.6f));
             Ui.Fill(kg.rectTransform, -4f, -4f, -4f, -4f);
-            RectTransform kb = Ui.Glass(killRt, "Body", 8, false, UiTheme.Custom(UiTheme.C(UiColor.Hex("#000000F0"))));
+            RectTransform kb = Ui.Glass(killRt, "Body", 8, false, UiTheme.Custom(UiColor.Hex("#000000F0")));
             Ui.Fill(kb);
             Image ke = Ui.Image(kb, "Edge", UiTheme.Outline(8, 2f), UiTheme.C(Palette.SlotDanger));
             Ui.Fill(ke.rectTransform);

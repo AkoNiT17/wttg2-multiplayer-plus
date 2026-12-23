@@ -7,7 +7,7 @@ using WTTG2MP.Game.UI.Kit;
 namespace WTTG2MP.Game.UI
 {
     /// <summary>
-    /// The interface colour settings, opened by the F8 menu's "Settings: interface colours" button (R152, R158). At the
+    /// The interface colour settings, opened by the F8 menu's "Interface Colours" button (R152, R158). At the
     /// top is an interactive colour picker: a hue/saturation/brightness wheel (see <see cref="UColorWheel"/>) that edits
     /// the picked colour live, with a preview, its hex and RGB values and a "Use default" button. Below it every
     /// <see cref="Palette"/> colour is listed in three columns, each with a swatch and an editable "#RRGGBB" field;
@@ -189,7 +189,7 @@ namespace WTTG2MP.Game.UI
             down.Down = () => SelectSlot(s);
             UTip.On(bg.gameObject, slot.Hint + " Click to pick this colour on the wheel.");
 
-            Image sw = Ui.Image(rt, "Swatch", UiTheme.Panel(3), UiTheme.C(slot.Value.WithAlpha(1f)), false);
+            Image sw = Ui.Image(rt, "Swatch", UiTheme.Panel(3), UiTheme.C(slot, 1f), false);
             Ui.Place(sw.rectTransform, 0f, 2f, 22f, RowH - 4f);
             Image edge = Ui.Image(sw.rectTransform, "Edge", UiTheme.Outline(3, 1f), UiTheme.C(Palette.SlotHairline));
             Ui.Fill(edge.rectTransform);
@@ -240,8 +240,9 @@ namespace WTTG2MP.Game.UI
         void Finished(PaletteSlot slot, string text)
         {
             if (syncing) return;
-            MakeActive(slot);
             text = (text ?? "").Trim();
+            if (text == slot.Hex) return; // losing focus without an edit: no save and no "set to" note
+            MakeActive(slot);
             if (text.Length == 0)
             {
                 ThemeRuntime.Reset(slot);
@@ -305,11 +306,8 @@ namespace WTTG2MP.Game.UI
 
         void ResetAll()
         {
-            foreach (PaletteSlot slot in Palette.Slots)
-            {
-                ThemeRuntime.Reset(slot);
-                cfg.SaveTheme(slot.Key, "");
-            }
+            foreach (PaletteSlot slot in Palette.Slots) ThemeRuntime.Reset(slot);
+            cfg.ClearTheme();
             if (wheel != null && activeSlot != null) wheel.Load(activeSlot.Value);
             note = "All colours restored to their built-in defaults.";
             noteError = false;
@@ -327,7 +325,7 @@ namespace WTTG2MP.Game.UI
             syncing = true;
             foreach (Row r in rows)
             {
-                Ui.Tint(r.Swatch, UiTheme.C(r.Slot.Value.WithAlpha(1f)));
+                Ui.Tint(r.Swatch, UiTheme.C(r.Slot, 1f));
                 bool on = r.Slot == activeSlot;
                 Ui.Tint(r.Bg, on ? UiTheme.C(Palette.SlotAccent, 0.20f) : UiTheme.Custom(new Color(0f, 0f, 0f, 0f)));
                 if (force || !r.Field.isFocused)
@@ -340,7 +338,7 @@ namespace WTTG2MP.Game.UI
             {
                 if (!wheel.Active && wheel.PickedColor.RgbHex() != activeSlot.Hex) wheel.Load(activeSlot.Value);
                 UiColor c = activeSlot.Value;
-                Ui.Tint(preview, UiTheme.C(c.WithAlpha(1f)));
+                Ui.Tint(preview, UiTheme.C(activeSlot, 1f));
                 Ui.Set(previewHex, activeSlot.Hex);
                 Ui.Set(previewRgb, "RGB  " + Mathf.RoundToInt(Mathf.Clamp01(c.R) * 255f)
                     + "  " + Mathf.RoundToInt(Mathf.Clamp01(c.G) * 255f)

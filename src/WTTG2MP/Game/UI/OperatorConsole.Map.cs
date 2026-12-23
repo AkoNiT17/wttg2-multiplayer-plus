@@ -125,7 +125,7 @@ namespace WTTG2MP.Game.UI
             float mw = OperatorGuest.MapWidth, mh = OperatorGuest.MapHeight;
             float ox = Mathf.Max(0f, (mapRoot.rect.width - mw) * 0.5f);
             if (mapRoot.rect.width <= 0f) ox = Mathf.Max(0f, (layout.Left.W - 2 * PanelPad - mw) * 0.5f);
-            Image bg = Ui.Image(mapRoot, "MapBg", UiTheme.Panel(6), UiTheme.C(UiColor.Hex("#03070BE6")));
+            Image bg = Ui.Image(mapRoot, "MapBg", UiTheme.Panel(6), UiTheme.Custom(UiColor.Hex("#03070BE6")));
             RectTransform canvas = Ui.Place(bg.rectTransform, ox, 0f, mw, mh);
             // A faint grid, like a blueprint.
             for (float gy = 0f; gy < mh; gy += 26f)
@@ -141,7 +141,7 @@ namespace WTTG2MP.Game.UI
                 Ui.Place(label.rectTransform, 0f, rr.Y, BuildingMapLayout.LabelWidth - 2f, rr.H);
                 if (!row.Built)
                 {
-                    Image none = Ui.Image(canvas, "Unbuilt", UiTheme.White, UiTheme.C(UiColor.Hex("#1A1A1A80")));
+                    Image none = Ui.Image(canvas, "Unbuilt", UiTheme.White, UiTheme.Custom(UiColor.Hex("#1A1A1A80")));
                     Ui.Place(none.rectTransform, rr.X, rr.Y + 1f, rr.W, Mathf.Max(1f, rr.H - 2f));
                 }
             }
@@ -239,7 +239,7 @@ namespace WTTG2MP.Game.UI
             RectTransform item = Ui.Rect(mapRoot, "Legend_" + k);
             Image dot = Ui.Image(item, "LegendDot", UiTheme.Circle, UiTheme.C(Palette.MarkerSlot(k)));
             Ui.Place(dot.rectTransform, 0f, 2f, 14f, 14f);
-            Text letter = Ui.Text(dot.rectTransform, "L", Palette.MarkerLetter(k), 11, Color.black, TextAnchor.MiddleCenter, FontRole.Mono);
+            Text letter = Ui.Text(dot.rectTransform, "L", Palette.MarkerLetter(k), 11, UiTheme.C(Palette.SlotTextOnAccent), TextAnchor.MiddleCenter, FontRole.Mono);
             letter.fontStyle = FontStyle.Bold;
             letter.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Fill(letter.rectTransform);
@@ -418,7 +418,7 @@ namespace WTTG2MP.Game.UI
             Ui.Place(ring.rectTransform, -1f, -1f, 16f, 16f);
             v.Dot = Ui.Image(v.Rt, "Dot", UiTheme.Circle, Color.white, true);
             Ui.Place(v.Dot.rectTransform, 0f, 0f, 14f, 14f);
-            v.Letter = Ui.Text(v.Dot.rectTransform, "Letter", "", 11, Color.black, TextAnchor.MiddleCenter, FontRole.Mono);
+            v.Letter = Ui.Text(v.Dot.rectTransform, "Letter", "", 11, UiTheme.C(Palette.SlotTextOnAccent), TextAnchor.MiddleCenter, FontRole.Mono);
             v.Letter.fontStyle = FontStyle.Bold;
             v.Letter.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Fill(v.Letter.rectTransform);

@@ -170,7 +170,7 @@ namespace WTTG2MP.Game.UI
             if (!vis)
             {
                 if (layer != null && layer.gameObject.activeSelf) layer.gameObject.SetActive(false);
-                themeWin.Hide();
+                if (themeWin.Open) themeWin.Hide();
                 return;
             }
             if (win == null) Build();
