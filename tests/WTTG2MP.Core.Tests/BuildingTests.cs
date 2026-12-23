@@ -373,8 +373,9 @@ namespace WTTG2MP.Core.Tests
                 Assert.InRange(ic.U, BuildingMapLayout.LabelWidth + fp * 0.5f, Map.Width - fp * 0.5f);
                 Assert.InRange(ic.V, 0f, Map.Height);
             }
-            // With 25 extras the row has 28 icons in 286 units, so the step falls to about 10.6: the icons overlap
-            // on purpose (16 units drawn) rather than leave the map.
+            // With 25 extras the floor-8 vertical group has about 30 icons (Main room, Desk, Bathroom, Maintenance
+            // room, Stairwell and 25 extras) in 286 units, so the step falls to about 9.9: the icons overlap on
+            // purpose (16 units drawn) rather than leave the map or pile up on one point.
             if (extra == 25)
             {
                 float rowV = icons[cams.FindIndex(a => a.Name == "Main room")].V;
@@ -384,7 +385,7 @@ namespace WTTG2MP.Core.Tests
                 row.Sort();
                 float minGap = float.MaxValue;
                 for (int i = 1; i < row.Count; i++) minGap = Math.Min(minGap, row[i] - row[i - 1]);
-                Assert.True(minGap < 16f, "a very crowded row overlaps on purpose, gap " + minGap);
+                Assert.InRange(minGap, 9.5f, 16f);
             }
         }
 
@@ -453,10 +454,126 @@ namespace WTTG2MP.Core.Tests
             Map.Project(stairCam.X, stairCam.Y, stairCam.Z, BuildingModel.LocNone, out rawStairU, out ignored);
             Assert.Equal(rawMaintU, rawStairU, 3);
             Assert.True(icons[at].U < icons[stair].U, "maintenance " + icons[at].U + " stairwell " + icons[stair].U);
+            Assert.Equal(277.5f, icons[at].U, 2);
+            Assert.Equal(295.5f, icons[stair].U, 2);
             Assert.True(Math.Abs(icons[at].U - rawMaintU) < BuildingMapLayout.IconFootprint,
                 "maintenance moved too far: " + icons[at].U);
             Assert.True(Math.Abs(icons[stair].U - rawStairU) < BuildingMapLayout.IconFootprint,
                 "stairwell moved too far: " + icons[stair].U);
+        }
+
+        [Fact]
+        public void A_slightly_shifted_tie_still_keeps_the_maintenance_room_left_of_the_stairwell()
+        {
+            List<AnchorSpec> cams = CameraTable.Defaults();
+            int at = cams.FindIndex(a => a.Name == "Maintenance room");
+            int stair = cams.FindIndex(a => a.Name == "Stairwell");
+            cams[at].X += 0.01f;
+            float rawMaintU, rawStairU, ignored;
+            Map.Project(cams[at].X, cams[at].Y, cams[at].Z, BuildingModel.LocNone, out rawMaintU, out ignored);
+            Map.Project(cams[stair].X, cams[stair].Y, cams[stair].Z, BuildingModel.LocNone, out rawStairU, out ignored);
+            Assert.True(rawMaintU != rawStairU && Math.Abs(rawMaintU - rawStairU) < 0.5f);
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            Assert.True(icons[at].U < icons[stair].U, "maintenance " + icons[at].U + " stairwell " + icons[stair].U);
+        }
+
+        [Fact]
+        public void Vertical_chain_spreads_its_ends_when_the_middle_sits_between_them()
+        {
+            const CameraPower O = CameraPower.Building;
+            var cams = new List<AnchorSpec>
+            {
+                new AnchorSpec("A", 26f, 39.8f, -8f, 0f, 0f, 70f, 8, O, CameraTable.PageMain),
+                new AnchorSpec("B", 27f, 40.7f, -8f, 0f, 0f, 70f, 8, O, CameraTable.PageMain),
+                new AnchorSpec("C", 28f, 41.6f, -8f, 0f, 0f, 70f, 8, O, CameraTable.PageMain),
+            };
+            float[] rawU = new float[3], rawV = new float[3];
+            for (int i = 0; i < 3; i++)
+                Map.Project(cams[i].X, cams[i].Y, cams[i].Z, BuildingModel.LocNone, out rawU[i], out rawV[i]);
+            float fp = BuildingMapLayout.IconFootprint;
+            Assert.True(rawU[0] < rawU[1] && rawU[1] < rawU[2]);
+            Assert.True(Math.Abs(rawV[0] - rawV[1]) < fp && Math.Abs(rawV[1] - rawV[2]) < fp);
+            Assert.True(Math.Abs(rawV[0] - rawV[2]) >= fp, "A and C do not overlap vertically");
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            // A-B and B-C each need the step, so with B between A and C the two edges add up.
+            Assert.True(icons[2].U - icons[0].U >= 2f * fp - 0.02f,
+                "A " + icons[0].U + " C " + icons[2].U);
+        }
+
+        [Fact]
+        public void Vertical_chain_does_not_shrink_the_step_of_unrelated_rows()
+        {
+            const CameraPower B = CameraPower.Breaker;
+            // Two rows of ten in the stairwell, with one bridge icon vertically between them; the bridge is the
+            // last camera, so it sorts after both rows in the U tie.
+            var cams = new List<AnchorSpec>();
+            for (int i = 0; i < 10; i++)
+                cams.Add(new AnchorSpec("Left " + i, 28f, 39.8f, -8f, 0f, 0f, 70f, 8, B, CameraTable.PageMain));
+            for (int i = 0; i < 10; i++)
+                cams.Add(new AnchorSpec("Right " + i, 28f, 41.6f, -8f, 0f, 0f, 70f, 8, B, CameraTable.PageMain));
+            cams.Add(new AnchorSpec("Bridge", 28f, 40.7f, -8f, 0f, 0f, 70f, 8, B, CameraTable.PageMain));
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            float leftV = icons[0].V, rightV = icons[10].V;
+            Assert.True(Math.Abs(leftV - rightV) >= BuildingMapLayout.IconFootprint);
+            var left = new List<float>();
+            var right = new List<float>();
+            foreach (MapCameraIcon ic in icons)
+            {
+                if (Math.Abs(ic.V - leftV) < 0.01f) left.Add(ic.U);
+                else if (Math.Abs(ic.V - rightV) < 0.01f) right.Add(ic.U);
+            }
+            left.Sort();
+            right.Sort();
+            Assert.Equal(10, left.Count);
+            Assert.Equal(10, right.Count);
+            float minGap = float.MaxValue;
+            for (int i = 1; i < left.Count; i++) minGap = Math.Min(minGap, left[i] - left[i - 1]);
+            for (int i = 1; i < right.Count; i++) minGap = Math.Min(minGap, right[i] - right[i - 1]);
+            Assert.True(minGap >= BuildingMapLayout.IconFootprint - 0.05f,
+                "the bridge must not shrink the rows' step: " + minGap);
+        }
+
+        [Fact]
+        public void Area_limits_are_relaxed_on_a_row_that_is_not_crowded()
+        {
+            const CameraPower O = CameraPower.Building;
+            var cams = new List<AnchorSpec>();
+            for (int i = 0; i < 3; i++)
+                cams.Add(new AnchorSpec("Stair " + i, 28f, 43f, -10.5f, 25f, 37f, 85f, 8, O, CameraTable.PageMain));
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            float fp = BuildingMapLayout.IconFootprint, half = fp * 0.5f;
+            float[] us = new float[3];
+            for (int i = 0; i < 3; i++) us[i] = icons[i].U;
+            Array.Sort(us);
+            Assert.True(us[2] - us[0] >= 2f * fp - 0.05f, "a 3-icon row is not crowded: " + us[0] + ".." + us[2]);
+            MapAreaBox box = Map.Boxes.Find(b => b.Area.Id == "stairwell");
+            bool allInside = true;
+            foreach (MapCameraIcon ic in icons)
+                if (ic.U < box.Rect.X + half - 0.01f || ic.U > box.Rect.Right - half + 0.01f) allInside = false;
+            Assert.False(allInside, "the stairwell is narrower than three 18-unit steps, so one area limit is relaxed");
+        }
+
+        [Fact]
+        public void A_pushed_icon_with_no_overlap_stays_in_its_area()
+        {
+            const CameraPower B = CameraPower.Breaker;
+            var cams = new List<AnchorSpec>
+            {
+                new AnchorSpec("A", 0f, 41.9f, -4.8f, 18f, -55f, 80f, 8, B, CameraTable.PageMain),
+                new AnchorSpec("B", 0f, 41.9f, -4.8f, 18f, -55f, 80f, 8, B, CameraTable.PageMain),
+                new AnchorSpec("C", 3.9f, 41.9f, -4.8f, 18f, -55f, 80f, 8, B, CameraTable.PageMain),
+            };
+            float[] rawU = new float[3], rawV = new float[3];
+            for (int i = 0; i < 3; i++)
+                Map.Project(cams[i].X, cams[i].Y, cams[i].Z, BuildingModel.LocNone, out rawU[i], out rawV[i]);
+            float fp = BuildingMapLayout.IconFootprint, half = fp * 0.5f;
+            Assert.True(Math.Abs(rawU[2] - rawU[0]) >= fp && Math.Abs(rawU[2] - rawU[1]) >= fp,
+                "C does not overlap anyone to begin with");
+            Assert.True(Math.Abs(rawV[2] - rawV[1]) < fp, "C still shares the vertical row");
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            Assert.True(icons[2].U > rawU[2] + 0.5f, "C is pushed by the spread: " + rawU[2] + " -> " + icons[2].U);
+            MapAreaBox box = Map.Boxes.Find(b => b.Area.Id == "apartment");
+            Assert.InRange(icons[2].U, box.Rect.X + half, box.Rect.Right - half);
         }
 
         [Fact]
