@@ -3,6 +3,19 @@
 Test results per chunk: automated smoke runs in the real game (`tools/smoke.ps1`) and the human two-player
 checklists for the owner and the friend. Newest first.
 
+## WTTG2+ update on the installed game: load, new game, plus and building (24 Dec 2026, branch `ui/interface`)
+
+The owner updated the installed game to WTTG2+; the log reports `game: with WTTG2+ (WTTG2+, 11 enemies, features: Keypad, Elevator, Tarot, Phone, Swan, Laser)`, game build id `c2dddb71-268b-4093-a994-f324f12b6a9c`, hook audit **538/538**. Deployed DLL SHA-256 `dd0979b4fe413575aad5948bf825c7b59dde1401b0c395a3307cb20ae6d9cd64`. Real game smoke runs on Windows, TCP loopback:
+
+| Scenario | Result | Notes |
+|---|---|---|
+| `load` | pass (10.2 s) | plugin loaded, 538/538 hooks, config written, title detected, lobby shown |
+| `newgame` | pass (67.1 s) | WTTG2+ new game reached Live after 24.5 s; ghost renders; save guard blocks writes/clears; save untouched |
+| `plus` | pass (171.7 s / 163.5 s) | WTTG2+ capabilities (11 enemies, Keypad/Elevator/Tarot/Phone/Swan/Laser); each new enemy and pairs mirrored, banners match, Casual difficulty and Christmas date events shared, guest's own killers held back, 0 exceptions |
+| `building` | pass (205.8 s / 198.6 s) | Operator mode on WTTG2+: 27 cameras on 4 pages, 27 map clicks, every camera fits its space, all 27 renders, IR/blackout/markers, 0 exceptions; new feed rate 37.3 vs 0.6.0 33.5 vs none 38.8 vs all 27 live 5.8 fps |
+
+Not run after the WTTG2+ update: `operator`, `ui`, `anomaly`, `camaudit`, `props`, `cheats` and the other modes. The runs of 23 Dec below were on the original game.
+
 ## Interface branch after the fifth review: UI and anomaly smokes (23 Dec 2026, 0.15.2 plus R152-R160 and main R156-R157)
 
 Branch `ui/interface` with the final review fixes (explicit-slot runtime registry, button/toggle disabled colours, typed-field save on finish, strict hex parsing, Core camera-upgrade helpers, reduced branch history in `docs/decisions.md`). Unit tests: **995 passed, 0 failed**; plugin build Release: 0 errors, 0 warnings. Deployed DLL SHA-256 `dd0979b4fe413575aad5948bf825c7b59dde1401b0c395a3307cb20ae6d9cd64`. Real game smoke runs on Windows, TCP loopback:
