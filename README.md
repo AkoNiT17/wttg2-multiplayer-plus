@@ -25,6 +25,10 @@ multiplayer. Night Shift is the foundation, not the goal: expect this project to
 - The director can be tried alone (solo test), send the cult to a spot picked on the map, and watch the hacker's PC screen
   live.
 - The menu and console look like the game's own computer system.
+- Interface colours: the F8 menu's **Interface Colours** window recolours every part of the mod — accent, surfaces,
+  buttons, text, alerts, map markers and areas — with an interactive colour wheel (hue ring, saturation/brightness
+  square) and a manual #RRGGBB field per colour. Changes apply live and are saved in wttg2mp.cfg [Theme]; a button
+  restores the defaults.
 - Director: a new **Slow internet** card (the hacker's browser loads pages 1.5x slower for 30 s, cooldown 200 s) and
   **Blackout** is refused while the hacker is at the PC on The Rule Of Three (and its WTTG2+ puzzle variants).
 - Fixes for the game itself: dead pages and wiki links in the browser, stuck modifier keys, and walking that was drawn at
@@ -38,7 +42,7 @@ One player hosts and is the hacker at the PC. The host picks what the second pla
 
 | Mode | The second player... |
 |---|---|
-| **Operator** | watches 24 security cameras, a building map and the hacker's PC status, and helps from afar with lights, locks and the breaker. Optional: spot and report anomalies before they drain the signal. |
+| **Operator** | watches 27 security cameras, a building map and the hacker's PC status, and helps from afar with lights, locks and the breaker. Optional: spot and report anomalies before they drain the signal. |
 | **Guard** | walks the building in person, fetches deliveries, places motion sensors, and can be hunted too. |
 | **Director** | is the antagonist: buys the game's threats with points and sends them now or sets them as traps, within fair-play rules. A robot can take over. |
 | **Hacker vs Hacker** | races the host on the same deep web, each in an apartment of their own, and spends DOS coins on attacks. |

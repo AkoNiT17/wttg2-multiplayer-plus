@@ -85,6 +85,7 @@ namespace WTTG2MP.Game
             if (Args.AllowSecondInstance) Dev.SingleInstance.Release();
 
             Cfg = new MpConfig();
+            UI.Kit.ThemeRuntime.Init(Cfg);
             Session = new MpSession();
             Ghosts = new GhostManager();
             HostSync = new HostWorldSync();

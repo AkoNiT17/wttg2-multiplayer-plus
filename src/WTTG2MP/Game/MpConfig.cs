@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using UnityEngine;
 using WTTG2MP.Core.Anomaly;
 using WTTG2MP.Core.Protocol;
+using WTTG2MP.Core.Ui;
 
 namespace WTTG2MP.Game
 {
@@ -59,6 +61,8 @@ namespace WTTG2MP.Game
         public readonly ConfigEntry<KeyCode> VersusDeckKey;
         /// <summary>The solo test (one player, mode B): switches between the hacker and the director's console.</summary>
         public readonly ConfigEntry<KeyCode> SoloSwitchKey;
+        // Interface colours: one [Theme] entry per Palette slot (empty = the built-in default).
+        readonly Dictionary<string, ConfigEntry<string>> theme = new Dictionary<string, ConfigEntry<string>>();
 
         public MpConfig()
         {
@@ -140,7 +144,43 @@ namespace WTTG2MP.Game
             VersusPrices = File.Bind("Versus", "Prices", new Core.Versus.VersusPrices().Format(), "Host, mode D: the attack prices in DOS coins (card=coins, comma separated; cards left out keep their default).");
             VersusSeedTimeout = File.Bind("Versus", "SeedTimeout", 20f, "Host, mode D: the guest waits this long (seconds after the host's world is live) for the host's web before it makes its own.");
             VersusCountdown = File.Bind("Versus", "CountdownSeconds", 3, "Host, mode D: the countdown before GO (0-10).");
+            foreach (PaletteSlot slot in Palette.Slots)
+                theme[slot.Key] = File.Bind("Theme", slot.Key, "", slot.Name + ": #RRGGBB (empty = the built-in default). " + slot.Hint + " Also in the F8 menu's Interface colours window.");
             File.Save(); // writes the defaults on the first run
+        }
+
+        /// <summary>The saved [Theme] value of a colour slot ("" when the built-in default is used).</summary>
+        public string ThemeEntry(string key)
+        {
+            ConfigEntry<string> e;
+            return theme.TryGetValue(key, out e) ? e.Value : "";
+        }
+
+        /// <summary>Saves one [Theme] colour ("" clears the override) to wttg2mp.cfg (the entry's setter saves the file).</summary>
+        public void SaveTheme(string key, string value)
+        {
+            ConfigEntry<string> e;
+            if (!theme.TryGetValue(key, out e)) return;
+            value = value ?? "";
+            if (e.Value == value) return;
+            e.Value = value;
+        }
+
+        /// <summary>Clears every [Theme] override and writes wttg2mp.cfg once.</summary>
+        public void ClearTheme()
+        {
+            bool autoSave = File.SaveOnConfigSet;
+            File.SaveOnConfigSet = false;
+            try
+            {
+                foreach (KeyValuePair<string, ConfigEntry<string>> kv in theme)
+                    if (kv.Value.Value.Length > 0) kv.Value.Value = "";
+            }
+            finally
+            {
+                File.SaveOnConfigSet = autoSave;
+            }
+            File.Save();
         }
 
         /// <summary>How often the key or button asked for the Assistant, and the address it resolved (smoke checks).</summary>

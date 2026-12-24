@@ -85,8 +85,8 @@ namespace WTTG2MP.Game.UI
                 Ui.Set(pClock, v.Clock);
                 Ui.Set(pState, v.Result.Length > 0 ? v.State + "  ·  " + v.Result : v.State);
                 Ui.Set(pWeb, m.WebLine ?? "");
-                Ui.Tint(pState, UiTheme.C(v.Alert ? Palette.Warn : Palette.Ok));
-                Ui.Tint(pEdge, UiTheme.C(v.Alert ? Palette.Warn : Palette.Edge));
+                Ui.Tint(pState, UiTheme.C(v.Alert ? Palette.SlotWarn : Palette.SlotOk));
+                Ui.Tint(pEdge, UiTheme.C(v.Alert ? Palette.SlotWarn : Palette.SlotEdge));
                 int fs = Mathf.RoundToInt(13 * scale);
                 float y = 8f * scale, line = 19f * scale;
                 foreach (Text t in new[] { pTitle, pLink, pKeys, pClock, pState, pWeb })
@@ -124,7 +124,7 @@ namespace WTTG2MP.Game.UI
                 Ui.Place(endRt, (root.Width - ew) * 0.5f, (root.Height - eh) * 0.5f, ew, eh);
                 VersusVerdict verdict = m.Result.VerdictFor(m.Self);
                 Ui.Set(eTitle, VersusNames.Verdict(verdict));
-                Color c = UiTheme.C(verdict == VersusVerdict.YouWin ? Palette.Ok : verdict == VersusVerdict.YouLose ? Palette.Danger : Palette.Accent);
+                ThemeColor c = UiTheme.C(verdict == VersusVerdict.YouWin ? Palette.SlotOk : verdict == VersusVerdict.YouLose ? Palette.SlotDanger : Palette.SlotAccent);
                 Ui.Tint(eTitle, c);
                 Ui.Tint(eEdge, c);
                 eTitle.fontSize = Mathf.RoundToInt(26 * scale);
@@ -141,39 +141,39 @@ namespace WTTG2MP.Game.UI
         void Build()
         {
             layer = UiRoot.Get().Layer("Versus", 25);
-            panelRt = Ui.Glass(layer, "RivalPanel", 8, false, Palette.GlassDeep);
-            pEdge = Ui.Image(panelRt, "Edge", UiTheme.Outline(8, 1.4f), UiTheme.C(Palette.Edge));
+            panelRt = Ui.Glass(layer, "RivalPanel", 8, false, UiTheme.C(Palette.SlotGlassDeep));
+            pEdge = Ui.Image(panelRt, "Edge", UiTheme.Outline(8, 1.4f), UiTheme.C(Palette.SlotEdge));
             Ui.Fill(pEdge.rectTransform);
-            pTitle = Ui.Text(panelRt, "Title", "", 14, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Os);
+            pTitle = Ui.Text(panelRt, "Title", "", 14, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Os);
             pTitle.fontStyle = FontStyle.Bold;
-            pLink = Ui.Text(panelRt, "Link", "", 13, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
-            pKeys = Ui.Text(panelRt, "Keys", "", 13, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
-            pClock = Ui.Text(panelRt, "Clock", "", 13, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
-            pState = Ui.Text(panelRt, "State", "", 13, UiTheme.C(Palette.Ok), TextAnchor.MiddleLeft, FontRole.Mono);
-            pWeb = Ui.Text(panelRt, "Web", "", 13, UiTheme.C(Palette.Caution), TextAnchor.MiddleLeft, FontRole.Mono);
+            pLink = Ui.Text(panelRt, "Link", "", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+            pKeys = Ui.Text(panelRt, "Keys", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
+            pClock = Ui.Text(panelRt, "Clock", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
+            pState = Ui.Text(panelRt, "State", "", 13, UiTheme.C(Palette.SlotOk), TextAnchor.MiddleLeft, FontRole.Mono);
+            pWeb = Ui.Text(panelRt, "Web", "", 13, UiTheme.C(Palette.SlotCaution), TextAnchor.MiddleLeft, FontRole.Mono);
             foreach (Text t in new[] { pTitle, pLink, pKeys, pClock, pState, pWeb }) t.horizontalOverflow = HorizontalWrapMode.Overflow;
 
             // opaque: the rival's pause must hide the world and the PC (decisions R121); it also takes the clicks
             cardRt = Ui.Rect(layer, "HoldCard");
             Image back = Ui.Image(cardRt, "Back", UiTheme.White, new Color(0.01f, 0.02f, 0.03f, 1f), true);
             Ui.Fill(back.rectTransform);
-            cTitle = Ui.Text(cardRt, "Title", "", 72, UiTheme.C(Palette.Accent), TextAnchor.MiddleCenter, FontRole.Display, true);
+            cTitle = Ui.Text(cardRt, "Title", "", 72, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleCenter, FontRole.Display, true);
             cTitle.fontStyle = FontStyle.Bold;
-            cSub = Ui.Text(cardRt, "Sub", "", 24, UiTheme.C(Palette.Text), TextAnchor.MiddleCenter, FontRole.Os);
-            cDetail = Ui.Text(cardRt, "Detail", "", 15, UiTheme.C(Palette.TextDim), TextAnchor.UpperCenter, FontRole.Body);
+            cSub = Ui.Text(cardRt, "Sub", "", 24, UiTheme.C(Palette.SlotText), TextAnchor.MiddleCenter, FontRole.Os);
+            cDetail = Ui.Text(cardRt, "Detail", "", 15, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperCenter, FontRole.Body);
 
-            endRt = Ui.Glass(layer, "EndCard", 10, false, Palette.Window);
-            eEdge = Ui.Image(endRt, "Edge", UiTheme.Outline(10, 2f), UiTheme.C(Palette.Accent));
+            endRt = Ui.Glass(layer, "EndCard", 10, false, UiTheme.C(Palette.SlotWindow));
+            eEdge = Ui.Image(endRt, "Edge", UiTheme.Outline(10, 2f), UiTheme.C(Palette.SlotAccent));
             Ui.Fill(eEdge.rectTransform);
-            Text sub = Ui.Text(endRt, "Sub", "HACKER VS HACKER", 13, UiTheme.C(Palette.TextDim), TextAnchor.MiddleRight, FontRole.Os);
+            Text sub = Ui.Text(endRt, "Sub", "HACKER VS HACKER", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleRight, FontRole.Os);
             Ui.Fill(sub.rectTransform, 20f, 12f, 20f, -1f);
             sub.rectTransform.anchorMin = new Vector2(0f, 1f);
             sub.rectTransform.anchorMax = new Vector2(1f, 1f);
             sub.rectTransform.offsetMin = new Vector2(20f, -40f);
             sub.rectTransform.offsetMax = new Vector2(-20f, -12f);
-            eTitle = Ui.Text(endRt, "Title", "", 26, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Display, true);
+            eTitle = Ui.Text(endRt, "Title", "", 26, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Display, true);
             eTitle.fontStyle = FontStyle.Bold;
-            eText = Ui.Text(endRt, "Lines", "", 13, UiTheme.C(Palette.Text), TextAnchor.UpperLeft, FontRole.Mono);
+            eText = Ui.Text(endRt, "Lines", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft, FontRole.Mono);
             panelRt.gameObject.SetActive(false);
             cardRt.gameObject.SetActive(false);
             endRt.gameObject.SetActive(false);

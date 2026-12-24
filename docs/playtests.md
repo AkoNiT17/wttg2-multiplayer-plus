@@ -3,6 +3,46 @@
 Test results per chunk: automated smoke runs in the real game (`tools/smoke.ps1`) and the human two-player
 checklists for the owner and the friend. Newest first.
 
+## WTTG2+ update on the installed game: load, new game, plus and building (24 Dec 2026, branch `ui/interface`)
+
+The owner updated the installed game to WTTG2+; the log reports `game: with WTTG2+ (WTTG2+, 11 enemies, features: Keypad, Elevator, Tarot, Phone, Swan, Laser)`, game build id `c2dddb71-268b-4093-a994-f324f12b6a9c`, hook audit **538/538**. Deployed DLL SHA-256 `dd0979b4fe413575aad5948bf825c7b59dde1401b0c395a3307cb20ae6d9cd64`. Real game smoke runs on Windows, TCP loopback:
+
+| Scenario | Result | Notes |
+|---|---|---|
+| `load` | pass (10.2 s) | plugin loaded, 538/538 hooks, config written, title detected, lobby shown |
+| `newgame` | pass (67.1 s) | WTTG2+ new game reached Live after 24.5 s; ghost renders; save guard blocks writes/clears; save untouched |
+| `plus` | pass (171.7 s / 163.5 s) | WTTG2+ capabilities (11 enemies, Keypad/Elevator/Tarot/Phone/Swan/Laser); each new enemy and pairs mirrored, banners match, Casual difficulty and Christmas date events shared, guest's own killers held back, 0 exceptions |
+| `building` | pass (205.8 s / 198.6 s) | Operator mode on WTTG2+: 27 cameras on 4 pages, 27 map clicks, every camera fits its space, all 27 renders, IR/blackout/markers, 0 exceptions; new feed rate 37.3 vs 0.6.0 33.5 vs none 38.8 vs all 27 live 5.8 fps |
+
+Not run after the WTTG2+ update: `operator`, `ui`, `anomaly`, `camaudit`, `props`, `cheats` and the other modes. The runs of 23 Dec below were on the original game.
+
+## Interface branch after the fifth review: UI and anomaly smokes (23 Dec 2026, 0.15.2 plus R152-R160 and main R156-R157)
+
+Branch `ui/interface` with the final review fixes (explicit-slot runtime registry, button/toggle disabled colours, typed-field save on finish, strict hex parsing, Core camera-upgrade helpers, reduced branch history in `docs/decisions.md`). Unit tests: **995 passed, 0 failed**; plugin build Release: 0 errors, 0 warnings. Deployed DLL SHA-256 `dd0979b4fe413575aad5948bf825c7b59dde1401b0c395a3307cb20ae6d9cd64`. Real game smoke runs on Windows, TCP loopback:
+
+| Scenario | Result | Notes |
+|---|---|---|
+| `ui` | pass (135.8 s / 128.1 s) | host lobby on title, ping banner and toast; guest console at 720p/1080p, thumbnail and map-icon click paths, normal/IR/blackout/threat map, PC tab, F8 lobby; UI cost 4.9 % (93.8 vs 98.6 fps); 0 exceptions |
+| `anomaly` | pass (293.2 s / 284.7 s) | 25 of 25 anomaly types rendered and reported, 48 spawned, 36 reports, 49 acks with 0 failures, reference frames 27/27, score card 3702/B on both screens; 0 exceptions |
+
+The first `anomaly` attempt exited during startup before either smoke wrote a result (the known splash/title flake; the logs showed no exception), and the retry above passed. Not run in this round: `building`, `camaudit`, `props`, `cheats` and the two-player modes other than the `ui`/`anomaly` runs above.
+
+## Interface branch after the third review: stairwell camera smokes (23 Dec 2026, 0.15.2 plus R152-R160 and main R156-R157)
+
+Branch `ui/interface` merged with `origin/main` `6e98bc6`. Unit tests: **994 passed, 0 failed**; plugin build
+Release: 0 errors, 0 warnings. Deployed DLL SHA-256 `6814d08a994502edbc3849abe17d9f641c26922baa178298cbac06d7555e1fe2`.
+Real game smoke runs on Windows, TCP loopback:
+
+| Scenario | Result | Notes |
+|---|---|---|
+| `building` | pass 10 / 29 (181.4 s / 176.3 s) | 27 cameras on 4 pages (Main 9, Floors 6, Lobby & street 6, Stairs 6); `map_icon_per_camera_and_clicks_pick_it` passes with 27 icons (Stairwell and Stairs floor 8 no longer cover each other); `every_camera_inside_its_space` passes for all 27, including Stairs floor 5 and floor 3; all 27 camera renders (smoke-building-cam-NN.png); new `smoke-building-page-stairs.png` shows the Stairs page with its six cameras |
+| `camaudit` | pass (50.7 s) | 27 default cameras fit their space; contact sheets and camaudit.txt in `BepInEx/wttg2mp/camaudit/` |
+| `props` | pass (44.6 s) | 890 renderers, 139 curated targets resolve, each prop/door seen by a listed camera, 69 props / 10 doors / 18 lamps / 42 spots |
+
+Not run in this round: `ui`, `anomaly` and the two-player scenarios; the review changes to the colour settings window (Disabled
+slot, badge text, colour wheel input and buffers) were not exercised by a smoke run. The floor 5/3 camera pictures were checked
+by the fit/render checks, not inspected one by one by a person.
+
 ## Original game after the R146 changes (21 Dec 2026, 0.15.2 plus R146, protocol 1.14)
 
 The owner started the game without WTTG2+ and reports that it works correctly. Linux through Proton, one player; no smoke run, no log

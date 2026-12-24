@@ -86,7 +86,7 @@ These numbers set the IR switch (R40): dark below 0.072 or below 40 % of the cam
 
 ## Cameras placed
 
-24 cameras on three console pages (`Core/Config/CameraTable.cs`; tweak in `BepInEx/config/wttg2mp.cameras.cfg`). Since 0.9.4
+27 cameras on four console pages (`Core/Config/CameraTable.cs`; tweak in `BepInEx/config/wttg2mp.cameras.cfg`). Since 0.9.4
 every camera is checked against the scene's colliders by the `building` and `camaudit` smokes (decisions R79-R80):
 
 | Page | Camera | Floor | Power | Position | Pitch / yaw / fov |
@@ -96,13 +96,13 @@ every camera is checked against the scene's colliders by the `building` and `cam
 | Main | Bathroom | 8 | breaker | (6.35, 41.95, 3.2) | 23 / -149 / 95 |
 | Main | Main door (outside) | 8 | breaker | (-2.5, 42.0, -7.1) | 20 / 0 / 90 |
 | Main | Hallway | 8 | breaker | (-6.0, 42.1, -6.4) | 12 / 80 / 80 |
-| Main | Stairwell | 8 | building | (26.0, 43.0, -10.5) | 25 / 37 / 85 |
+| Main | Stairwell | 8 | building | (26.0, 43.0, -10.5), the floor 8 stairwell camera | 25 / 37 / 85 |
 | Main | Lobby | 1 | building | (-4.2, 2.3, -27.3) | 8 / 40 / 75 |
 | Main | Dead drop room | street | building | (22.4, 3.3, 195.3) | 35 / 28 / 95 |
 | Main | Dead drop alley | street | building | (16.0, 4.0, 200.5) | 18 / 106 / 75 |
 | Floors | Hall 10, 6, 5, 3, 1 | 10, 6, 5, 3, 1 | building | (24.1, floor + 2.45, -5.5), the stairwell end | 12 / -86 / 80 (towards the elevator) |
 | Floors | Hall 8 (elevator end) | 8 | breaker | (-25.9, 42.05, -5.5) | 12 / 94 / 80 |
-| Floors | Stairs top / middle / bottom | 10 / 6 / 1 | building | (26.0, 54.3 / 31.7 / 3.4, -10.5) | 25 / 37 / 85 |
+| Stairs | Stairs top / floor 8 / middle / floor 5 / floor 3 / bottom | 10 / 8 / 6 / 5 / 3 / 1 | building | (26.0, 54.3 / 43.0 / 31.7 / 26.02 / 14.71 / 3.4, -10.5) | 25 / 37 / 85 |
 | Lobby & street | Lobby wide | 1 | building | (6.1, 2.95, -26.5), a ceiling dome | 15 / -45 / 85 |
 | Lobby & street | Lobby entrance | 1 | building | (2.9, 2.95, -15.8), a ceiling dome | 10 / -162 / 80 |
 | Lobby & street | Balcony | 8 | building | (3.0, 42.7, 6.3), inside the `Outside` LOD box | 25 / -110 / 90 |

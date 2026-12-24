@@ -223,6 +223,18 @@ namespace WTTG2MP.Core.Config
             return true;
         }
 
+        /// <summary>The same cameras including floor, power and page: an edited page or power is not an untouched default.</summary>
+        public static bool SameListExact(IList<AnchorSpec> a, IList<AnchorSpec> b)
+        {
+            if (!SameList(a, b)) return false;
+            for (int i = 0; i < a.Count; i++)
+            {
+                if (a[i].Floor != b[i].Floor || a[i].Power != b[i].Power) return false;
+                if (!string.Equals(a[i].Page ?? "", b[i].Page ?? "", StringComparison.Ordinal)) return false;
+            }
+            return true;
+        }
+
         static bool TryFloats(string s, int n, out float[] values)
         {
             values = new float[n];

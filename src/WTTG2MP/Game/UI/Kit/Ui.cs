@@ -51,16 +51,27 @@ namespace WTTG2MP.Game.UI.Kit
 
         public static Image Image(Transform parent, string name, Sprite sprite, Color color, bool raycast = false)
         {
+            return Image(parent, name, sprite, UiTheme.Custom(color), raycast);
+        }
+
+        public static Image Image(Transform parent, string name, Sprite sprite, ThemeColor color, bool raycast = false)
+        {
             RectTransform rt = Rect(parent, name);
             var img = rt.gameObject.AddComponent<Image>();
             img.sprite = sprite;
             img.type = sprite != null && sprite.border != Vector4.zero ? UnityEngine.UI.Image.Type.Sliced : UnityEngine.UI.Image.Type.Simple;
-            img.color = color;
+            img.color = color.Color;
+            ThemeRuntime.Track(img, color.Slot);
             img.raycastTarget = raycast;
             return img;
         }
 
         public static Image Icon(Transform parent, UiIcon icon, Color color)
+        {
+            return Icon(parent, icon, UiTheme.Custom(color));
+        }
+
+        public static Image Icon(Transform parent, UiIcon icon, ThemeColor color)
         {
             Image img = Image(parent, "Icon_" + icon, UiTheme.Icon(icon), color);
             img.preserveAspect = true;
@@ -69,21 +80,33 @@ namespace WTTG2MP.Game.UI.Kit
 
         public static RawImage Raw(Transform parent, string name, Texture tex, Color color)
         {
+            return Raw(parent, name, tex, UiTheme.Custom(color));
+        }
+
+        public static RawImage Raw(Transform parent, string name, Texture tex, ThemeColor color)
+        {
             RectTransform rt = Rect(parent, name);
             var raw = rt.gameObject.AddComponent<RawImage>();
             raw.texture = tex;
-            raw.color = color;
+            raw.color = color.Color;
+            ThemeRuntime.Track(raw, color.Slot);
             raw.raycastTarget = false;
             return raw;
         }
 
         public static Text Text(Transform parent, string name, string text, int size, Color color, TextAnchor align = TextAnchor.MiddleLeft, FontRole role = FontRole.Body, bool shadow = false)
         {
+            return Text(parent, name, text, size, UiTheme.Custom(color), align, role, shadow);
+        }
+
+        public static Text Text(Transform parent, string name, string text, int size, ThemeColor color, TextAnchor align = TextAnchor.MiddleLeft, FontRole role = FontRole.Body, bool shadow = false)
+        {
             RectTransform rt = Rect(parent, name);
             var t = rt.gameObject.AddComponent<Text>();
             UiTheme.Track(t, role);
             t.fontSize = TextSize.Floor(size, role == FontRole.Mono || role == FontRole.Osd);
-            t.color = color;
+            t.color = color.Color;
+            ThemeRuntime.Track(t, color.Slot);
             t.alignment = align;
             t.text = text ?? "";
             t.raycastTarget = false;
@@ -94,18 +117,19 @@ namespace WTTG2MP.Game.UI.Kit
             if (shadow)
             {
                 var s = rt.gameObject.AddComponent<Shadow>();
-                s.effectColor = UiTheme.C(Palette.Shadow);
+                s.effectColor = UiTheme.C(Palette.SlotShadow);
+                ThemeRuntime.TrackShadow(s, Palette.SlotShadow);
                 s.effectDistance = new Vector2(1.5f, -1.5f);
             }
             return t;
         }
 
         /// <summary>A panel like the game's OS windows: a flat dark body and a thin orange border.</summary>
-        public static RectTransform Glass(Transform parent, string name, int radius = 10, bool raycast = true, UiColor? body = null)
+        public static RectTransform Glass(Transform parent, string name, int radius = 10, bool raycast = true, ThemeColor? body = null)
         {
-            Image bg = Image(parent, name, UiTheme.Panel(radius), UiTheme.C(body ?? Palette.Glass), raycast);
+            Image bg = Image(parent, name, UiTheme.Panel(radius), body ?? UiTheme.C(Palette.SlotGlass), raycast);
             RectTransform rt = bg.rectTransform;
-            Image edge = Image(rt, "Edge", UiTheme.Outline(radius, 1f), UiTheme.C(Palette.Edge));
+            Image edge = Image(rt, "Edge", UiTheme.Outline(radius, 1f), UiTheme.C(Palette.SlotEdge));
             Fill(edge.rectTransform);
             return rt;
         }
@@ -117,21 +141,21 @@ namespace WTTG2MP.Game.UI.Kit
             float tx = 0f;
             if (icon.HasValue)
             {
-                Image ic = Icon(row, icon.Value, UiTheme.C(Palette.Accent));
+                Image ic = Icon(row, icon.Value, UiTheme.C(Palette.SlotAccent));
                 Place(ic.rectTransform, 0f, 2f, 16f, 16f);
                 tx = 22f;
             }
             else
             {
-                Image tick = Image(row, "Tick", UiTheme.White, UiTheme.C(Palette.Accent));
+                Image tick = Image(row, "Tick", UiTheme.White, UiTheme.C(Palette.SlotAccent));
                 Place(tick.rectTransform, 0f, 4f, 3f, 12f);
                 tx = 9f;
             }
-            Text t = Text(row, "Title", title.ToUpperInvariant(), 13, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Os);
+            Text t = Text(row, "Title", title.ToUpperInvariant(), 13, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Os);
             t.fontStyle = FontStyle.Bold;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(t.rectTransform, tx, 0f, w - tx, 20f);
-            Image line = Image(row, "Line", UiTheme.White, UiTheme.C(Palette.Hairline));
+            Image line = Image(row, "Line", UiTheme.White, UiTheme.C(Palette.SlotHairline));
             Place(line.rectTransform, tx + t.preferredWidth + 8f, 10f, Math.Max(0f, w - tx - t.preferredWidth - 8f), 1f);
             return t;
         }
@@ -149,21 +173,21 @@ namespace WTTG2MP.Game.UI.Kit
             return c;
         }
 
-        public static UButton Button(Transform parent, string label, UnityAction onClick, UiIcon? icon = null, UiColor? face = null, int fontSize = 13)
+        public static UButton Button(Transform parent, string label, UnityAction onClick, UiIcon? icon = null, ThemeColor? face = null, int fontSize = 13)
         {
-            return new UButton(parent, label, onClick, icon, face ?? Palette.ButtonFace, fontSize);
+            return new UButton(parent, label, onClick, icon, face ?? UiTheme.C(Palette.SlotButtonFace), fontSize);
         }
 
         /// <summary>A single-line text field (password when <paramref name="password"/>).</summary>
         public static InputField Input(Transform parent, string name, string value, int limit, bool password = false, string placeholder = null)
         {
-            Image bg = Image(parent, name, UiTheme.Panel(5), UiTheme.C(Palette.GlassDeep), true);
-            Image edge = Image(bg.rectTransform, "Edge", UiTheme.Outline(5, 1f), UiTheme.C(Palette.Hairline));
+            Image bg = Image(parent, name, UiTheme.Panel(5), UiTheme.C(Palette.SlotGlassDeep), true);
+            Image edge = Image(bg.rectTransform, "Edge", UiTheme.Outline(5, 1f), UiTheme.C(Palette.SlotHairline));
             Fill(edge.rectTransform);
-            Text text = Text(bg.rectTransform, "Text", "", 14, UiTheme.C(Palette.Text));
+            Text text = Text(bg.rectTransform, "Text", "", 14, UiTheme.C(Palette.SlotText));
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             Fill(text.rectTransform, 8f, 2f, 8f, 2f);
-            Text ph = Text(bg.rectTransform, "Placeholder", placeholder ?? "", 14, UiTheme.C(Palette.TextFaint));
+            Text ph = Text(bg.rectTransform, "Placeholder", placeholder ?? "", 14, UiTheme.C(Palette.SlotTextFaint));
             ph.fontStyle = FontStyle.Italic;
             Fill(ph.rectTransform, 8f, 2f, 8f, 2f);
             var f = bg.gameObject.AddComponent<InputField>();
@@ -174,9 +198,10 @@ namespace WTTG2MP.Game.UI.Kit
             f.lineType = InputField.LineType.SingleLine;
             f.contentType = password ? InputField.ContentType.Password : InputField.ContentType.Standard;
             if (password) f.asteriskChar = '*';
-            f.caretColor = UiTheme.C(Palette.Accent);
+            f.caretColor = UiTheme.C(Palette.SlotAccent);
             f.customCaretColor = true;
-            f.selectionColor = UiTheme.C(Palette.Accent, 0.35f);
+            f.selectionColor = UiTheme.C(Palette.SlotAccent, 0.35f);
+            ThemeRuntime.TrackInput(f, Palette.SlotAccent, Palette.SlotAccent);
             f.colors = Tints();
             f.text = value ?? "";
             return f;
@@ -256,7 +281,14 @@ namespace WTTG2MP.Game.UI.Kit
 
         public static void Tint(Graphic g, Color c)
         {
-            if (g != null && g.color != c) g.color = c;
+            Tint(g, UiTheme.Custom(c));
+        }
+
+        public static void Tint(Graphic g, ThemeColor c)
+        {
+            if (g == null) return;
+            if (g.color != c.Color) g.color = c.Color;
+            ThemeRuntime.Track(g, c.Slot);
         }
     }
 }

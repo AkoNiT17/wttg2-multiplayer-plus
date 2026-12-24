@@ -64,11 +64,11 @@ namespace WTTG2MP.Game.UI
             content = Ui.Scroll(parent, "Cheats", out scroll);
             Ui.Fill((RectTransform)scroll.transform);
 
-            offText = Ui.Text(content, "Off", "", 13, UiTheme.C(Palette.Warn), TextAnchor.UpperLeft);
-            answer = Ui.Text(content, "Answer", "", 13, UiTheme.C(Palette.Ok), TextAnchor.UpperLeft);
+            offText = Ui.Text(content, "Off", "", 13, UiTheme.C(Palette.SlotWarn), TextAnchor.UpperLeft);
+            answer = Ui.Text(content, "Answer", "", 13, UiTheme.C(Palette.SlotOk), TextAnchor.UpperLeft);
 
             Group g = NewGroup(CheatGroup.Coins, "DOS coins", UiIcon.Coin);
-            coinsText = Ui.Text(g.HeaderRow, "Coins", "", 13, UiTheme.C(Palette.Caution), TextAnchor.MiddleRight, FontRole.Mono);
+            coinsText = Ui.Text(g.HeaderRow, "Coins", "", 13, UiTheme.C(Palette.SlotCaution), TextAnchor.MiddleRight, FontRole.Mono);
             coinsText.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(coinsText.rectTransform, width - 150f, 0f, 150f, HeaderH);
             amountRow = Ui.Rect(content, "Amount");
@@ -79,7 +79,7 @@ namespace WTTG2MP.Game.UI
             float aw = Mathf.Min(110f, width * 0.3f), bw = (width - aw - 2 * Gap) / 2f;
             Ui.Place((RectTransform)amountField.transform, 0f, 0f, aw, RowH);
             addButton = Ui.Button(amountRow, "Add", () => Coins(CheatId.AddCoins), UiIcon.Coin).At(aw + Gap, 0f, bw, RowH);
-            removeButton = Ui.Button(amountRow, "Remove", () => Coins(CheatId.RemoveCoins), null, Palette.ButtonDanger).At(aw + Gap + bw + Gap, 0f, bw, RowH);
+            removeButton = Ui.Button(amountRow, "Remove", () => Coins(CheatId.RemoveCoins), null, UiTheme.C(Palette.SlotButtonDanger)).At(aw + Gap + bw + Gap, 0f, bw, RowH);
             addButton.Tip(CheatTable.Get(CheatId.AddCoins).Help);
             removeButton.Tip(CheatTable.Get(CheatId.RemoveCoins).Help);
             Add(g, CheatId.AddCoins, 100, "+100", null);
@@ -88,7 +88,7 @@ namespace WTTG2MP.Game.UI
             g = NewGroup(CheatGroup.Threats, "Threats now", UiIcon.Warning);
             foreach (CheatId id in new[] { CheatId.Hitman, CheatId.Cult, CheatId.PoliceTrace, CheatId.PoliceWarning, CheatId.Blackout,
                 CheatId.BreakerOn, CheatId.DollMaker, CheatId.Breather, CheatId.HackAttack, CheatId.Virus, CheatId.SlowInternet })
-                Add(g, id, 0, CheatTable.Get(id).Label, id == CheatId.BreakerOn ? (UiColor?)null : Palette.ButtonDanger);
+                Add(g, id, 0, CheatTable.Get(id).Label, id == CheatId.BreakerOn ? (ThemeColor?)null : UiTheme.C(Palette.SlotButtonDanger));
 
             g = NewGroup(CheatGroup.Time, "Time", UiIcon.Clock);
             Add(g, CheatId.SkipTime, 10, "+10 min", null);
@@ -112,7 +112,7 @@ namespace WTTG2MP.Game.UI
             logHeader = Ui.Header(content, "Cheat log", 0f, 0f, width, UiIcon.Clock);
             for (int i = 0; i < LogLines; i++)
             {
-                Text t = Ui.Text(content, "Log" + i, "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+                Text t = Ui.Text(content, "Log" + i, "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
                 logRows.Add(t);
             }
         }
@@ -128,7 +128,7 @@ namespace WTTG2MP.Game.UI
             return g;
         }
 
-        void Add(Group g, CheatId id, int amount, string label, UiColor? face)
+        void Add(Group g, CheatId id, int amount, string label, ThemeColor? face)
         {
             var b = new CheatButton { Id = id, Amount = amount, Label = label };
             b.Button = Ui.Button(content, label, () => cheats.Use(b.Id, b.Amount), null, face, 12);
@@ -170,7 +170,7 @@ namespace WTTG2MP.Game.UI
             if (fresh)
             {
                 Ui.Set(answer, (cheats.LastAnswerOk ? "✓ " : "✗ ") + cheats.LastAnswer);
-                Ui.Tint(answer, UiTheme.C(cheats.LastAnswerOk ? Palette.Ok : Palette.Warn));
+                Ui.Tint(answer, UiTheme.C(cheats.LastAnswerOk ? Palette.SlotOk : Palette.SlotWarn));
                 float h = Mathf.Max(18f, answer.preferredHeight);
                 Ui.Place(answer.rectTransform, 0f, y, width, h);
                 y += h + 6f;

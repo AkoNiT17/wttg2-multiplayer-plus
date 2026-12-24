@@ -284,75 +284,75 @@ namespace WTTG2MP.Game.UI
 
             // The camera's on-screen display.
             RectTransform osd = Ui.Place(Ui.Rect(topLayer, "Osd"), v.X + 18f, v.Y + 16f, v.W - 36f, v.H - 32f);
-            rec = Ui.Image(osd, "Rec", UiTheme.Circle, UiTheme.C(Palette.Rec));
+            rec = Ui.Image(osd, "Rec", UiTheme.Circle, UiTheme.C(Palette.SlotRec));
             Ui.Place(rec.rectTransform, 0f, 6f, 16f, 16f);
-            Text recWord = Ui.Text(osd, "RecWord", "REC", 22, UiTheme.C(Palette.Osd), TextAnchor.MiddleLeft, FontRole.Osd, true);
+            Text recWord = Ui.Text(osd, "RecWord", "REC", 22, UiTheme.C(Palette.SlotOsd), TextAnchor.MiddleLeft, FontRole.Osd, true);
             recWord.fontStyle = FontStyle.Bold;
             Ui.Place(recWord.rectTransform, 22f, 0f, 70f, 28f);
-            camTag = Ui.Text(osd, "CamTag", "CAM 01", 22, UiTheme.C(Palette.Osd), TextAnchor.MiddleLeft, FontRole.Osd, true);
+            camTag = Ui.Text(osd, "CamTag", "CAM 01", 22, UiTheme.C(Palette.SlotOsd), TextAnchor.MiddleLeft, FontRole.Osd, true);
             camTag.fontStyle = FontStyle.Bold;
             Ui.Place(camTag.rectTransform, 92f, 0f, 140f, 28f);
-            irBadge = new UBadge(osd, "IR", Palette.Infrared, 210f, 4f, 34f, 20f, 13);
-            irWord = Ui.Text(osd, "IrWord", "NIGHT VISION", 13, UiTheme.C(Palette.Infrared), TextAnchor.MiddleLeft, FontRole.Osd, true);
+            irBadge = new UBadge(osd, "IR", UiTheme.C(Palette.SlotInfrared), 210f, 4f, 34f, 20f, 13);
+            irWord = Ui.Text(osd, "IrWord", "NIGHT VISION", 13, UiTheme.C(Palette.SlotInfrared), TextAnchor.MiddleLeft, FontRole.Osd, true);
             Ui.Place(irWord.rectTransform, 250f, 4f, 160f, 20f);
-            camName = Ui.Text(osd, "CamName", "", 16, UiTheme.C(Palette.Osd), TextAnchor.MiddleLeft, FontRole.Osd, true);
+            camName = Ui.Text(osd, "CamName", "", 16, UiTheme.C(Palette.SlotOsd), TextAnchor.MiddleLeft, FontRole.Osd, true);
             camName.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(camName.rectTransform, 0f, 30f, v.W - 300f, 22f);
-            vhsTime = Ui.Text(osd, "Vhs", "", 22, UiTheme.C(Palette.Osd), TextAnchor.MiddleRight, FontRole.Osd, true);
+            vhsTime = Ui.Text(osd, "Vhs", "", 22, UiTheme.C(Palette.SlotOsd), TextAnchor.MiddleRight, FontRole.Osd, true);
             vhsTime.fontStyle = FontStyle.Bold;
             Ui.Place(vhsTime.rectTransform, v.W - 36f - 260f, 0f, 260f, 28f);
-            vhsMode = Ui.Text(osd, "VhsMode", "SP  ▶ PLAY", 14, UiTheme.C(Palette.Osd), TextAnchor.MiddleRight, FontRole.Osd, true);
+            vhsMode = Ui.Text(osd, "VhsMode", "SP  ▶ PLAY", 14, UiTheme.C(Palette.SlotOsd), TextAnchor.MiddleRight, FontRole.Osd, true);
             Ui.Place(vhsMode.rectTransform, v.W - 36f - 260f, 30f, 260f, 20f);
-            Text bottomLeft = Ui.Text(osd, "Feed", "WTTG2MP SECURITY  //  " + Plugin.Version, 12, UiTheme.C(Palette.Osd, 0.7f), TextAnchor.LowerLeft, FontRole.Osd, true);
+            Text bottomLeft = Ui.Text(osd, "Feed", "WTTG2MP SECURITY  //  " + Plugin.Version, 12, UiTheme.C(Palette.SlotOsd, 0.7f), TextAnchor.LowerLeft, FontRole.Osd, true);
             Ui.Place(bottomLeft.rectTransform, 0f, v.H - 32f - 20f, 360f, 20f);
 
             // Top bar: the program's window title in the game OS style, the link and the peer.
-            RectTransform bar = Ui.Glass(mainLayer, "TopBar", 0, true, Palette.GlassDeep);
+            RectTransform bar = Ui.Glass(mainLayer, "TopBar", 0, true, UiTheme.C(Palette.SlotGlassDeep));
             Ui.Place(bar, l.TopBar);
-            Image accent = Ui.Image(bar, "Accent", UiTheme.White, UiTheme.C(Palette.Accent, 0.7f));
+            Image accent = Ui.Image(bar, "Accent", UiTheme.White, UiTheme.C(Palette.SlotAccent, 0.7f));
             Ui.Place(accent.rectTransform, 0f, l.TopBar.H - 1.5f, l.Width, 1.5f);
-            Image appIcon = Ui.Icon(bar, UiIcon.Camera, UiTheme.C(Palette.Accent));
+            Image appIcon = Ui.Icon(bar, UiIcon.Camera, UiTheme.C(Palette.SlotAccent));
             Ui.Place(appIcon.rectTransform, 14f, 11f, 22f, 22f);
-            topTitle = Ui.Text(bar, "Title", op.DirectorView ? "Director.exe" : "Operator.exe", 17, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Os);
+            topTitle = Ui.Text(bar, "Title", op.DirectorView ? "Director.exe" : "Operator.exe", 17, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Os);
             topTitle.fontStyle = FontStyle.Bold;
             Ui.Place(topTitle.rectTransform, 44f, 0f, 160f, l.TopBar.H);
-            Text sub = Ui.Text(bar, "Sub", op.DirectorView ? "THE DIRECTOR  ·  THREAT DECK  ·  CAMERAS" : "SECURITY CONSOLE  ·  BUILDING SURVEILLANCE", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Os);
+            Text sub = Ui.Text(bar, "Sub", op.DirectorView ? "THE DIRECTOR  ·  THREAT DECK  ·  CAMERAS" : "SECURITY CONSOLE  ·  BUILDING SURVEILLANCE", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Os);
             sub.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(sub.rectTransform, 170f, 0f, 420f, l.TopBar.H);
-            linkDot = Ui.Image(bar, "LinkDot", UiTheme.Circle, UiTheme.C(Palette.Ok));
+            linkDot = Ui.Image(bar, "LinkDot", UiTheme.Circle, UiTheme.C(Palette.SlotOk));
             Ui.Place(linkDot.rectTransform, l.Width - 452f, 17f, 10f, 10f);
-            topLink = Ui.Text(bar, "Link", "", 13, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
+            topLink = Ui.Text(bar, "Link", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
             Ui.Place(topLink.rectTransform, l.Width - 436f, 0f, 190f, l.TopBar.H);
-            topPeer = Ui.Text(bar, "Peer", "", 13, UiTheme.C(Palette.TextDim), TextAnchor.MiddleRight, FontRole.Body);
+            topPeer = Ui.Text(bar, "Peer", "", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleRight, FontRole.Body);
             Ui.Place(topPeer.rectTransform, l.Width - 250f, 0f, 236f, l.TopBar.H);
 
             // Threat banner (slides down, glows, icon blinks), the kill banner, the lost connection line.
             bannerRt = Ui.Place(Ui.Rect(topLayer, "Banner"), l.Banner);
             bannerGroup = bannerRt.gameObject.AddComponent<CanvasGroup>();
             bannerGroup.blocksRaycasts = false;
-            bannerGlow = Ui.Image(bannerRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.Danger, 0.5f));
+            bannerGlow = Ui.Image(bannerRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.SlotDanger, 0.5f));
             Ui.Fill(bannerGlow.rectTransform, -4f, -4f, -4f, -4f);
-            RectTransform bb = Ui.Glass(bannerRt, "Body", 8, false, UiColor.Hex("#2A0A0BE6"));
+            RectTransform bb = Ui.Glass(bannerRt, "Body", 8, false, UiTheme.Custom(UiColor.Hex("#2A0A0BE6")));
             Ui.Fill(bb);
-            Image edge = Ui.Image(bb, "DangerEdge", UiTheme.Outline(8, 1.6f), UiTheme.C(Palette.Danger, 0.9f));
+            Image edge = Ui.Image(bb, "DangerEdge", UiTheme.Outline(8, 1.6f), UiTheme.C(Palette.SlotDanger, 0.9f));
             Ui.Fill(edge.rectTransform);
-            bannerIcon = Ui.Icon(bb, UiIcon.Warning, UiTheme.C(Palette.Danger));
+            bannerIcon = Ui.Icon(bb, UiIcon.Warning, UiTheme.C(Palette.SlotDanger));
             Ui.Place(bannerIcon.rectTransform, 14f, 9f, 26f, 26f);
-            bannerText = Ui.Text(bb, "Text", "", 20, UiTheme.C(Palette.Text), TextAnchor.MiddleCenter, FontRole.Display, true);
+            bannerText = Ui.Text(bb, "Text", "", 20, UiTheme.C(Palette.SlotText), TextAnchor.MiddleCenter, FontRole.Display, true);
             bannerText.fontStyle = FontStyle.Bold;
             Ui.Fill(bannerText.rectTransform, 48f, 0f, 48f, 0f);
             Ui.SetActive(bannerRt, false);
 
             killRt = Ui.Place(Ui.Rect(topLayer, "Kill"), l.KillBanner);
-            Image kg = Ui.Image(killRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.Danger, 0.6f));
+            Image kg = Ui.Image(killRt, "Glow", UiTheme.Outline(0, 2f), UiTheme.C(Palette.SlotDanger, 0.6f));
             Ui.Fill(kg.rectTransform, -4f, -4f, -4f, -4f);
-            RectTransform kb = Ui.Glass(killRt, "Body", 8, false, UiColor.Hex("#000000F0"));
+            RectTransform kb = Ui.Glass(killRt, "Body", 8, false, UiTheme.Custom(UiColor.Hex("#000000F0")));
             Ui.Fill(kb);
-            Image ke = Ui.Image(kb, "Edge", UiTheme.Outline(8, 2f), UiTheme.C(Palette.Danger));
+            Image ke = Ui.Image(kb, "Edge", UiTheme.Outline(8, 2f), UiTheme.C(Palette.SlotDanger));
             Ui.Fill(ke.rectTransform);
-            Image skull = Ui.Icon(kb, UiIcon.Skull, UiTheme.C(Palette.Danger));
+            Image skull = Ui.Icon(kb, UiIcon.Skull, UiTheme.C(Palette.SlotDanger));
             Ui.Place(skull.rectTransform, 18f, 13f, 48f, 48f);
-            killText = Ui.Text(kb, "Text", "", 30, UiTheme.C(Palette.Danger), TextAnchor.MiddleCenter, FontRole.Display, true);
+            killText = Ui.Text(kb, "Text", "", 30, UiTheme.C(Palette.SlotDanger), TextAnchor.MiddleCenter, FontRole.Display, true);
             killText.fontStyle = FontStyle.Bold;
             killText.resizeTextForBestFit = true;
             killText.resizeTextMinSize = 16;
@@ -360,7 +360,7 @@ namespace WTTG2MP.Game.UI
             Ui.Fill(killText.rectTransform, 76f, 6f, 24f, 6f);
             Ui.SetActive(killRt, false);
 
-            lostText = Ui.Text(topLayer, "Lost", "CONNECTION TO THE HOST LOST  ·  RECONNECTING...", 15, UiTheme.C(Palette.Warn), TextAnchor.MiddleCenter, FontRole.Osd, true);
+            lostText = Ui.Text(topLayer, "Lost", "CONNECTION TO THE HOST LOST  ·  RECONNECTING...", 15, UiTheme.C(Palette.SlotWarn), TextAnchor.MiddleCenter, FontRole.Osd, true);
             Ui.Place(lostText.rectTransform, l.Banner.X - 40f, l.Banner.Y - 30f, l.Banner.W + 80f, 24f);
             Ui.SetActive(lostText, false);
         }
@@ -368,14 +368,14 @@ namespace WTTG2MP.Game.UI
         void Plate(float x, float y, float w, float h)
         {
             if (w <= 0f || h <= 0f) return;
-            Image plate = Ui.Image(fxLayer, "Plate", UiTheme.White, UiTheme.C(Palette.Surround));
+            Image plate = Ui.Image(fxLayer, "Plate", UiTheme.White, UiTheme.C(Palette.SlotSurround));
             Ui.Place(plate.rectTransform, x, y, w, h);
             plate.raycastTarget = false;
         }
 
         void Corner(float x, float y, float angle)
         {
-            Image c = Ui.Image(topLayer, "Corner", UiTheme.Bracket, UiTheme.C(Palette.Osd, 0.75f));
+            Image c = Ui.Image(topLayer, "Corner", UiTheme.Bracket, UiTheme.C(Palette.SlotOsd, 0.75f));
             RectTransform rt = c.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
@@ -394,7 +394,7 @@ namespace WTTG2MP.Game.UI
             bands.Tick(glitch, glitchNow);
             crt.GrainAlpha = 0.03f + 0.22f * glitchNow;
             float t = Time.unscaledTime;
-            Ui.Tint(rec, UiTheme.C(Palette.Rec, UiMotion.Blink(t, 1f) ? 1f : 0.12f));
+            Ui.Tint(rec, UiTheme.C(Palette.SlotRec, UiMotion.Blink(t, 1f) ? 1f : 0.12f));
             bool ir = sig == FeedSignal.Infrared;
             irBadge.SetActive(ir);
             Ui.SetActive(irWord, ir);
@@ -410,13 +410,13 @@ namespace WTTG2MP.Game.UI
                 float slide = UiMotion.EaseOutCubic(age / 0.35f);
                 bannerRt.anchoredPosition = new Vector2(layout.Banner.X + (glitchNow > 0.3f ? (UiMotion.Hash01((int)(t * 30f)) - 0.5f) * 14f * glitchNow : 0f), -(layout.Banner.Y - 30f * (1f - slide)));
                 bannerGroup.alpha = slide;
-                Ui.Tint(bannerGlow, UiTheme.C(Palette.Danger, 0.25f + 0.45f * UiMotion.Pulse(t, 0.9f)));
-                Ui.Tint(bannerIcon, UiTheme.C(UiMotion.Blink(t, 1.5f) ? Palette.Danger : Palette.Text));
+                Ui.Tint(bannerGlow, UiTheme.C(Palette.SlotDanger, 0.25f + 0.45f * UiMotion.Pulse(t, 0.9f)));
+                Ui.Tint(bannerIcon, UiTheme.C(UiMotion.Blink(t, 1.5f) ? Palette.SlotDanger : Palette.SlotText));
             }
             string kill = op.KillBanner;
             Ui.SetActive(killRt, kill != null);
             Ui.SetActive(lostText, !op.Connected);
-            if (!op.Connected) Ui.Tint(lostText, UiTheme.C(Palette.Warn, UiMotion.Blink(t, 1f) ? 1f : 0.5f));
+            if (!op.Connected) Ui.Tint(lostText, UiTheme.C(Palette.SlotWarn, UiMotion.Blink(t, 1f) ? 1f : 0.5f));
             if (!texts) return;
 
             AnchorSpec a = op.Anchors.Count > 0 ? op.Anchors[op.Selected] : null;
@@ -436,7 +436,7 @@ namespace WTTG2MP.Game.UI
             if (kill != null) Ui.Set(killText, kill);
 
             bool up = op.Connected;
-            Ui.Tint(linkDot, UiTheme.C(up ? Palette.Ok : Palette.Danger, up || UiMotion.Blink(t, 1f) ? 1f : 0.3f));
+            Ui.Tint(linkDot, UiTheme.C(up ? Palette.SlotOk : Palette.SlotDanger, up || UiMotion.Blink(t, 1f) ? 1f : 0.3f));
             double rtt = session.RttMs;
             Ui.Set(topLink, session.Solo ? "SOLO TEST" : up ? "LINK  " + (rtt < 0 ? "--" : ((int)rtt).ToString()) + " ms" + (session.ViaSteam ? "  STEAM" : "  TCP") : "LINK LOST");
             Ui.Set(topPeer, session.Solo ? "[" + Plugin.Instance.Cfg.SoloSwitchKey.Value + "] back to the hacker   [" + Plugin.Instance.Cfg.MenuKey.Value + "] menu"

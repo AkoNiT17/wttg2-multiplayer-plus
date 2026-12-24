@@ -37,6 +37,9 @@ namespace WTTG2MP.Game.UI.Kit
             return instance;
         }
 
+        /// <summary>The overlay canvas root when it was already built (null before the first screen), without building it.</summary>
+        public static GameObject Existing { get { return instance != null && instance.root != null ? instance.root : null; } }
+
         public Canvas Canvas { get { return canvas; } }
         public RectTransform Rect { get { return rect; } }
         /// <summary>Canvas units to screen pixels.</summary>
@@ -88,9 +91,10 @@ namespace WTTG2MP.Game.UI.Kit
             return rt;
         }
 
-        /// <summary>Once a second: an EventSystem must exist for clicks; ours only while the scene has none.</summary>
+        /// <summary>Applies queued theme colour changes once per frame, then once a second checks the EventSystem.</summary>
         public void Update()
         {
+            ThemeRuntime.Flush();
             if (Time.realtimeSinceStartup < nextEventCheck) return;
             nextEventCheck = Time.realtimeSinceStartup + 1f;
             CheckEventSystem();

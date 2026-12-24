@@ -74,7 +74,7 @@ namespace WTTG2MP.Core.Tests
         public void Defaults_keep_the_old_nine_first_and_add_the_building()
         {
             List<AnchorSpec> d = CameraTable.Defaults();
-            Assert.Equal(24, d.Count);
+            Assert.Equal(27, d.Count);
             string[] old = { "Main room", "Desk", "Bathroom", "Main door (outside)", "Hallway", "Stairwell", "Lobby", "Dead drop room", "Dead drop alley" };
             for (int i = 0; i < old.Length; i++)
             {
@@ -101,16 +101,119 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
-        public void Defaults_fill_three_pages_of_at_most_nine()
+        public void Defaults_fill_four_pages_of_at_most_nine()
         {
             var board = new CameraBoard(CameraTable.Defaults());
-            Assert.Equal(3, board.PageCount);
+            Assert.Equal(4, board.PageCount);
             Assert.Equal(CameraTable.PageMain, board.PageName(0));
             Assert.Equal(CameraTable.PageFloors, board.PageName(1));
             Assert.Equal(CameraTable.PageGround, board.PageName(2));
+            Assert.Equal(CameraTable.PageStairs, board.PageName(3));
             Assert.Equal(9, board.PageCameras(0).Count);
-            Assert.Equal(9, board.PageCameras(1).Count);
+            Assert.Equal(6, board.PageCameras(1).Count);
             Assert.Equal(6, board.PageCameras(2).Count);
+            Assert.Equal(6, board.PageCameras(3).Count);
+        }
+
+        [Fact]
+        public void Every_built_floor_has_a_stairwell_camera_on_the_stairs_page()
+        {
+            List<AnchorSpec> cams = CameraTable.Defaults();
+            var floors = new HashSet<int>();
+            foreach (AnchorSpec a in cams)
+            {
+                if (a.Page != CameraTable.PageStairs) continue;
+                BuildingArea area = BuildingModel.AreaAt(a.X, a.Y, a.Z);
+                Assert.NotNull(area);
+                Assert.Equal("stairwell", area.Id);
+                Assert.True(floors.Add(a.Floor), "two stairwell cameras on floor " + a.Floor);
+                Assert.Equal(CameraPower.Building, a.Power.Value);
+            }
+            foreach (int f in BuildingModel.BuiltFloors) Assert.True(floors.Contains(f), "no stairwell camera on floor " + f);
+            Assert.Equal(BuildingModel.BuiltFloors.Length, floors.Count);
+            // floor 8 on the Stairs page is a clone of Main's "Stairwell" (same place and view)
+            AnchorSpec main = cams.Find(a => a.Name == "Stairwell"), eight = cams.Find(a => a.Name == "Stairs floor 8");
+            Assert.Equal(CameraTable.PageMain, main.Page);
+            Assert.Equal(CameraTable.PageStairs, eight.Page);
+            Assert.Equal(8, eight.Floor);
+            Assert.Equal(main.X, eight.X, 3);
+            Assert.Equal(main.Y, eight.Y, 3);
+            Assert.Equal(main.Z, eight.Z, 3);
+            Assert.Equal(main.Pitch, eight.Pitch, 3);
+            Assert.Equal(main.Yaw, eight.Yaw, 3);
+            Assert.Equal(main.Fov, eight.Fov, 3);
+            Assert.Equal(main.Power.Value, eight.Power.Value);
+            // the two new ones sit at the same spot on their floor as the old top / middle / bottom cameras sit on theirs
+            AnchorSpec mid = cams.Find(a => a.Name == "Stairs middle"), five = cams.Find(a => a.Name == "Stairs floor 5");
+            AnchorSpec three = cams.Find(a => a.Name == "Stairs floor 3"), bottom = cams.Find(a => a.Name == "Stairs bottom");
+            foreach (AnchorSpec s in new[] { five, three })
+            {
+                Assert.Equal(mid.X, s.X, 3);
+                Assert.Equal(mid.Z, s.Z, 3);
+                Assert.Equal(mid.Pitch, s.Pitch, 3);
+                Assert.Equal(mid.Yaw, s.Yaw, 3);
+                Assert.Equal(mid.Fov, s.Fov, 3);
+                Assert.Equal(CameraTable.PageStairs, s.Page);
+            }
+            Assert.Equal(BuildingModel.FloorY(5) + (bottom.Y - BuildingModel.FloorY(1)), five.Y, 2);
+            Assert.Equal(BuildingModel.FloorY(3) + (bottom.Y - BuildingModel.FloorY(1)), three.Y, 2);
+        }
+
+        [Fact]
+        public void The_24_cameras_before_the_stairs_page_are_kept_for_the_file_upgrade()
+        {
+            List<AnchorSpec> prev = CameraTable.PreviousDefaults();
+            Assert.Equal(24, prev.Count);
+            Assert.False(AnchorFile.SameList(prev, CameraTable.Defaults()));
+            Assert.True(AnchorFile.SameList(prev.GetRange(0, 9), CameraTable.OldDefaults()));
+            Assert.Equal(0, CameraTable.Migrate(prev));
+            foreach (AnchorSpec a in CameraTable.Defaults())
+                if (!prev.Exists(p => p.Name == a.Name)) Assert.True(a.Name.StartsWith("Stairs "), a.Name);
+            // the 26 defaults of R153, before the floor 8 clone of Main's Stairwell: only that one camera holds the difference
+            List<AnchorSpec> prev26 = CameraTable.DefaultsBeforeFloor8Clone();
+            Assert.Equal(26, prev26.Count);
+            Assert.False(AnchorFile.SameList(prev, prev26));
+            Assert.False(AnchorFile.SameList(prev26, CameraTable.Defaults()));
+            foreach (AnchorSpec a in CameraTable.Defaults())
+                if (!prev26.Exists(p => p.Name == a.Name)) Assert.Equal("Stairs floor 8", a.Name);
+            // an edited page or power is not the untouched default file: it must stay a user file (and get a .bak if migrated)
+            Assert.True(AnchorFile.SameListExact(prev, CameraTable.PreviousDefaults()));
+            Assert.True(AnchorFile.SameListExact(prev26, CameraTable.DefaultsBeforeFloor8Clone()));
+            prev[0].Page = "My page";
+            Assert.True(AnchorFile.SameList(prev, CameraTable.PreviousDefaults()));
+            Assert.False(AnchorFile.SameListExact(prev, CameraTable.PreviousDefaults()));
+            prev[0].Page = CameraTable.PreviousDefaults()[0].Page;
+            prev[0].Power = CameraPower.Building;
+            Assert.False(AnchorFile.SameListExact(prev, CameraTable.PreviousDefaults()));
+            prev26[0].Page = "My page";
+            Assert.False(AnchorFile.SameListExact(prev26, CameraTable.DefaultsBeforeFloor8Clone()));
+        }
+
+        [Fact]
+        public void Camera_file_upgrade_recognises_formatted_old_default_sets()
+        {
+            var errors = new List<string>();
+            string oldText = AnchorFile.Format(CameraTable.OldDefaults(), "old header");
+            Assert.DoesNotContain(CameraTable.FormatMark, oldText);
+            List<AnchorSpec> old = AnchorFile.Parse(oldText, errors);
+            Assert.Empty(errors);
+            Assert.True(CameraTable.IsOldNineFile(oldText, old));
+            Assert.False(CameraTable.IsOldNineFile(AnchorFile.Format(CameraTable.Defaults(), CameraTable.FormatMark), CameraTable.Defaults()));
+            foreach (List<AnchorSpec> set in new[] { CameraTable.PreviousDefaults(), CameraTable.DefaultsBeforeFloor8Clone() })
+            {
+                string text = AnchorFile.Format(set, "header with " + CameraTable.FormatMark);
+                List<AnchorSpec> parsed = AnchorFile.Parse(text, errors);
+                Assert.Empty(errors);
+                Assert.True(CameraTable.IsUntouchedOlderDefaults(parsed));
+                Assert.False(CameraTable.IsOldNineFile(text, parsed));
+                Assert.Contains(" | floor 8 | building | Main", text); // floor, power and page columns survive the round trip
+                parsed[0].Page = "My page";
+                Assert.False(CameraTable.IsUntouchedOlderDefaults(parsed));
+            }
+            string editedText = AnchorFile.Format(CameraTable.PreviousDefaults(), CameraTable.FormatMark)
+                .Replace("| " + CameraTable.PageMain, "| My page");
+            Assert.False(CameraTable.IsUntouchedOlderDefaults(AnchorFile.Parse(editedText, errors)));
+            Assert.Empty(errors);
         }
 
         [Fact]
@@ -308,7 +411,14 @@ namespace WTTG2MP.Core.Tests
             {
                 Assert.InRange(ic.U, 0f, 334f);
                 Assert.InRange(ic.V, 0f, 520f);
+                // like the building smoke: a click at every icon's own point picks that camera
+                Assert.Equal(ic.Camera, BuildingMapLayout.CameraAt(icons, ic.U, ic.V, 8f));
             }
+            // the Stairs floor 8 clone of Main's Stairwell must not cover it on the map
+            MapCameraIcon stairwell = icons[cams.FindIndex(a => a.Name == "Stairwell")];
+            MapCameraIcon stairs8 = icons[cams.FindIndex(a => a.Name == "Stairs floor 8")];
+            Assert.True(System.Math.Abs(stairwell.U - stairs8.U) > 8f || System.Math.Abs(stairwell.V - stairs8.V) > 8f,
+                "Stairwell " + stairwell.U + "," + stairwell.V + " and Stairs floor 8 " + stairs8.U + "," + stairs8.V + " overlap");
             MapCameraIcon hall6 = icons[cams.FindIndex(a => a.Name == "Hall 6")];
             Assert.True(hall6.FacesLeft, "Hall 6 looks west, towards the elevator");
             Assert.Equal(hall6.Camera, BuildingMapLayout.CameraAt(icons, hall6.U + 2f, hall6.V - 1f, 8f));
@@ -396,9 +506,9 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal(0, b.Selected); // the big view stays
             Assert.Equal(9, b.CameraForKey(0));
             Assert.Equal(-1, b.CameraForKey(9));
-            b.ShowPage(-1); // wraps
-            Assert.Equal(2, b.Page);
-            Assert.Equal(-1, b.CameraForKey(7)); // that page has seven
+            b.ShowPage(-1); // wraps to the last page, Stairs
+            Assert.Equal(3, b.Page);
+            Assert.Equal(-1, b.CameraForKey(7)); // that page has six
             b.Select(12);
             Assert.Equal(1, b.Page);
             Assert.Equal(3, b.SlotOf(12));

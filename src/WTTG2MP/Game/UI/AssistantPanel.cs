@@ -278,16 +278,16 @@ namespace WTTG2MP.Game.UI
             BuildLucas(pages[TabLucas]);
             BuildNotes(pages[TabNotes]);
 
-            unavailable = Ui.Text(win.Body, "Unavailable", "", 14, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+            unavailable = Ui.Text(win.Body, "Unavailable", "", 14, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
             Ui.Place(unavailable.rectTransform, 4f, 42f, pageW - 8f, 120f);
 
             float fy = bodyH - 62f;
-            Image line = Ui.Image(win.Body, "FooterLine", UiTheme.White, UiTheme.C(Palette.Edge, 0.25f));
+            Image line = Ui.Image(win.Body, "FooterLine", UiTheme.White, UiTheme.C(Palette.SlotEdge, 0.25f));
             Ui.Place(line.rectTransform, 0f, fy, bodyW, 1f);
             webButton = Ui.Button(win.Body, "Open the web Assistant", cfg.OpenAssistant, UiIcon.Globe).At(0f, fy + 8f, bodyW, 28f);
             webButton.Tip("Opens the fan tool WTTG2 Assistant in your web browser: " + Core.Ui.AssistantLink.Resolve(cfg.AssistantUrl.Value));
             Text credit = Ui.Text(win.Body, "Credit", "Inspired by the fan tool WTTG2 Assistant by FierceThundr. This panel fills itself from the game.", 12,
-                UiTheme.C(Palette.TextFaint), TextAnchor.UpperLeft);
+                UiTheme.C(Palette.SlotTextFaint), TextAnchor.UpperLeft);
             Ui.Place(credit.rectTransform, 2f, fy + 40f, bodyW - 4f, 18f);
             Ui.SetFit(credit, credit.text, bodyW - 4f);
             tabs.Select(0, false);
@@ -295,23 +295,23 @@ namespace WTTG2MP.Game.UI
 
         void BuildKeys(RectTransform page)
         {
-            keyLine = Ui.Text(page, "KeyLine", "", 14, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft);
+            keyLine = Ui.Text(page, "KeyLine", "", 14, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft);
             Ui.Place(keyLine.rectTransform, 2f, 2f, pageW - 4f, 22f);
             copyButton = Ui.Button(page, "Copy the keys", CopyKeys, UiIcon.Link).At(0f, 30f, 170f, 26f);
             copyButton.Tip("Copies the keys you have found, one \"number - hash\" line each, to the clipboard.");
-            copiedText = Ui.Text(page, "Copied", "copied", 13, UiTheme.C(Palette.Ok), TextAnchor.MiddleLeft);
+            copiedText = Ui.Text(page, "Copied", "copied", 13, UiTheme.C(Palette.SlotOk), TextAnchor.MiddleLeft);
             Ui.Place(copiedText.rectTransform, 180f, 30f, 200f, 26f);
             keyEmpty = Ui.Text(page, "KeyEmpty", "No key shown to you yet. A key lands here as soon as the game shows it: on a page, or as a Key file on your desktop.",
-                13, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+                13, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
             Ui.Place(keyEmpty.rectTransform, 2f, 66f, pageW - 4f, 60f);
             for (int i = 0; i < PcState.TotalKeys; i++)
             {
                 var r = new KeyRow { Rt = Ui.Rect(page, "Key" + i) };
                 Ui.Place(r.Rt, 0f, 64f + i * 34f, pageW, 30f);
-                Image bg = Ui.Image(r.Rt, "Bg", UiTheme.Panel(5), UiTheme.C(Palette.GlassLight));
+                Image bg = Ui.Image(r.Rt, "Bg", UiTheme.Panel(5), UiTheme.C(Palette.SlotGlassLight));
                 Ui.Fill(bg.rectTransform);
-                r.Badge = new UBadge(r.Rt, "KEY", Palette.Accent, 6f, 6f, 54f, 18f, 12);
-                r.Hash = Ui.Text(r.Rt, "Hash", "", 15, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
+                r.Badge = new UBadge(r.Rt, "KEY", UiTheme.C(Palette.SlotAccent), 6f, 6f, 54f, 18f, 12);
+                r.Hash = Ui.Text(r.Rt, "Hash", "", 15, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
                 r.Hash.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(r.Hash.rectTransform, 70f, 0f, pageW - 76f, 30f);
                 keyRows.Add(r);
@@ -323,46 +323,46 @@ namespace WTTG2MP.Game.UI
             Text head = Ui.Header(page, "Timed sites", 0f, 0f, pageW, UiIcon.Clock);
             UTip.On(head.gameObject, "These deep-web sites only answer during part of every in-game hour (a quarter or a half of it, bounds included); outside it the game shows 'not found'. "
                 + "Times are the game clock, the time left in brackets is real time. It says nothing about which sites hold keys.");
-            timedInfo = Ui.Text(page, "TimedInfo", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+            timedInfo = Ui.Text(page, "TimedInfo", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono);
             timedInfo.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(timedInfo.rectTransform, 2f, 22f, pageW - 4f, 16f);
-            timedNone = Ui.Text(page, "TimedNone", "none known yet", 12, UiTheme.C(Palette.TextFaint), TextAnchor.MiddleLeft, FontRole.Mono);
+            timedNone = Ui.Text(page, "TimedNone", "none known yet", 12, UiTheme.C(Palette.SlotTextFaint), TextAnchor.MiddleLeft, FontRole.Mono);
             Ui.Place(timedNone.rectTransform, 2f, 40f, pageW - 4f, 16f);
             float rw = pageW - 8f;
             for (int i = 0; i < TimedSites.MaxRows; i++)
             {
                 var r = new TimedRow { Rt = Ui.Rect(page, "Timed" + i) };
-                Image back = Ui.Image(r.Rt, "Back", UiTheme.Panel(3), UiTheme.C(Palette.GlassLight, 0.35f), true);
+                Image back = Ui.Image(r.Rt, "Back", UiTheme.Panel(3), UiTheme.C(Palette.SlotGlassLight, 0.35f), true);
                 Ui.Fill(back.rectTransform);
-                r.State = new UBadge(r.Rt, "OPEN", Palette.Ok, 4f, 2.5f, 40f, 15f);
-                r.Title = Ui.Text(r.Rt, "Title", "", 13, UiTheme.C(Palette.Text));
+                r.State = new UBadge(r.Rt, "OPEN", UiTheme.C(Palette.SlotOk), 4f, 2.5f, 40f, 15f);
+                r.Title = Ui.Text(r.Rt, "Title", "", 13, UiTheme.C(Palette.SlotText));
                 r.Title.horizontalOverflow = HorizontalWrapMode.Overflow;
-                r.When = Ui.Text(r.Rt, "When", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleRight, FontRole.Mono);
+                r.When = Ui.Text(r.Rt, "When", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleRight, FontRole.Mono);
                 r.When.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(r.When.rectTransform, rw - 230f, 0f, 226f, 20f);
                 timedRows.Add(r);
             }
-            siteSummary = Ui.Text(page, "Summary", "", 14, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft);
+            siteSummary = Ui.Text(page, "Summary", "", 14, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft);
             Ui.Place(siteSummary.rectTransform, 2f, 2f, pageW - 4f, 22f);
-            siteHint = Ui.Text(page, "Hint", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+            siteHint = Ui.Text(page, "Hint", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
             ScrollRect sr;
             siteContent = Ui.Scroll(page, "Sites", out sr);
-            siteMore = Ui.Text(siteContent, "More", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+            siteMore = Ui.Text(siteContent, "More", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
             ScrollHost = (RectTransform)sr.transform;
         }
 
         void BuildWifi(RectTransform page)
         {
             Ui.Header(page, "Network", 0f, 0f, pageW, UiIcon.Wifi);
-            netLine = Ui.Text(page, "Net", "", 15, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft);
+            netLine = Ui.Text(page, "Net", "", 15, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft);
             Ui.Place(netLine.rectTransform, 2f, 26f, pageW - 4f, 22f);
             Ui.Header(page, "Police trace", 0f, 58f, pageW, UiIcon.Warning);
-            traceHead = Ui.Text(page, "Trace", "", 30, UiTheme.C(Palette.Ok), TextAnchor.MiddleLeft, FontRole.Mono);
+            traceHead = Ui.Text(page, "Trace", "", 30, UiTheme.C(Palette.SlotOk), TextAnchor.MiddleLeft, FontRole.Mono);
             traceHead.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(traceHead.rectTransform, 2f, 84f, pageW - 4f, 40f);
-            traceDetail = Ui.Text(page, "TraceDetail", "", 13, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+            traceDetail = Ui.Text(page, "TraceDetail", "", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
             Ui.Place(traceDetail.rectTransform, 2f, 126f, pageW - 4f, 40f);
-            traceBar = Ui.Image(page, "TraceBar", UiTheme.White, UiTheme.C(Palette.Ok));
+            traceBar = Ui.Image(page, "TraceBar", UiTheme.White, UiTheme.C(Palette.SlotOk));
             Ui.Place(traceBar.rectTransform, 2f, 168f, 0f, 6f);
             wifiFilter = Ui.Button(page, "Showing all networks", () =>
             {
@@ -379,7 +379,7 @@ namespace WTTG2MP.Game.UI
         {
             tenantSearch = Ui.Input(page, "TenantSearch", "", 60, false, "Search: a name, a unit, an age, a word of the notes, or \"doll\" for the doll maker's targets");
             Ui.Place((RectTransform)tenantSearch.transform, 0f, 0f, pageW, 28f);
-            tenantSummary = Ui.Text(page, "TenantSummary", "", 13, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft);
+            tenantSummary = Ui.Text(page, "TenantSummary", "", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft);
             Ui.Place(tenantSummary.rectTransform, 2f, 32f, pageW - 4f, 20f);
             tenantList = new AssistantList(page, "TenantList");
             tenantList.Place(0f, 56f, pageW, pageH - 56f);
@@ -389,9 +389,9 @@ namespace WTTG2MP.Game.UI
         {
             Ui.Header(page, "Lucas trainer", 0f, 0f, pageW, UiIcon.Knock);
             Text intro = Ui.Text(page, "TrainerIntro", "When your front door is locked, Lucas picks the lock and the game plays a door knob rattle. Learn to tell it from the other door noises: "
-                + "press Play, listen, then say whether that was the lock pick. These are the game's own sounds.", 13, UiTheme.C(Palette.TextDim), TextAnchor.UpperLeft);
+                + "press Play, listen, then say whether that was the lock pick. These are the game's own sounds.", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.UpperLeft);
             Ui.Place(intro.rectTransform, 2f, 28f, pageW - 4f, 54f);
-            trainerNote = Ui.Text(page, "TrainerNote", "", 13, UiTheme.C(Palette.Warn), TextAnchor.UpperLeft);
+            trainerNote = Ui.Text(page, "TrainerNote", "", 13, UiTheme.C(Palette.SlotWarn), TextAnchor.UpperLeft);
             Ui.Place(trainerNote.rectTransform, 2f, 350f, pageW - 4f, 40f);
             trainerPlay = Ui.Button(page, "Play a sound", PlayNextSound, UiIcon.Sensor).At(0f, 92f, 210f, 34f);
             trainerPlay.Tip("Plays one sound of the game: the lock pick or a similar one.");
@@ -401,17 +401,17 @@ namespace WTTG2MP.Game.UI
             }, null).At(220f, 92f, 160f, 34f);
             trainerYes = Ui.Button(page, "That was the lock pick", () => AnswerSound(true), UiIcon.Check).At(0f, 138f, 290f, 36f);
             trainerNo = Ui.Button(page, "Not the lock pick", () => AnswerSound(false), UiIcon.Close).At(300f, 138f, 290f, 36f);
-            trainerFeedback = Ui.Text(page, "TrainerFeedback", "", 15, UiTheme.C(Palette.Ok), TextAnchor.UpperLeft);
+            trainerFeedback = Ui.Text(page, "TrainerFeedback", "", 15, UiTheme.C(Palette.SlotOk), TextAnchor.UpperLeft);
             trainerFeedback.fontStyle = FontStyle.Bold;
             Ui.Place(trainerFeedback.rectTransform, 2f, 186f, pageW - 4f, 44f);
-            trainerScore = Ui.Text(page, "TrainerScore", "", 14, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
+            trainerScore = Ui.Text(page, "TrainerScore", "", 14, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
             trainerScore.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(trainerScore.rectTransform, 2f, 234f, pageW - 4f, 24f);
             trainerReal = Ui.Button(page, "Hear the real lock pick", () => trainerAudio.Play(LucasTrainer.LockPickId), UiIcon.Lock).At(0f, 270f, 250f, 30f);
             trainerReal.Tip("Plays the lock pick sound so you know what to listen for.");
             trainerReset = Ui.Button(page, "Reset the score", () => { if (trainer != null) trainer.Reset(); trainerAudio.Stop(); }, null).At(260f, 270f, 170f, 30f);
             Text credit = Ui.Text(page, "TrainerCredit", "Only the game's own sounds, played from your installed game while it runs. Nothing is saved or shipped.", 12,
-                UiTheme.C(Palette.TextFaint), TextAnchor.UpperLeft);
+                UiTheme.C(Palette.SlotTextFaint), TextAnchor.UpperLeft);
             Ui.Place(credit.rectTransform, 2f, 312f, pageW - 4f, 34f);
         }
 
@@ -449,7 +449,7 @@ namespace WTTG2MP.Game.UI
             trainerReset.Interactable = ready && (trainer.Rounds > 0 || trainer.RoundOpen);
             string fb = ready ? (trainer.RoundOpen ? "Listening: was that the lock pick?" : trainer.Feedback()) : "";
             Ui.Set(trainerFeedback, fb);
-            Ui.Tint(trainerFeedback, UiTheme.C(trainer != null && !trainer.RoundOpen && trainer.LastCorrect == false ? Palette.Warn : Palette.Ok));
+            Ui.Tint(trainerFeedback, UiTheme.C(trainer != null && !trainer.RoundOpen && trainer.LastCorrect == false ? Palette.SlotWarn : Palette.SlotOk));
             Ui.Set(trainerScore, ready ? trainer.ScoreLine() : "");
         }
 
@@ -473,7 +473,7 @@ namespace WTTG2MP.Game.UI
             {
                 if (!settingNotes) notes.Set(s, Time.realtimeSinceStartup);
             });
-            notesStatus = Ui.Text(page, "NotesStatus", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft);
+            notesStatus = Ui.Text(page, "NotesStatus", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft);
             Ui.Place(notesStatus.rectTransform, 2f, pageH - 22f, pageW - 4f, 20f);
         }
 
@@ -520,7 +520,7 @@ namespace WTTG2MP.Game.UI
                 bool on = i < found.Count;
                 Ui.SetActive(keyRows[i].Rt, on);
                 if (!on) continue;
-                keyRows[i].Badge.Set("KEY " + found[i].Number, Palette.Accent);
+                keyRows[i].Badge.Set("KEY " + found[i].Number, UiTheme.C(Palette.SlotAccent));
                 Ui.Set(keyRows[i].Hash, found[i].Hash);
             }
         }
@@ -552,11 +552,11 @@ namespace WTTG2MP.Game.UI
                 Ui.SetActive(r.Rt, on);
                 if (!on) continue;
                 TimedSiteRow d = rows[i];
-                r.State.Set(d.Open ? "OPEN" : "SHUT", d.Open ? Palette.Ok : Palette.TextFaint);
+                r.State.Set(d.Open ? "OPEN" : "SHUT", d.Open ? UiTheme.C(Palette.SlotOk) : UiTheme.C(Palette.SlotTextFaint));
                 Ui.Set(r.When, d.When);
                 Ui.SetFit(r.Title, d.Site.Title, rw - 4f - r.When.preferredWidth - 10f - 50f);
-                Ui.Tint(r.Title, UiTheme.C(d.Open ? Palette.Text : Palette.TextDim));
-                Ui.Tint(r.When, UiTheme.C(d.ChangesSoon ? Palette.Caution : Palette.TextDim));
+                Ui.Tint(r.Title, UiTheme.C(d.Open ? Palette.SlotText : Palette.SlotTextDim));
+                Ui.Tint(r.When, UiTheme.C(d.ChangesSoon ? Palette.SlotCaution : Palette.SlotTextDim));
                 Ui.Place(r.Rt, 0f, y, rw, 20f);
                 y += 22f;
             }
@@ -609,12 +609,12 @@ namespace WTTG2MP.Game.UI
         SiteRow NewSiteRow(int i)
         {
             var r = new SiteRow { Rt = Ui.Rect(siteContent, "Site" + i) };
-            Image bg = Ui.Image(r.Rt, "Bg", UiTheme.Panel(5), UiTheme.C(Palette.GlassLight));
+            Image bg = Ui.Image(r.Rt, "Bg", UiTheme.Panel(5), UiTheme.C(Palette.SlotGlassLight));
             Ui.Fill(bg.rectTransform);
-            r.Badge = new UBadge(r.Rt, "KEY", Palette.Caution, 6f, 9f, 40f, 18f, 12);
-            r.Title = Ui.Text(r.Rt, "Title", "", 14, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft);
+            r.Badge = new UBadge(r.Rt, "KEY", UiTheme.C(Palette.SlotCaution), 6f, 9f, 40f, 18f, 12);
+            r.Title = Ui.Text(r.Rt, "Title", "", 14, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft);
             r.Title.horizontalOverflow = HorizontalWrapMode.Overflow;
-            r.Address = Ui.Text(r.Rt, "Address", "", 13, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+            r.Address = Ui.Text(r.Rt, "Address", "", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono);
             r.Address.horizontalOverflow = HorizontalWrapMode.Overflow;
             return r;
         }
@@ -624,10 +624,10 @@ namespace WTTG2MP.Game.UI
             PcState pc = data.Pc;
             Ui.Set(netLine, AssistantText.Network(pc));
             TraceView t = AssistantText.Trace(pc);
-            UiColor c = t.Counting && t.Level == 0 ? Palette.Ok : t.Level == 0 ? Palette.TextDim : Palette.Level(t.Level);
+            PaletteSlot c = t.Counting && t.Level == 0 ? Palette.SlotOk : t.Level == 0 ? Palette.SlotTextDim : Palette.LevelSlot(t.Level);
             Ui.Set(traceHead, t.Head);
             traceHead.fontSize = t.Counting ? TextSize.Floor(30, true) : TextSize.Floor(16, true);
-            Ui.Tint(traceHead, UiTheme.C(t.Level == 3 && !UiMotion.Blink(Time.unscaledTime, 1.5f) && !t.Counting ? Palette.Warn : c));
+            Ui.Tint(traceHead, UiTheme.C(t.Level == 3 && !UiMotion.Blink(Time.unscaledTime, 1.5f) && !t.Counting ? Palette.SlotWarn : c));
             Ui.Set(traceDetail, t.Detail);
             Ui.SetActive(traceDetail, t.Detail.Length > 0);
             bool bar = t.Counting && pc.TraceFullSeconds > 0;
@@ -699,7 +699,7 @@ namespace WTTG2MP.Game.UI
             else if (notes.Dirty) status = "saving...";
             else status = "saved as " + System.IO.Path.GetFileName(notes.FilePath) + " in the mod's data folder";
             Ui.Set(notesStatus, status);
-            Ui.Tint(notesStatus, UiTheme.C(notes.LastError != null ? Palette.Warn : Palette.TextDim));
+            Ui.Tint(notesStatus, UiTheme.C(notes.LastError != null ? Palette.SlotWarn : Palette.SlotTextDim));
         }
     }
 }
