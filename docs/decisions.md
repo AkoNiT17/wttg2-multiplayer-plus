@@ -2919,18 +2919,19 @@ every console, the Assistant, the director's summary and the rival panel read). 
   `min(IconFootprint, available / longest path in the constraint graph)`, is used for each vertical component rather
   than `count - 1`: vertical chains that never share a row do not shrink unrelated rows, though a crowded row joined to
   another row through stairwell icons shares its smaller step across that component. Adjacent icons within 0.5 map units
-  in sorted U form single-link tie groups; only two candidate orders are tried: exact U (camera order on ties) and
-  sorting each tie group by its real area box centre (exact U, then camera order within the same area, keeping the box's
-  own centre even when a narrow area falls back to map bounds). The order with fewer relaxed area limits wins, then the
-  smaller squared movement (the quantity the projection minimises). On floor 8 the maintenance room goes left of the
-  stairwell at 277.5 and 295.5, both 9 units from their raw 286.5.
+  in sorted U form single-link tie groups (a group can chain wider than 0.5 units, which is harmless because the area
+  order only wins on fewer relaxed area limits or lower squared movement); only two candidate orders are tried: exact U
+  (camera order on ties) and sorting each tie group by its real area box centre (exact U, then camera order within the
+  same area, keeping the box's own centre even when a narrow area falls back to map bounds). The order with fewer
+  relaxed area limits wins, then the smaller squared movement (the quantity the projection minimises). On floor 8 the
+  maintenance room goes left of the stairwell at 277.5 and 295.5, both 9 units from their raw 286.5.
 - Icons stay out of the floor-label column: the horizontal limits are `LabelWidth + half` and `Width - half` (30 + 9 and
   334 - 9), leaving room for 16 full-size icons at the normal 18-unit step; when `right < left`, both collapse to
   `max(LabelWidth, (LabelWidth + Width) / 2)`. Where the area limits of a component cannot all be satisfied (a crowded
   room or two areas meeting), infeasible chains are relaxed one icon at a time at the binding chain's endpoints
-  (preferring the root when relaxing it resolves the chain, or the violating icon when only it does, never intermediate
-  icons). Dykstra's projection runs in `double` precision, followed by backward latest-bound and forward clamp passes so
-  bounds and minimum spacing are always guaranteed even on large crowded runs.
+  (preferring the root when relaxing it down to its incoming-edge floor resolves the chain, or the violating icon when
+  only it does, never intermediate icons). Dykstra's projection runs in `double` precision, followed by backward
+  latest-bound and forward clamp passes so bounds and minimum spacing are always guaranteed even on large crowded runs.
 - The drawn icon, the click test (`CameraAt`) and the area-label avoidance all read the spread positions. Core tests:
   `Camera_icons_never_cover_each_other_on_the_map`,
   `Cameras_of_one_room_are_fanned_out_around_their_spots`, `Crowded_camera_rows_stay_on_the_map`,
@@ -2944,8 +2945,10 @@ every console, the Assistant, the director's summary and the rival panel read). 
   `Icons_that_only_chain_vertically_do_not_spread`, `Camera_icons_tied_on_spot_are_ordered_by_camera`,
   `Degenerate_narrow_maps_finish_with_finite_positions_outside_labels`,
   `Edge_clamped_icon_is_not_treated_as_pushed`,
-  `Bucket_edge_ties_and_same_area_order_within_tie_tolerance`,
-  `Narrow_area_overlaps_and_exact_footprint_area` and `Null_empty_and_non_finite_inputs_are_handled_safely`.
+  `Near_ties_across_old_bucket_edge_and_same_area_order_keep_exact_U`,
+  `Narrow_area_overlaps_and_exact_footprint_area`,
+  `Relaxation_checks_incoming_edge_floor_before_relaxing_chain_root` and
+  `Null_empty_and_non_finite_inputs_are_handled_safely`.
 
 ### R156. Director card "Slow internet" (owner request 21 Dec 2026, protocol 1.16)
 - The owner asked whether the director could change the hacker's internet speed for a short time and chose: cooldown 200 s,

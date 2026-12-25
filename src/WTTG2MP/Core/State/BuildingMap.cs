@@ -615,8 +615,9 @@ namespace WTTG2MP.Core.State
                     if (earliest[k] > hi[k] + tol) { bad = k; break; }
                 if (bad < 0) break;
                 // Only the root's lower bound and bad's upper bound participate in the violated chain; intermediate
-                // nodes do not bind it. Prefer relaxing the root when it resolves the chain (or bad when only bad
-                // does) so a narrow area relaxes the fewest icons.
+                // nodes do not bind it. Relaxing root only drops its earliest position to rootFloor (left or its
+                // incoming edges). Prefer relaxing the root when that resolves the chain (or bad when only bad does)
+                // so a narrow area relaxes the fewest icons.
                 int root = bad;
                 int chainLen = 0;
                 while (pred[root] >= 0)
@@ -624,9 +625,16 @@ namespace WTTG2MP.Core.State
                     root = pred[root];
                     chainLen++;
                 }
+                double rootFloor = left;
+                for (int e = 0; e < edgeA.Count; e++)
+                    if (edgeB[e] == root)
+                    {
+                        double need = earliest[edgeA[e]] + step;
+                        if (need > rootFloor) rootFloor = need;
+                    }
                 bool canRelaxRoot = limited[root] && lo[root] > left;
                 bool canRelaxBad = limited[bad] && hi[bad] < right;
-                bool rootFixes = canRelaxRoot && left + chainLen * step <= hi[bad] + tol;
+                bool rootFixes = canRelaxRoot && rootFloor + chainLen * step <= hi[bad] + tol;
                 bool badFixes = canRelaxBad && lo[root] + chainLen * step <= right + tol;
                 int relax = -1;
                 if (rootFixes) relax = root;

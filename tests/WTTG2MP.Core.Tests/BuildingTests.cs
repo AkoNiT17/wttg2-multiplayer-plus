@@ -385,7 +385,7 @@ namespace WTTG2MP.Core.Tests
                 row.Sort();
                 float minGap = float.MaxValue;
                 for (int i = 1; i < row.Count; i++) minGap = Math.Min(minGap, row[i] - row[i - 1]);
-                Assert.InRange(minGap, 286f / 29f - 0.01f, 16f);
+                Assert.InRange(minGap, 286f / 29f - 0.01f, 286f / 29f + 0.01f);
             }
         }
 
@@ -679,7 +679,7 @@ namespace WTTG2MP.Core.Tests
         }
 
         [Fact]
-        public void Bucket_edge_ties_and_same_area_order_within_tie_tolerance()
+        public void Near_ties_across_old_bucket_edge_and_same_area_order_keep_exact_U()
         {
             const CameraPower B = CameraPower.Breaker;
             // Maintenance room (x=25.95 -> U=286.2625) and Stairwell (x=25.945 -> U=286.23875) straddle 286.25.
@@ -739,23 +739,34 @@ namespace WTTG2MP.Core.Tests
             Assert.InRange(dropIcons[0].U, left, right);
             Assert.InRange(dropIcons[1].U, left, right);
 
-            // Narrow bathroom tied with the wide apartment at x = 6.0 uses its real area centre (right of apartment).
-            var bathVsApt = new List<AnchorSpec>
+            // Narrow balcony (W = 17 < 18, CenterX ~63.47) tied with wide apartment (W ~21.12, CenterX ~65.39) on a
+            // map whose centre (72.5) lies on the opposite side of apartment: using the map centre for the narrow area
+            // would keep apartment left of balcony instead of putting balcony left of apartment.
+            var narrowBalcMap = new BuildingMapLayout(115f, 150f);
+            float narrowMapCenter = (BuildingMapLayout.LabelWidth + half + narrowBalcMap.Width - half) * 0.5f;
+            MapAreaBox narrowBalcBox = narrowBalcMap.Boxes.Find(b => b.Area.Id == "balcony");
+            MapAreaBox wideAptBox = narrowBalcMap.Boxes.Find(b => b.Area.Id == "apartment");
+            Assert.True(narrowBalcBox.Rect.W < fp);
+            Assert.True(wideAptBox.Rect.W >= fp);
+            Assert.True(narrowBalcBox.Rect.CenterX < wideAptBox.Rect.CenterX
+                && wideAptBox.Rect.CenterX < narrowMapCenter);
+            var aptVsBalc = new List<AnchorSpec>
             {
-                new AnchorSpec("Bath", 6.0f, 41.9f, 1.5f, 0f, 0f, 80f, 8, B, CameraTable.PageMain),
-                new AnchorSpec("Apt", 6.0f, 41.9f, -4.0f, 0f, 0f, 80f, 8, B, CameraTable.PageMain),
+                new AnchorSpec("Apt", -8.0f, 41.9f, -4.0f, 0f, 0f, 80f, 8, B, CameraTable.PageMain),
+                new AnchorSpec("Balc", -8.0f, 42.7f, 6.3f, 0f, 0f, 80f, 8, O, CameraTable.PageGround),
             };
-            List<MapCameraIcon> bathAptIcons = Map.CameraIcons(bathVsApt);
-            MapAreaBox aptBox = Map.Boxes.Find(b => b.Area.Id == "apartment");
-            Assert.True(bathAptIcons[1].U < bathAptIcons[0].U, "apartment stays left of bathroom");
-            Assert.InRange(bathAptIcons[1].U, aptBox.Rect.X + half, aptBox.Rect.Right - half);
+            List<MapCameraIcon> aptBalcIcons = narrowBalcMap.CameraIcons(aptVsBalc);
+            Assert.True(aptBalcIcons[1].U < aptBalcIcons[0].U,
+                "narrow balcony uses its own centre (left of apartment): balc " + aptBalcIcons[1].U + " apt " + aptBalcIcons[0].U);
+            Assert.InRange(aptBalcIcons[0].U, wideAptBox.Rect.X + half, wideAptBox.Rect.Right - half);
 
             // At width 120, balcony is exactly 18 map units wide (56.4375..74.4375): its area box still fits an icon.
             // Two overlapping cameras near its right edge (raw U ~73.7) lock one icon to the box centre 65.4375
             // instead of falling back to map bounds and spreading around 73.7.
             var map18 = new BuildingMapLayout(120f, 520f);
             MapAreaBox balconyBox = map18.Boxes.Find(b => b.Area.Id == "balcony");
-            Assert.Equal(fp, balconyBox.Rect.W);
+            Assert.Equal(fp, balconyBox.Rect.W, 3);
+            Assert.True(balconyBox.Rect.W >= fp);
             var exactCams = new List<AnchorSpec>
             {
                 new AnchorSpec("Balcony 1", 3.0f, 42.7f, 6.3f, 0f, 0f, 80f, 8, O, CameraTable.PageGround),
@@ -764,6 +775,50 @@ namespace WTTG2MP.Core.Tests
             List<MapCameraIcon> exactIcons = map18.CameraIcons(exactCams);
             Assert.Equal(balconyBox.Rect.X + half, exactIcons[1].U, 3);
             Assert.True(exactIcons[1].U - exactIcons[0].U >= fp - 0.01f);
+        }
+
+        [Fact]
+        public void Relaxation_checks_incoming_edge_floor_before_relaxing_chain_root()
+        {
+            const CameraPower O = CameraPower.Building;
+            float fp = BuildingMapLayout.IconFootprint, half = fp * 0.5f;
+            // Three overlapping areas in sorted U order (alley < lobby < balcony) where:
+            //   lo[alley] + step < lo[lobby], so lobby is the pred-chain root of the violated edge lobby -> balcony,
+            //   left + step <= hi[balcony], so ignoring incoming edge alley -> lobby wrongly thinks relaxing lobby fixes it,
+            //   rootFloor + step = lo[alley] + 2*step > hi[balcony], so relaxing lobby still leaves balcony infeasible
+            //   and forces relaxing both lobby and alley (2 relaxed) instead of only balcony (1 relaxed).
+            var map = new BuildingMapLayout(220f, 30f);
+            float left = BuildingMapLayout.LabelWidth + half;
+            MapAreaBox alleyBox = map.Boxes.Find(b => b.Area.Id == "alley");
+            MapAreaBox lobbyBox = map.Boxes.Find(b => b.Area.Id == "lobby");
+            MapAreaBox balconyBox = map.Boxes.Find(b => b.Area.Id == "balcony");
+            Assert.True(alleyBox.Rect.W >= fp && lobbyBox.Rect.W >= fp && balconyBox.Rect.W >= fp);
+            float lo0 = Math.Max(left, alleyBox.Rect.X + half);
+            float lo1 = Math.Max(left, lobbyBox.Rect.X + half);
+            float hi2 = Math.Min(map.Width - half, balconyBox.Rect.Right - half);
+            Assert.True(lo0 + fp < lo1, "lobby starts above alley + step so lobby is the chain root");
+            Assert.True(left + fp <= hi2, "naive left + step check would think relaxing lobby fixes balcony");
+            Assert.True(lo0 + 2f * fp > hi2, "incoming edge alley -> lobby floors lobby too high to fix balcony");
+
+            var cams = new List<AnchorSpec>
+            {
+                new AnchorSpec("Alley", 10.0f, 1.0f, 200.0f, 0f, 0f, 80f, 0, O, CameraTable.PageGround),
+                new AnchorSpec("Lobby", 0.0f, 1.0f, -20.0f, 0f, 0f, 80f, 1, O, CameraTable.PageMain),
+                new AnchorSpec("Balcony", 2.0f, 42.7f, 6.3f, 0f, 0f, 80f, 8, O, CameraTable.PageGround),
+            };
+            float[] rawU = new float[3], rawV = new float[3];
+            for (int i = 0; i < 3; i++)
+                map.Project(cams[i].X, cams[i].Y, cams[i].Z, BuildingModel.LocNone, out rawU[i], out rawV[i]);
+            Assert.True(rawU[1] - rawU[0] > 0.5f && rawU[2] - rawU[1] > 0.5f, "no tie group");
+            Assert.True(Math.Abs(rawU[1] - rawU[0]) < fp && Math.Abs(rawU[2] - rawU[1]) < fp);
+            Assert.True(Math.Abs(rawV[1] - rawV[0]) < fp && Math.Abs(rawV[2] - rawV[1]) < fp);
+
+            List<MapCameraIcon> icons = map.CameraIcons(cams);
+            Assert.InRange(icons[0].U, alleyBox.Rect.X + half, Math.Min(map.Width - half, alleyBox.Rect.Right - half));
+            Assert.InRange(icons[1].U, lobbyBox.Rect.X + half, lobbyBox.Rect.Right - half);
+            Assert.True(icons[2].U > hi2 + 0.01f, "only balcony is relaxed: " + icons[2].U);
+            Assert.True(icons[1].U - icons[0].U >= fp - 0.01f);
+            Assert.True(icons[2].U - icons[1].U >= fp - 0.01f);
         }
 
         [Fact]
