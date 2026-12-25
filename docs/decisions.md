@@ -2904,35 +2904,48 @@ every console, the Assistant, the director's summary and the rival panel read). 
 - Several cameras of one floor share a map lane (the apartment's Desk and Bathroom are both in floor 8's Rooms band, the
   lobby cameras in floor 1's Rooms band), and a corridor camera at the stairwell end meets the stairwell camera of the
   same floor. All of them projected to nearly the same point, so their 16-unit icons covered each other.
-- `BuildingMapLayout.CameraIcons` runs a spreading pass after projecting. Spacing constraints apply to every pair of
-  icons whose footprints overlap vertically (`IconFootprint` 18 units: the 16 drawn plus a 2-unit gap), so a spread can
-  also nudge an icon that did not overlap before. Icons whose footprints overlap and icons that a spread pushes into
-  moving stay inside their own area's horizontal box, inset by half a footprint, when that area is wide enough for it;
-  otherwise the area limit falls back to the map bounds. An icon that is not moved keeps its raw projected spot (only
-  the map's label-column bounds can clamp it, as when it is alone on its floor or in its lane). A vertical chain A-B-C
-  has no direct constraint between A and C: when B is not between them horizontally, A and C need not separate; when B
-  sits between them, the two edges A-B and B-C still force A and C at least two steps apart.
-- Icons are sorted by U rounded into buckets (values within 0.5 map units count as a tie, so a slight shift does not
-  flip the order) and placed as close to their raw spots as possible. The step is
-  `min(IconFootprint, available / longest path in the constraint graph)` rather than `count - 1`, so vertical chains
-  that never share a row do not shrink the step of unrelated rows; a crowded row still shrinks enough for every icon
-  to stay on the map. Equal-U ties are tried both in camera order and by area centres; the order with fewer relaxed area
-  limits wins, then the smaller squared movement (the quantity the projection minimises). On floor 8 the maintenance
-  room goes left of the stairwell at 277.5 and 295.5, both 9 units from their raw 286.5.
+- `BuildingMapLayout.CameraIcons` runs a spreading pass after projecting (`Project` rejects non-finite coordinates).
+  Spacing constraints apply to every pair of icons whose footprints overlap vertically (`IconFootprint` 18 units: the 16
+  drawn plus a 2-unit gap), so a spread can also nudge an icon that did not overlap before. Icons whose footprints
+  overlap and icons that a spread pushes into moving (measured against their map-clamped raw U, so an icon only clamped
+  at the map edge is not treated as pushed) stay inside their own area's horizontal box, inset by half a footprint, when
+  that area is at least `IconFootprint` wide; otherwise the area limit falls back to the map bounds. Becoming active
+  pulls an icon inside that inset box, so a stairwell camera (projected within 3 units of the stairwell walls, inset 9)
+  may jump further than the initial nudge. An icon that is not moved keeps its raw projected spot (only the map's
+  label-column bounds can clamp it, as when it is alone on its floor or in its lane). A vertical chain A-B-C has no
+  direct constraint between A and C: when B is not between them horizontally, A and C need not separate; when B sits
+  between them, the two edges A-B and B-C still force A and C at least two steps apart.
+- Icons are sorted by exact U (camera index on exact ties) and placed as close to their raw spots as possible. One step,
+  `min(IconFootprint, available / longest path in the constraint graph)`, is used for each vertical component rather
+  than `count - 1`: vertical chains that never share a row do not shrink unrelated rows, though a crowded row joined to
+  another row through stairwell icons shares its smaller step across that component. Adjacent icons within 0.5 map units
+  in sorted U form single-link tie groups; only two candidate orders are tried: exact U (camera order on ties) and
+  sorting each tie group by its real area box centre (exact U, then camera order within the same area, keeping the box's
+  own centre even when a narrow area falls back to map bounds). The order with fewer relaxed area limits wins, then the
+  smaller squared movement (the quantity the projection minimises). On floor 8 the maintenance room goes left of the
+  stairwell at 277.5 and 295.5, both 9 units from their raw 286.5.
 - Icons stay out of the floor-label column: the horizontal limits are `LabelWidth + half` and `Width - half` (30 + 9 and
-  334 - 9), leaving room for 16 full-size icons at the normal 18-unit step. Where the areas of a row cannot all be
-  satisfied (a crowded room or two areas meeting), the area limits are relaxed to the map bounds one at a time; the
-  step also has a guard when the usable width is not positive.
+  334 - 9), leaving room for 16 full-size icons at the normal 18-unit step; when `right < left`, both collapse to
+  `max(LabelWidth, (LabelWidth + Width) / 2)`. Where the area limits of a component cannot all be satisfied (a crowded
+  room or two areas meeting), infeasible chains are relaxed one icon at a time at the binding chain's endpoints
+  (preferring the root when relaxing it resolves the chain, or the violating icon when only it does, never intermediate
+  icons). Dykstra's projection runs in `double` precision, followed by backward latest-bound and forward clamp passes so
+  bounds and minimum spacing are always guaranteed even on large crowded runs.
 - The drawn icon, the click test (`CameraAt`) and the area-label avoidance all read the spread positions. Core tests:
   `Camera_icons_never_cover_each_other_on_the_map`,
   `Cameras_of_one_room_are_fanned_out_around_their_spots`, `Crowded_camera_rows_stay_on_the_map`,
+  `Very_crowded_camera_row_keeps_exact_minimum_spacing`,
   `Camera_icons_stay_inside_their_area_where_it_fits`, `A_lone_camera_keeps_its_exact_projected_spot`,
   `Maintenance_room_is_placed_left_of_the_stairwell`,
   `A_slightly_shifted_tie_still_keeps_the_maintenance_room_left_of_the_stairwell`,
   `Vertical_chain_spreads_its_ends_when_the_middle_sits_between_them`,
   `Vertical_chain_does_not_shrink_the_step_of_unrelated_rows`,
   `Area_limits_are_relaxed_on_a_row_that_is_not_crowded`, `A_pushed_icon_with_no_overlap_stays_in_its_area`,
-  `Icons_that_only_chain_vertically_do_not_spread` and `Camera_icons_tied_on_spot_are_ordered_by_camera`.
+  `Icons_that_only_chain_vertically_do_not_spread`, `Camera_icons_tied_on_spot_are_ordered_by_camera`,
+  `Degenerate_narrow_maps_finish_with_finite_positions_outside_labels`,
+  `Edge_clamped_icon_is_not_treated_as_pushed`,
+  `Bucket_edge_ties_and_same_area_order_within_tie_tolerance`,
+  `Narrow_area_overlaps_and_exact_footprint_area` and `Null_empty_and_non_finite_inputs_are_handled_safely`.
 
 ### R156. Director card "Slow internet" (owner request 21 Dec 2026, protocol 1.16)
 - The owner asked whether the director could change the hacker's internet speed for a short time and chose: cooldown 200 s,
@@ -2999,16 +3012,3 @@ every console, the Assistant, the director's summary and the rival panel read). 
   Awake"); the engine puts it in `DirectorWorld.RuleOfThreeSite` and the gate sends it as the verdict's detail, so the texts
   read "the hacker is on Claffis" / "on Claffis" (The Rule Of Three keeps "on Rule Of Three"). No wire change: the card
   line's detail string already exists; a guest on the previous 1.16 build still shows the fixed Rule Of Three text.
-
-## Camera icons no longer cover each other on the map (21 Dec 2026)
-
-### R150. Map camera icons are spread sideways instead of overlapping (owner report 21 Dec 2026)
-- Several cameras of one floor share a map lane (the apartment's Desk and Bathroom are both in floor 8's Rooms band, the
-  lobby cameras in floor 1's Rooms band), and a corridor camera at the stairwell end meets the stairwell camera of the
-  same floor. All of them projected to nearly the same point, so their 16-unit icons covered each other.
-- `BuildingMapLayout.CameraIcons` now runs a spreading pass after projecting: icons whose footprints overlap vertically
-  (a run of neighbours top to bottom, `IconFootprint` 18 units: the 16 drawn plus a 2-unit gap) are sorted by their raw
-  U and placed at least 18 units apart, as close to their raw spots as possible (pool-adjacent-violators on the anchors
-  U - k * step), then the run is shifted inside the map width. A lone icon keeps its exact projected spot.
-- The drawn icon, the click test (`CameraAt`) and the area-label avoidance all read the spread positions. Core tests:
-  `Camera_icons_never_cover_each_other_on_the_map` and `Cameras_of_one_room_are_fanned_out_around_their_spots`.

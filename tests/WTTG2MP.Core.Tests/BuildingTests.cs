@@ -385,8 +385,32 @@ namespace WTTG2MP.Core.Tests
                 row.Sort();
                 float minGap = float.MaxValue;
                 for (int i = 1; i < row.Count; i++) minGap = Math.Min(minGap, row[i] - row[i - 1]);
-                Assert.InRange(minGap, 9.5f, 16f);
+                Assert.InRange(minGap, 286f / 29f - 0.01f, 16f);
             }
+        }
+
+        [Fact]
+        public void Very_crowded_camera_row_keeps_exact_minimum_spacing()
+        {
+            const CameraPower B = CameraPower.Breaker;
+            var cams = new List<AnchorSpec>();
+            for (int i = 0; i < 180; i++)
+                cams.Add(new AnchorSpec("Crowded " + i, 0f, 41.9f, -4.8f, 18f, -55f, 80f, 8, B, CameraTable.PageMain));
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            Assert.Equal(180, icons.Count);
+            float fp = BuildingMapLayout.IconFootprint, half = fp * 0.5f;
+            float left = BuildingMapLayout.LabelWidth + half, right = Map.Width - half;
+            var us = new List<float>(icons.Count);
+            foreach (MapCameraIcon ic in icons)
+            {
+                Assert.InRange(ic.U, left, right);
+                us.Add(ic.U);
+            }
+            us.Sort();
+            float minGap = float.MaxValue;
+            for (int i = 1; i < us.Count; i++) minGap = Math.Min(minGap, us[i] - us[i - 1]);
+            float expected = (right - left) / 179f;
+            Assert.True(minGap >= expected - 0.01f, "min gap collapsed: " + minGap + " expected >= " + expected);
         }
 
         [Fact]
@@ -547,10 +571,10 @@ namespace WTTG2MP.Core.Tests
             Array.Sort(us);
             Assert.True(us[2] - us[0] >= 2f * fp - 0.05f, "a 3-icon row is not crowded: " + us[0] + ".." + us[2]);
             MapAreaBox box = Map.Boxes.Find(b => b.Area.Id == "stairwell");
-            bool allInside = true;
+            int inside = 0;
             foreach (MapCameraIcon ic in icons)
-                if (ic.U < box.Rect.X + half - 0.01f || ic.U > box.Rect.Right - half + 0.01f) allInside = false;
-            Assert.False(allInside, "the stairwell is narrower than three 18-unit steps, so one area limit is relaxed");
+                if (ic.U >= box.Rect.X + half - 0.01f && ic.U <= box.Rect.Right - half + 0.01f) inside++;
+            Assert.Equal(2, inside);
         }
 
         [Fact]
@@ -610,6 +634,166 @@ namespace WTTG2MP.Core.Tests
             Assert.Equal(0, icons[0].Camera);
             Assert.Equal(1, icons[1].Camera);
             Assert.True(icons[0].U < icons[1].U, "camera 0 is placed left of camera 1 when their spots tie");
+        }
+
+        [Fact]
+        public void Degenerate_narrow_maps_finish_with_finite_positions_outside_labels()
+        {
+            List<AnchorSpec> cams = CameraTable.Defaults();
+            var narrow = new BuildingMapLayout(40f, 520f);
+            List<MapCameraIcon> icons = narrow.CameraIcons(cams);
+            Assert.Equal(cams.Count, icons.Count);
+            foreach (MapCameraIcon ic in icons)
+            {
+                Assert.False(float.IsNaN(ic.U) || float.IsInfinity(ic.U));
+                Assert.False(float.IsNaN(ic.V) || float.IsInfinity(ic.V));
+                Assert.Equal(35f, ic.U, 3);
+            }
+            var narrowerThanLabels = new BuildingMapLayout(20f, 520f);
+            List<MapCameraIcon> labelIcons = narrowerThanLabels.CameraIcons(cams);
+            Assert.Equal(cams.Count, labelIcons.Count);
+            foreach (MapCameraIcon ic in labelIcons)
+            {
+                Assert.False(float.IsNaN(ic.U) || float.IsInfinity(ic.U));
+                Assert.False(float.IsNaN(ic.V) || float.IsInfinity(ic.V));
+                Assert.Equal(BuildingMapLayout.LabelWidth, ic.U, 3);
+            }
+        }
+
+        [Fact]
+        public void Edge_clamped_icon_is_not_treated_as_pushed()
+        {
+            const CameraPower B = CameraPower.Breaker;
+            float left = BuildingMapLayout.LabelWidth + BuildingMapLayout.IconFootprint * 0.5f;
+            var edgeCam = new AnchorSpec("Hall 8 west", -26.5f, 42.05f, -5.5f, 12f, 94f, 80f, 8, B, CameraTable.PageFloors);
+            var farCam = new AnchorSpec("Hall 8 east", 10f, 42.05f, -5.5f, 12f, -86f, 80f, 8, B, CameraTable.PageFloors);
+            float rawEdgeU, rawFarU, ignored;
+            Map.Project(edgeCam.X, edgeCam.Y, edgeCam.Z, BuildingModel.LocNone, out rawEdgeU, out ignored);
+            Map.Project(farCam.X, farCam.Y, farCam.Z, BuildingModel.LocNone, out rawFarU, out ignored);
+            Assert.True(rawEdgeU < left, "raw U starts inside the left margin: " + rawEdgeU);
+            List<MapCameraIcon> solo = Map.CameraIcons(new List<AnchorSpec> { edgeCam });
+            Assert.Equal(left, solo[0].U, 3);
+            List<MapCameraIcon> pair = Map.CameraIcons(new List<AnchorSpec> { edgeCam, farCam });
+            Assert.Equal(left, pair[0].U, 3);
+            Assert.Equal(rawFarU, pair[1].U, 3);
+        }
+
+        [Fact]
+        public void Bucket_edge_ties_and_same_area_order_within_tie_tolerance()
+        {
+            const CameraPower B = CameraPower.Breaker;
+            // Maintenance room (x=25.95 -> U=286.2625) and Stairwell (x=25.945 -> U=286.23875) straddle 286.25.
+            List<AnchorSpec> cams = CameraTable.Defaults();
+            int maint = cams.FindIndex(a => a.Name == "Maintenance room");
+            int stair = cams.FindIndex(a => a.Name == "Stairwell");
+            cams[maint].X = 25.95f;
+            cams[stair].X = 25.945f;
+            float rawMaintU, rawStairU, ignored;
+            Map.Project(cams[maint].X, cams[maint].Y, cams[maint].Z, BuildingModel.LocNone, out rawMaintU, out ignored);
+            Map.Project(cams[stair].X, cams[stair].Y, cams[stair].Z, BuildingModel.LocNone, out rawStairU, out ignored);
+            Assert.True(rawStairU < 286.25f && rawMaintU > 286.25f && rawMaintU - rawStairU < 0.5f);
+            List<MapCameraIcon> icons = Map.CameraIcons(cams);
+            Assert.True(icons[maint].U < icons[stair].U, "maintenance " + icons[maint].U + " stairwell " + icons[stair].U);
+
+            // Two icons in the same area within 0.5 map units keep their exact U order even when camera 0 is further right.
+            var sameArea = new List<AnchorSpec>
+            {
+                new AnchorSpec("Right first", 0.05f, 41.9f, -4.8f, 18f, -55f, 80f, 8, B, CameraTable.PageMain),
+                new AnchorSpec("Left second", -0.05f, 41.9f, -4.8f, 18f, -55f, 80f, 8, B, CameraTable.PageMain),
+            };
+            float u0, u1;
+            Map.Project(sameArea[0].X, sameArea[0].Y, sameArea[0].Z, BuildingModel.LocNone, out u0, out ignored);
+            Map.Project(sameArea[1].X, sameArea[1].Y, sameArea[1].Z, BuildingModel.LocNone, out u1, out ignored);
+            Assert.True(u1 < u0 && u0 - u1 < 0.5f);
+            List<MapCameraIcon> sameIcons = Map.CameraIcons(sameArea);
+            Assert.True(sameIcons[1].U < sameIcons[0].U, "left " + sameIcons[1].U + " right " + sameIcons[0].U);
+        }
+
+        [Fact]
+        public void Narrow_area_overlaps_and_exact_footprint_area()
+        {
+            const CameraPower B = CameraPower.Breaker, O = CameraPower.Building;
+            float fp = BuildingMapLayout.IconFootprint, half = fp * 0.5f;
+            float left = BuildingMapLayout.LabelWidth + half, right = Map.Width - half;
+
+            // Bathroom and dead-drop room are narrower than a footprint on the default map: overlaps still spread cleanly.
+            Assert.True(Map.Boxes.Find(b => b.Area.Id == "bathroom").Rect.W < fp);
+            Assert.True(Map.Boxes.Find(b => b.Area.Id == "deaddroproom").Rect.W < fp);
+            var bathCams = new List<AnchorSpec>
+            {
+                new AnchorSpec("Bath 1", 5.5f, 41.9f, 1.5f, 0f, 0f, 80f, 8, B, CameraTable.PageMain),
+                new AnchorSpec("Bath 2", 5.5f, 41.9f, 1.5f, 0f, 0f, 80f, 8, B, CameraTable.PageMain),
+            };
+            List<MapCameraIcon> bathIcons = Map.CameraIcons(bathCams);
+            Assert.True(bathIcons[1].U - bathIcons[0].U >= fp - 0.01f);
+            Assert.InRange(bathIcons[0].U, left, right);
+            Assert.InRange(bathIcons[1].U, left, right);
+
+            var dropCams = new List<AnchorSpec>
+            {
+                new AnchorSpec("Drop 1", 23.5f, 2.0f, 196.5f, 0f, 0f, 80f, 0, O, CameraTable.PageMain),
+                new AnchorSpec("Drop 2", 23.5f, 2.0f, 196.5f, 0f, 0f, 80f, 0, O, CameraTable.PageMain),
+            };
+            List<MapCameraIcon> dropIcons = Map.CameraIcons(dropCams);
+            Assert.True(dropIcons[1].U - dropIcons[0].U >= fp - 0.01f);
+            Assert.InRange(dropIcons[0].U, left, right);
+            Assert.InRange(dropIcons[1].U, left, right);
+
+            // Narrow bathroom tied with the wide apartment at x = 6.0 uses its real area centre (right of apartment).
+            var bathVsApt = new List<AnchorSpec>
+            {
+                new AnchorSpec("Bath", 6.0f, 41.9f, 1.5f, 0f, 0f, 80f, 8, B, CameraTable.PageMain),
+                new AnchorSpec("Apt", 6.0f, 41.9f, -4.0f, 0f, 0f, 80f, 8, B, CameraTable.PageMain),
+            };
+            List<MapCameraIcon> bathAptIcons = Map.CameraIcons(bathVsApt);
+            MapAreaBox aptBox = Map.Boxes.Find(b => b.Area.Id == "apartment");
+            Assert.True(bathAptIcons[1].U < bathAptIcons[0].U, "apartment stays left of bathroom");
+            Assert.InRange(bathAptIcons[1].U, aptBox.Rect.X + half, aptBox.Rect.Right - half);
+
+            // At width 120, balcony is exactly 18 map units wide (56.4375..74.4375): its area box still fits an icon.
+            // Two overlapping cameras near its right edge (raw U ~73.7) lock one icon to the box centre 65.4375
+            // instead of falling back to map bounds and spreading around 73.7.
+            var map18 = new BuildingMapLayout(120f, 520f);
+            MapAreaBox balconyBox = map18.Boxes.Find(b => b.Area.Id == "balcony");
+            Assert.Equal(fp, balconyBox.Rect.W);
+            var exactCams = new List<AnchorSpec>
+            {
+                new AnchorSpec("Balcony 1", 3.0f, 42.7f, 6.3f, 0f, 0f, 80f, 8, O, CameraTable.PageGround),
+                new AnchorSpec("Balcony 2", 3.2f, 42.7f, 6.3f, 0f, 0f, 80f, 8, O, CameraTable.PageGround),
+            };
+            List<MapCameraIcon> exactIcons = map18.CameraIcons(exactCams);
+            Assert.Equal(balconyBox.Rect.X + half, exactIcons[1].U, 3);
+            Assert.True(exactIcons[1].U - exactIcons[0].U >= fp - 0.01f);
+        }
+
+        [Fact]
+        public void Null_empty_and_non_finite_inputs_are_handled_safely()
+        {
+            Assert.Empty(Map.CameraIcons(null));
+            Assert.Empty(Map.CameraIcons(new List<AnchorSpec>()));
+            float u, v;
+            Assert.False(Map.Project(float.NaN, 41f, 0f, BuildingModel.LocNone, out u, out v));
+            Assert.False(Map.Project(0f, float.PositiveInfinity, 0f, BuildingModel.LocNone, out u, out v));
+            Assert.False(Map.Project(0f, 41f, float.NegativeInfinity, BuildingModel.LocNone, out u, out v));
+
+            List<AnchorSpec> defaults = CameraTable.Defaults();
+            AnchorSpec maint = defaults.Find(a => a.Name == "Maintenance room");
+            AnchorSpec stair = defaults.Find(a => a.Name == "Stairwell");
+            var mixed = new List<AnchorSpec>
+            {
+                null,
+                new AnchorSpec("Bad NaN", float.NaN, 41.9f, -4.6f, 0f, 0f, 80f),
+                new AnchorSpec("Bad +Inf", float.PositiveInfinity, 41.9f, -4.6f, 0f, 0f, 80f),
+                new AnchorSpec("Bad -Inf", 0f, float.NegativeInfinity, -4.6f, 0f, 0f, 80f),
+                stair,
+                maint,
+            };
+            List<MapCameraIcon> icons = Map.CameraIcons(mixed);
+            Assert.Equal(2, icons.Count);
+            Assert.Equal(4, icons[0].Camera);
+            Assert.Equal(5, icons[1].Camera);
+            Assert.Equal(295.5f, icons[0].U, 2);
+            Assert.Equal(277.5f, icons[1].U, 2);
         }
     }
 
