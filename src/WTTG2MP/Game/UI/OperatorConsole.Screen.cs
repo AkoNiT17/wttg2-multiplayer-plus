@@ -24,7 +24,7 @@ namespace WTTG2MP.Game.UI
         void BuildScreen()
         {
             UiRect p = layout.Picture;
-            screenRt = Ui.Glass(mainLayer, "PcScreen", 6, true, Palette.GlassDeep);
+            screenRt = Ui.Glass(mainLayer, "PcScreen", 6, true, UiTheme.C(Palette.SlotGlassDeep));
             Ui.Place(screenRt, p);
             Ui.Header(screenRt, "The hacker's screen", 10f, 6f, p.W - 120f, UiIcon.Monitor);
             Ui.Button(screenRt, "CLOSE [V]", ToggleScreen, null, null, 12).At(p.W - 100f, 5f, 90f, 22f);
@@ -34,8 +34,8 @@ namespace WTTG2MP.Game.UI
             screenCursor = ring.rectTransform;
             screenCursor.pivot = new Vector2(0.5f, 0.5f);
             screenCursor.sizeDelta = new Vector2(12f, 12f);
-            Ui.Fill(Ui.Image(screenCursor, "Dot", UiTheme.Circle, UiTheme.C(Palette.Caution)).rectTransform, 2f, 2f, 2f, 2f);
-            screenNote = Ui.Text(screenArea, "Note", "", 16, UiTheme.C(Palette.TextDim), TextAnchor.MiddleCenter);
+            Ui.Fill(Ui.Image(screenCursor, "Dot", UiTheme.Circle, UiTheme.C(Palette.SlotCaution)).rectTransform, 2f, 2f, 2f, 2f);
+            screenNote = Ui.Text(screenArea, "Note", "", 16, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleCenter);
             Ui.Fill(screenNote.rectTransform);
             Ui.SetActive(screenRt, false);
         }

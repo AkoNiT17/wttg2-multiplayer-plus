@@ -76,6 +76,45 @@ namespace WTTG2MP.Core.Tests
                 Assert.True(areas.Count >= 2, (AnomalyType)ti + " in " + areas.Count + " areas");
             }
         }
+
+        [Fact]
+        public void The_floor_8_stairs_clone_sees_the_same_targets_as_Stairwell()
+        {
+            var main = new List<string>();
+            var clone = new List<string>();
+            AnomalyTarget exit = null, maintenanceDoor = null, lamp = null;
+            foreach (AnomalyTarget t in AnomalyProps.Targets())
+            {
+                if (t.SeenBy("Stairwell")) main.Add(t.Key);
+                if (t.SeenBy("Stairs floor 8")) clone.Add(t.Key);
+                if (t.Key == "hall8.doorexit6") exit = t;
+                else if (t.Key == "maintenance.door") maintenanceDoor = t;
+                else if (t.Key == "stairwell.lampstairwellpointlight") lamp = t;
+            }
+            Assert.NotEmpty(main);
+            Assert.Equal(main, clone);
+            Assert.True(exit.SeenBy("Stairs floor 8"));
+            Assert.True(maintenanceDoor.SeenBy("Stairs floor 8"));
+            Assert.True(lamp.SeenBy("Stairs floor 8"));
+            // reports on all three floor 8 stairwell targets from the cloned camera are accepted, not wrong reports
+            foreach (AnomalyTarget target in new[] { exit, maintenanceDoor, lamp })
+            {
+                AnomalyType kind = target.Kind == TargetKind.Lamp ? AnomalyType.Light : AnomalyType.Door;
+                var active = new List<ActiveAnomaly>
+                {
+                    new ActiveAnomaly { Info = new AnomalyInfo { Type = kind, Area = target.Area, Target = target.Key }, Cameras = target.Cameras, Acked = true }
+                };
+                var report = new AnomalyReportMsg { Kind = kind, Area = "stairwell", Camera = "Stairs floor 8" };
+                ReportVerdict v = new ReportValidator().Validate(report, active, TestCatalog.On(), true, 10);
+                Assert.Equal(ReportOutcome.Correct, v.Outcome);
+            }
+            // the floor 5 and floor 3 cameras look at landings with no curated targets of their own or from another camera
+            foreach (AnomalyTarget t in AnomalyProps.Targets())
+            {
+                Assert.False(t.SeenBy("Stairs floor 5"), t.Key);
+                Assert.False(t.SeenBy("Stairs floor 3"), t.Key);
+            }
+        }
     }
 
     public class AnomalySettingsTests

@@ -174,7 +174,7 @@ namespace WTTG2MP.Game.UI
             win = new UWindow(layer, "Rival.exe", UiIcon.Skull, 16f, 16f, WinW, h, () => open = false);
             RectTransform body = win.Body;
             float w = WinW - 24f;
-            coinsText = Ui.Text(body, "Coins", "", 13, UiTheme.C(Palette.Caution), TextAnchor.MiddleLeft, FontRole.Mono);
+            coinsText = Ui.Text(body, "Coins", "", 13, UiTheme.C(Palette.SlotCaution), TextAnchor.MiddleLeft, FontRole.Mono);
             coinsText.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(coinsText.rectTransform, 0f, 0f, w, 20f);
             float y = 24f;
@@ -183,19 +183,19 @@ namespace WTTG2MP.Game.UI
                 CardDef d = DirectorDeck.All[i];
                 DirectorCard card = d.Card;
                 var r = new Row { Card = card };
-                r.Button = Ui.Button(body, "", () => Board.Select(card), null, Palette.GlassDeep, 12).At(0f, y, w, RowH - 2f);
+                r.Button = Ui.Button(body, "", () => Board.Select(card), null, UiTheme.C(Palette.SlotGlassDeep), 12).At(0f, y, w, RowH - 2f);
                 r.Button.Rt.name = "VsCard_" + card;
-                Image icon = Ui.Icon(r.Button.Rt, OperatorConsole.CardIcon(card), UiTheme.C(d.Lethal ? Palette.Danger : d.Kind == CardKind.Scare ? Palette.Accent : Palette.Caution));
+                Image icon = Ui.Icon(r.Button.Rt, OperatorConsole.CardIcon(card), UiTheme.C(d.Lethal ? Palette.SlotDanger : d.Kind == CardKind.Scare ? Palette.SlotAccent : Palette.SlotCaution));
                 Ui.Place(icon.rectTransform, 4f, 2f, 14f, 14f);
-                r.Key = Ui.Text(r.Button.Rt, "Key", i < DeckKeys.Length ? DeckKeys[i].ToString() : "", 11, UiTheme.C(Palette.TextFaint), TextAnchor.MiddleCenter, FontRole.Mono);
+                r.Key = Ui.Text(r.Button.Rt, "Key", i < DeckKeys.Length ? DeckKeys[i].ToString() : "", 11, UiTheme.C(Palette.SlotTextFaint), TextAnchor.MiddleCenter, FontRole.Mono);
                 Ui.Place(r.Key.rectTransform, 20f, 0f, 14f, RowH - 2f);
-                r.Name = Ui.Text(r.Button.Rt, "Name", VersusAttackLines.Name(d.Card), 12, UiTheme.C(Palette.Text));
+                r.Name = Ui.Text(r.Button.Rt, "Name", VersusAttackLines.Name(d.Card), 12, UiTheme.C(Palette.SlotText));
                 r.Name.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(r.Name.rectTransform, 36f, 0f, 120f, RowH - 2f);
-                r.Cost = Ui.Text(r.Button.Rt, "Cost", "", 11, UiTheme.C(Palette.Caution), TextAnchor.MiddleLeft, FontRole.Mono);
+                r.Cost = Ui.Text(r.Button.Rt, "Cost", "", 11, UiTheme.C(Palette.SlotCaution), TextAnchor.MiddleLeft, FontRole.Mono);
                 r.Cost.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(r.Cost.rectTransform, 158f, 0f, 60f, RowH - 2f);
-                r.Status = Ui.Text(r.Button.Rt, "Status", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleRight);
+                r.Status = Ui.Text(r.Button.Rt, "Status", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleRight);
                 r.Status.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(r.Status.rectTransform, 220f, 0f, w - 224f, RowH - 2f);
                 r.Cool = new UMeter(r.Button.Rt, 36f, RowH - 5f, w - 40f, 3f, false);
@@ -203,7 +203,7 @@ namespace WTTG2MP.Game.UI
                 y += RowH;
             }
             y += 4f;
-            Text aimLabel = Ui.Text(body, "AimLabel", "AIM", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Os);
+            Text aimLabel = Ui.Text(body, "AimLabel", "AIM", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Os);
             aimLabel.fontStyle = FontStyle.Bold;
             Ui.Place(aimLabel.rectTransform, 0f, y, 34f, 22f);
             aimY = y;
@@ -212,7 +212,7 @@ namespace WTTG2MP.Game.UI
             {
                 DirectorTrigger trig = t;
                 var a = new Aim { Trigger = t };
-                a.Button = Ui.Button(body, DirectorDeck.TriggerButton(t), () => Board.SetAim(trig), null, Palette.GlassDeep, 12).At(bx, y, bw, 22f);
+                a.Button = Ui.Button(body, DirectorDeck.TriggerButton(t), () => Board.SetAim(trig), null, UiTheme.C(Palette.SlotGlassDeep), 12).At(bx, y, bw, 22f);
                 a.Button.Rt.name = "VsAim_" + t;
                 a.Button.Tip(t == DirectorTrigger.Now ? "Fire now" : "A trap: fires when the rival is " + DirectorDeck.TriggerText(t) + " (the trigger must hold 1 s; expires after 4 min, half the coins back)");
                 aims.Add(a);
@@ -222,33 +222,33 @@ namespace WTTG2MP.Game.UI
             message.onValueChanged.AddListener(s => Board.Message = s);
             message.onEndEdit.AddListener(s => UiRoot.Unfocus());
             y += 26f;
-            send = Ui.Button(body, "SEND", () => Press(), UiIcon.Check, Palette.ButtonDanger, 13).At(0f, y, w, 26f);
+            send = Ui.Button(body, "SEND", () => Press(), UiIcon.Check, UiTheme.C(Palette.SlotButtonDanger), 13).At(0f, y, w, 26f);
             send.Rt.name = "VsSend";
             y += 28f;
-            answer = Ui.Text(body, "Answer", "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft);
+            answer = Ui.Text(body, "Answer", "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft);
             answer.horizontalOverflow = HorizontalWrapMode.Wrap;
             Ui.Place(answer.rectTransform, 0f, y, w, 18f);
             y += 20f;
-            trapsLabel = Ui.Text(body, "Traps", "ARMED TRAPS", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Os);
+            trapsLabel = Ui.Text(body, "Traps", "ARMED TRAPS", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Os);
             trapsLabel.fontStyle = FontStyle.Bold;
             Ui.Place(trapsLabel.rectTransform, 0f, y, w, 16f);
             y += 16f;
             for (int k = 0; k < DirectorDeck.MaxTraps; k++)
             {
                 int slot = k;
-                trapText[k] = Ui.Text(body, "Trap" + k, "", 12, UiTheme.C(Palette.Caution), TextAnchor.MiddleLeft, FontRole.Mono);
+                trapText[k] = Ui.Text(body, "Trap" + k, "", 12, UiTheme.C(Palette.SlotCaution), TextAnchor.MiddleLeft, FontRole.Mono);
                 trapText[k].horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(trapText[k].rectTransform, 0f, y, w - 86f, 20f);
-                trapCancel[k] = Ui.Button(body, "CANCEL", () => CancelTrap(slot), UiIcon.Close, Palette.GlassDeep, 11).At(w - 82f, y, 82f, 20f);
+                trapCancel[k] = Ui.Button(body, "CANCEL", () => CancelTrap(slot), UiIcon.Close, UiTheme.C(Palette.SlotGlassDeep), 11).At(w - 82f, y, 82f, 20f);
                 trapCancel[k].Rt.name = "VsCancelTrap" + k;
                 y += 22f;
             }
             y += 4f;
-            Text logLabel = Ui.Text(body, "LogLabel", "ATTACKS (both ways)", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Os);
+            Text logLabel = Ui.Text(body, "LogLabel", "ATTACKS (both ways)", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Os);
             logLabel.fontStyle = FontStyle.Bold;
             Ui.Place(logLabel.rectTransform, 0f, y, w, 16f);
             y += 18f;
-            logText = Ui.Text(body, "Log", "", 11, UiTheme.C(Palette.Text), TextAnchor.UpperLeft, FontRole.Mono);
+            logText = Ui.Text(body, "Log", "", 11, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft, FontRole.Mono);
             logText.horizontalOverflow = HorizontalWrapMode.Wrap;
             logText.verticalOverflow = VerticalWrapMode.Truncate;
             Ui.Place(logText.rectTransform, 0f, y, w, Mathf.Max(60f, h - UWindow.TitleHeight - 18f - y));
@@ -274,16 +274,16 @@ namespace WTTG2MP.Game.UI
             {
                 bool ready = b.Ready(r.Card) && free + 1e-4f >= prices.Of(r.Card);
                 bool sel = b.Selected == r.Card;
-                r.Button.SetFace(sel ? Palette.Accent : ready ? Palette.ButtonFace : Palette.GlassDeep);
-                Ui.Tint(r.Status, UiTheme.C(sel ? Palette.TextOnAccent : ready ? Palette.Ok : r.Status.text == "ARMED" ? Palette.Caution : Palette.TextDim));
-                Ui.Tint(r.Name, UiTheme.C(sel ? Palette.TextOnAccent : ready ? Palette.Text : Palette.TextDim));
-                Ui.Tint(r.Key, UiTheme.C(sel ? Palette.TextOnAccent : Palette.TextFaint));
-                Ui.Tint(r.Cost, UiTheme.C(sel ? Palette.TextOnAccent : free + 1e-4f >= prices.Of(r.Card) ? Palette.Caution : Palette.Danger));
+                r.Button.SetFace(sel ? UiTheme.C(Palette.SlotAccent) : ready ? UiTheme.C(Palette.SlotButtonFace) : UiTheme.C(Palette.SlotGlassDeep));
+                Ui.Tint(r.Status, UiTheme.C(sel ? Palette.SlotTextOnAccent : ready ? Palette.SlotOk : r.Status.text == "ARMED" ? Palette.SlotCaution : Palette.SlotTextDim));
+                Ui.Tint(r.Name, UiTheme.C(sel ? Palette.SlotTextOnAccent : ready ? Palette.SlotText : Palette.SlotTextDim));
+                Ui.Tint(r.Key, UiTheme.C(sel ? Palette.SlotTextOnAccent : Palette.SlotTextFaint));
+                Ui.Tint(r.Cost, UiTheme.C(sel ? Palette.SlotTextOnAccent : free + 1e-4f >= prices.Of(r.Card) ? Palette.SlotCaution : Palette.SlotDanger));
                 CardDef d = DirectorDeck.Get(r.Card);
                 CardStatus cs = b.StatusOf(r.Card);
                 float cool = d != null && d.Cooldown > 0 ? Mathf.Clamp01(cs.CooldownLeft / (float)d.Cooldown) : 0f;
                 Ui.SetActive(r.Cool.Rt, cool > 0f);
-                if (cool > 0f) r.Cool.Set(cool, UiTheme.C(Palette.Warn));
+                if (cool > 0f) r.Cool.Set(cool, UiTheme.C(Palette.SlotWarn));
             }
             CardDef sd = DirectorDeck.Get(b.Selected);
             bool isMessage = b.Selected == DirectorCard.Message;
@@ -291,10 +291,10 @@ namespace WTTG2MP.Game.UI
             foreach (Aim a in aims)
             {
                 Ui.SetActive(a.Button.Rt, !isMessage && sd != null && sd.Allows(a.Trigger));
-                a.Button.SetFace(b.Aim == a.Trigger ? Palette.AccentDim : Palette.GlassDeep);
+                a.Button.SetFace(b.Aim == a.Trigger ? UiTheme.C(Palette.SlotAccentDim) : UiTheme.C(Palette.SlotGlassDeep));
             }
             send.Interactable = b.CanSend && connected && !waiting;
-            send.SetFace(b.Confirming(now) && UiMotion.Blink(t, 3f) ? Palette.Danger : sd != null && sd.Lethal ? Palette.ButtonDanger : Palette.ButtonFace);
+            send.SetFace(b.Confirming(now) && UiMotion.Blink(t, 3f) ? UiTheme.C(Palette.SlotDanger) : sd != null && sd.Lethal ? UiTheme.C(Palette.SlotButtonDanger) : UiTheme.C(Palette.SlotButtonFace));
         }
 
         void Texts()
@@ -343,7 +343,7 @@ namespace WTTG2MP.Game.UI
             bool fresh = b.LastAnswer != null && now - b.LastAnswerAt < 12;
             string why = vs.AttackRefusal();
             Ui.Set(answer, fresh ? b.LastAnswer : why ?? "");
-            Ui.Tint(answer, UiTheme.C(fresh ? (b.LastAnswerOk ? Palette.Ok : Palette.Danger) : Palette.TextFaint));
+            Ui.Tint(answer, UiTheme.C(fresh ? (b.LastAnswerOk ? Palette.SlotOk : Palette.SlotDanger) : Palette.SlotTextFaint));
             DirectorStateMsg state = b.State;
             int n = state != null ? state.Traps.Count : 0;
             Ui.Set(trapsLabel, n == 0 ? "ARMED TRAPS: none" : "ARMED TRAPS (" + n + " of " + DirectorDeck.MaxTraps + ")");

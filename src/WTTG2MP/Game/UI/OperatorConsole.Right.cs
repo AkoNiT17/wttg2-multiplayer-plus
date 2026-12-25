@@ -61,17 +61,17 @@ namespace WTTG2MP.Game.UI
 
             // The header's rule stops short of the hacker's name, which sits right-aligned in its own room.
             Ui.Header(rightRoot, "Hacker", x, 12f, w - 136f, UiIcon.Person);
-            hackerName = Ui.Text(rightRoot, "Name", "", 13, UiTheme.C(Palette.TextDim), TextAnchor.MiddleRight);
+            hackerName = Ui.Text(rightRoot, "Name", "", 13, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleRight);
             hackerName.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(hackerName.rectTransform, x + w - 128f, 12f, 128f, 20f);
-            hackerStatus = Ui.Text(rightRoot, "Status", "", 14, UiTheme.C(Palette.Text), TextAnchor.UpperLeft);
+            hackerStatus = Ui.Text(rightRoot, "Status", "", 14, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft);
             Ui.Place(hackerStatus.rectTransform, x, 36f, w, 38f);
-            powerBadge = new UBadge(rightRoot, "POWER ON", Palette.Ok, x, 80f, 92f, 18f);
-            doorBadge = new UBadge(rightRoot, "DOOR", Palette.Accent, x + 98f, 80f, 150f, 18f);
-            hackedBadge = new UBadge(rightRoot, "BEING HACKED", Palette.Danger, x + 254f, 80f, w - 254f, 18f);
+            powerBadge = new UBadge(rightRoot, "POWER ON", UiTheme.C(Palette.SlotOk), x, 80f, 92f, 18f);
+            doorBadge = new UBadge(rightRoot, "DOOR", UiTheme.C(Palette.SlotAccent), x + 98f, 80f, 150f, 18f);
+            hackedBadge = new UBadge(rightRoot, "BEING HACKED", UiTheme.C(Palette.SlotDanger), x + 254f, 80f, w - 254f, 18f);
 
             Text actionsHeader = Ui.Header(rightRoot, "Remote actions", x, 110f, w, UiIcon.Gear);
-            offWarning = Ui.Text(rightRoot, "Off", "The host turned remote actions off.", 12, UiTheme.C(Palette.Warn));
+            offWarning = Ui.Text(rightRoot, "Off", "The host turned remote actions off.", 12, UiTheme.C(Palette.SlotWarn));
             Ui.Place(offWarning.rectTransform, x, 132f, w, 18f);
             actionsRoot = Ui.Place(Ui.Rect(rightRoot, "Lights"), x, ActionsTop, w, 10f);
             afterLights = Ui.Place(Ui.Rect(rightRoot, "Actions"), x, ActionsTop + 10f, w, 10f);
@@ -79,7 +79,7 @@ namespace WTTG2MP.Game.UI
             float bw = (w - 8f) / 3f;
             lockButton = Ui.Button(afterLights, "Lock main door", () => Act(lockAction, 0), UiIcon.Lock).At(0f, 0f, w - 108f, 26f);
             closeButton = Ui.Button(afterLights, "Close it", () => Act(RemoteAction.CloseMainDoor, 0), UiIcon.Door).At(w - 104f, 0f, 104f, 26f);
-            cutButton = Ui.Button(afterLights, "Cut power", () => Act(RemoteAction.BreakerOff, 0), UiIcon.Power, Palette.ButtonDanger).At(0f, 32f, bw, 26f);
+            cutButton = Ui.Button(afterLights, "Cut power", () => Act(RemoteAction.BreakerOff, 0), UiIcon.Power, UiTheme.C(Palette.SlotButtonDanger)).At(0f, 32f, bw, 26f);
             breakerButton = Ui.Button(afterLights, "Breaker on", () => Act(RemoteAction.BreakerOn, 0), UiIcon.Power).At(bw + 4f, 32f, bw, 26f);
             knockButton = Ui.Button(afterLights, "Knock", () => Act(RemoteAction.FakeKnock, 0), UiIcon.Knock).At(2 * (bw + 4f), 32f, bw, 26f);
             cutButton.Tip("A real blackout in the hacker's world (60 s cooldown)");
@@ -92,15 +92,15 @@ namespace WTTG2MP.Game.UI
             pingButton.Tip("A blinking warning with this text on the hacker's screen (5 s cooldown)");
 
             Ui.Header(afterLights, "Motion sensors", 0f, 102f, w, UiIcon.Sensor);
-            sensorsText = Ui.Text(afterLights, "Sensors", "", 12, UiTheme.C(Palette.Text), TextAnchor.UpperLeft);
+            sensorsText = Ui.Text(afterLights, "Sensors", "", 12, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft);
             Ui.Place(sensorsText.rectTransform, 0f, 124f, w, 34f);
             Ui.Header(afterLights, "Event log", 0f, 162f, w, UiIcon.Clock);
             logContent = Ui.Scroll(afterLights, "Log", out logScroll);
             // A short fade at the bottom edge: the half line the scroll view cuts reads as "more below", not as a bug.
-            logFade = Ui.Raw(afterLights, "LogFade", UiTheme.Fade, UiTheme.C(Palette.Glass, 0.95f));
+            logFade = Ui.Raw(afterLights, "LogFade", UiTheme.Fade, UiTheme.C(Palette.SlotGlass, 0.95f));
             logFade.uvRect = new Rect(0f, 1f, 1f, -1f); // the shine upside down: clear at the top, the panel colour at the bottom
             // The console's one key-hint row, on the glass where it stays readable (the strip's copy on the raw picture is gone).
-            footer = Ui.Text(rightRoot, "Footer", (op.Anomalies.On ? "1-9 cam  PgUp/Dn  M map/PC  R report  Tab ref  " : op.DirectorView ? "1-9 cam  PgUp/Dn  M map/PC  Q-P card  Bksp trap  A auto  " : "1-9 cameras   PgUp/PgDn pages   M map/PC   ") + Plugin.Instance.Cfg.MenuKey.Value + " menu", 11, UiTheme.C(Palette.TextFaint), TextAnchor.MiddleCenter, FontRole.Mono);
+            footer = Ui.Text(rightRoot, "Footer", (op.Anomalies.On ? "1-9 cam  PgUp/Dn  M map/PC  R report  Tab ref  " : op.DirectorView ? "1-9 cam  PgUp/Dn  M map/PC  Q-P card  Bksp trap  A auto  " : "1-9 cameras   PgUp/PgDn pages   M map/PC   ") + Plugin.Instance.Cfg.MenuKey.Value + " menu", 11, UiTheme.C(Palette.SlotTextFaint), TextAnchor.MiddleCenter, FontRole.Mono);
             footer.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(footer.rectTransform, x, layout.Right.H - 26f, w, 18f);
             if (!op.DirectorView) return;
@@ -147,18 +147,18 @@ namespace WTTG2MP.Game.UI
                 int light = id;
                 var r = new LightRow { Id = id };
                 r.Rt = Ui.Place(Ui.Rect(actionsRoot, "Light" + id), 0f, y, w, 26f);
-                Image back = Ui.Image(r.Rt, "Back", UiTheme.Panel(4), UiTheme.C(Palette.GlassLight, 0.5f));
+                Image back = Ui.Image(r.Rt, "Back", UiTheme.Panel(4), UiTheme.C(Palette.SlotGlassLight, 0.5f));
                 Ui.Fill(back.rectTransform);
-                r.Bulb = Ui.Icon(r.Rt, UiIcon.Bulb, UiTheme.C(Palette.TextFaint));
+                r.Bulb = Ui.Icon(r.Rt, UiIcon.Bulb, UiTheme.C(Palette.SlotTextFaint));
                 Ui.Place(r.Bulb.rectTransform, 6f, 4f, 18f, 18f);
                 // One line per switch: long names ("Main room, by the balcony door (2)") shrink a little instead of wrapping.
-                r.Label = Ui.Text(r.Rt, "Label", op.LabelOf(id), 13, UiTheme.C(Palette.Text));
+                r.Label = Ui.Text(r.Rt, "Label", op.LabelOf(id), 13, UiTheme.C(Palette.SlotText));
                 r.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
                 r.Label.resizeTextForBestFit = true;
                 r.Label.resizeTextMinSize = TextSize.Min;
                 r.Label.resizeTextMaxSize = 13;
                 Ui.Place(r.Label.rectTransform, 30f, 3f, w - 30f - 98f - 4f, 20f);
-                r.State = new UBadge(r.Rt, "OFF", Palette.TextFaint, w - 98f, 5f, 32f, 16f);
+                r.State = new UBadge(r.Rt, "OFF", UiTheme.C(Palette.SlotTextFaint), w - 98f, 5f, 32f, 16f);
                 r.Button = Ui.Button(r.Rt, "On", () => Act(RemoteAction.ToggleLight, light), null, null, 12).At(w - 62f, 2f, 60f, 22f);
                 lightRows.Add(r);
                 y += 30f;
@@ -194,9 +194,9 @@ namespace WTTG2MP.Game.UI
             if (world != null)
             {
                 powerBadge.SetActive(true);
-                powerBadge.Set(world.PowerOn ? "POWER ON" : "POWER OFF", world.PowerOn ? Palette.Ok : Palette.Danger);
+                powerBadge.Set(world.PowerOn ? "POWER ON" : "POWER OFF", world.PowerOn ? UiTheme.C(Palette.SlotOk) : UiTheme.C(Palette.SlotDanger));
                 doorBadge.SetActive(haveDoor);
-                if (haveDoor) doorBadge.Set("DOOR " + (md.Open ? "OPEN" : "CLOSED") + (md.Locked ? " · LOCKED" : ""), md.Open ? Palette.Warn : md.Locked ? Palette.Ok : Palette.Accent);
+                if (haveDoor) doorBadge.Set("DOOR " + (md.Open ? "OPEN" : "CLOSED") + (md.Locked ? " · LOCKED" : ""), md.Open ? UiTheme.C(Palette.SlotWarn) : md.Locked ? UiTheme.C(Palette.SlotOk) : UiTheme.C(Palette.SlotAccent));
             }
             else
             {
@@ -213,9 +213,9 @@ namespace WTTG2MP.Game.UI
                 bool known = world != null && world.Lights.TryGetValue(r.Id, out on);
                 on = known && world.Lights[r.Id];
                 Ui.Set(r.Label, op.LabelOf(r.Id));
-                Ui.Tint(r.Bulb, UiTheme.C(on ? Palette.Caution : Palette.TextFaint));
+                Ui.Tint(r.Bulb, UiTheme.C(on ? Palette.SlotCaution : Palette.SlotTextFaint));
                 r.State.SetActive(known);
-                r.State.Set(on ? "ON" : "OFF", on ? Palette.Caution : Palette.TextFaint);
+                r.State.Set(on ? "ON" : "OFF", on ? UiTheme.C(Palette.SlotCaution) : UiTheme.C(Palette.SlotTextFaint));
                 Btn(r.Button, on ? "Off" : "On", can && known && world.PowerOn, RemoteAction.ToggleLight);
             }
             if (haveDoor && md.Locked)
@@ -283,7 +283,7 @@ namespace WTTG2MP.Game.UI
                 OperatorGuest.LogLine l = lines[lines.Count - 1 - k];
                 Ui.Set(row.Clock, l.Clock);
                 Ui.Set(row.Text, l.Alert ? "▲ " + l.Text : l.Text);
-                Ui.Tint(row.Text, UiTheme.C(l.Alert ? Palette.Danger : Palette.Text));
+                Ui.Tint(row.Text, UiTheme.C(l.Alert ? Palette.SlotDanger : Palette.SlotText));
                 Ui.Place(row.Text.rectTransform, LogClockW, 0f, w - LogClockW, 16f);
                 float h = Mathf.Max(16f, row.Text.preferredHeight);
                 Ui.Place(row.Rt, 0f, y, w, h);
@@ -296,10 +296,10 @@ namespace WTTG2MP.Game.UI
         LogRow NewLogRow()
         {
             var r = new LogRow { Rt = Ui.Rect(logContent, "Entry") };
-            r.Clock = Ui.Text(r.Rt, "Clock", "", 12, UiTheme.C(Palette.TextFaint), TextAnchor.UpperLeft);
+            r.Clock = Ui.Text(r.Rt, "Clock", "", 12, UiTheme.C(Palette.SlotTextFaint), TextAnchor.UpperLeft);
             r.Clock.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(r.Clock.rectTransform, 0f, 0f, LogClockW - 4f, 16f);
-            r.Text = Ui.Text(r.Rt, "Text", "", 12, UiTheme.C(Palette.Text), TextAnchor.UpperLeft);
+            r.Text = Ui.Text(r.Rt, "Text", "", 12, UiTheme.C(Palette.SlotText), TextAnchor.UpperLeft);
             return r;
         }
     }

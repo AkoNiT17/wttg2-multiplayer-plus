@@ -75,28 +75,28 @@ namespace WTTG2MP.Game.UI
         void BuildPc()
         {
             float w = layout.Left.W - 2 * PanelPad;
-            pcEmpty = Ui.Text(pcRoot, "Empty", "no news from the hacker's PC yet", 13, UiTheme.C(Palette.TextDim));
+            pcEmpty = Ui.Text(pcRoot, "Empty", "no news from the hacker's PC yet", 13, UiTheme.C(Palette.SlotTextDim));
             Ui.Place(pcEmpty.rectTransform, 0f, 0f, w, 24f);
             pcContent = Ui.Scroll(pcRoot, "Scroll", out pcScroll);
             Ui.Fill((RectTransform)pcScroll.transform);
             float cw = w - 6f;
 
             statusRow = Ui.Place(Ui.Rect(pcContent, "Status"), 0f, 0f, cw, 26f);
-            Image mon = Ui.Icon(statusRow, UiIcon.Monitor, UiTheme.C(Palette.Accent));
+            Image mon = Ui.Icon(statusRow, UiIcon.Monitor, UiTheme.C(Palette.SlotAccent));
             Ui.Place(mon.rectTransform, 0f, 4f, 18f, 18f);
-            pcOnBadge = new UBadge(statusRow, "PC ON", Palette.Ok, 24f, 5f, 58f, 16f);
-            Image key = Ui.Icon(statusRow, UiIcon.Key, UiTheme.C(Palette.Accent));
+            pcOnBadge = new UBadge(statusRow, "PC ON", UiTheme.C(Palette.SlotOk), 24f, 5f, 58f, 16f);
+            Image key = Ui.Icon(statusRow, UiIcon.Key, UiTheme.C(Palette.SlotAccent));
             Ui.Place(key.rectTransform, 96f, 4f, 18f, 18f);
-            pcKeys = Ui.Text(statusRow, "Keys", "", 13, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
+            pcKeys = Ui.Text(statusRow, "Keys", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
             Ui.Place(pcKeys.rectTransform, 118f, 0f, 70f, 26f);
             UTip.On(pcKeys.gameObject, KeysTip);
-            Image coin = Ui.Icon(statusRow, UiIcon.Coin, UiTheme.C(Palette.Caution));
+            Image coin = Ui.Icon(statusRow, UiIcon.Coin, UiTheme.C(Palette.SlotCaution));
             Ui.Place(coin.rectTransform, 190f, 4f, 18f, 18f);
-            pcCoins = Ui.Text(statusRow, "Coins", "", 13, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft, FontRole.Mono);
+            pcCoins = Ui.Text(statusRow, "Coins", "", 13, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft, FontRole.Mono);
             pcCoins.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(pcCoins.rectTransform, 212f, 0f, 120f, 26f);
 
-            pcKeyLine = Ui.Text(pcContent, "KeyLine", "", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+            pcKeyLine = Ui.Text(pcContent, "KeyLine", "", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono);
             pcKeyLine.horizontalOverflow = HorizontalWrapMode.Overflow;
             UTip.On(pcKeyLine.gameObject, KeysTip);
 
@@ -107,14 +107,14 @@ namespace WTTG2MP.Game.UI
             }
 
             browserHead = HeaderRow(pcContent, "Browser", UiIcon.Globe, BrowserTip, cw);
-            browserMain = Ui.Text(pcContent, "BrowserMain", "", 14, UiTheme.C(Palette.Text));
+            browserMain = Ui.Text(pcContent, "BrowserMain", "", 14, UiTheme.C(Palette.SlotText));
             browserMain.horizontalOverflow = HorizontalWrapMode.Overflow; // one line, cut to fit (SetFit)
             UTip.On(browserMain.gameObject, BrowserTip);
-            browserUrl = Ui.Text(pcContent, "BrowserUrl", "", 11, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Mono);
-            browserSince = Ui.Text(pcContent, "BrowserSince", "", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+            browserUrl = Ui.Text(pcContent, "BrowserUrl", "", 11, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Mono);
+            browserSince = Ui.Text(pcContent, "BrowserSince", "", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono);
             for (int i = 0; i < MaxVisitRows; i++)
             {
-                Text v = Ui.Text(pcContent, "Visit" + i, "", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+                Text v = Ui.Text(pcContent, "Visit" + i, "", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono);
                 v.horizontalOverflow = HorizontalWrapMode.Overflow;
                 UTip.On(v.gameObject, "");
                 visitRows.Add(v);
@@ -125,23 +125,23 @@ namespace WTTG2MP.Game.UI
             bars = new Image[3];
             for (int i = 0; i < 3; i++)
             {
-                bars[i] = Ui.Image(netRow, "Bar" + i, UiTheme.Panel(1), UiTheme.C(Palette.Accent));
+                bars[i] = Ui.Image(netRow, "Bar" + i, UiTheme.Panel(1), UiTheme.C(Palette.SlotAccent));
                 Ui.Place(bars[i].rectTransform, i * 6f, 16f - (i + 1) * 4.5f, 4f, (i + 1) * 4.5f + 2f);
             }
-            netName = Ui.Text(netRow, "Name", "", 13, UiTheme.C(Palette.Text));
+            netName = Ui.Text(netRow, "Name", "", 13, UiTheme.C(Palette.SlotText));
             netName.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(netName.rectTransform, 26f, 0f, cw - 26f, 22f);
             UTip.On(netName.gameObject, TraceTip);
             countdownRow = Ui.Place(Ui.Rect(pcContent, "Countdown"), 0f, 0f, cw, 44f);
-            countdown = Ui.Text(countdownRow, "Clock", "", 34, UiTheme.C(Palette.Ok), TextAnchor.MiddleLeft, FontRole.Mono, true);
+            countdown = Ui.Text(countdownRow, "Clock", "", 34, UiTheme.C(Palette.SlotOk), TextAnchor.MiddleLeft, FontRole.Mono, true);
             countdown.fontStyle = FontStyle.Bold;
             countdown.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(countdown.rectTransform, 0f, 0f, 120f, 44f);
             UTip.On(countdown.gameObject, TraceTip);
-            traceDetail = Ui.Text(countdownRow, "Detail", "", 12, UiTheme.C(Palette.TextDim));
+            traceDetail = Ui.Text(countdownRow, "Detail", "", 12, UiTheme.C(Palette.SlotTextDim));
             Ui.Place(traceDetail.rectTransform, 124f, 2f, cw - 124f, 40f);
             traceMeter = new UMeter(pcContent, 0f, 0f, cw, 10f, false);
-            traceStatus = Ui.Text(pcContent, "TraceStatus", "", 13, UiTheme.C(Palette.Text));
+            traceStatus = Ui.Text(pcContent, "TraceStatus", "", 13, UiTheme.C(Palette.SlotText));
             UTip.On(traceStatus.gameObject, TraceTip);
 
             sitesHead = HeaderRow(pcContent, "Timed sites", UiIcon.Clock, SitesTip, cw - 60f);
@@ -152,29 +152,29 @@ namespace WTTG2MP.Game.UI
                 TickPc();
             }, null, null, 12);
             urlsButton.Tip("show the sites' addresses (otherwise hover a site)");
-            sitesInfo = Ui.Text(pcContent, "SitesInfo", "", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Mono);
+            sitesInfo = Ui.Text(pcContent, "SitesInfo", "", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Mono);
             sitesInfo.horizontalOverflow = HorizontalWrapMode.Overflow;
             UTip.On(sitesInfo.gameObject, SitesTip);
             for (int i = 0; i < MaxSiteRows; i++)
             {
                 var r = new SiteRowView();
                 r.Rt = Ui.Rect(pcContent, "Site" + i);
-                Image back = Ui.Image(r.Rt, "Back", UiTheme.Panel(3), UiTheme.C(Palette.GlassLight, 0.35f), true);
+                Image back = Ui.Image(r.Rt, "Back", UiTheme.Panel(3), UiTheme.C(Palette.SlotGlassLight, 0.35f), true);
                 Ui.Fill(back.rectTransform);
-                r.State = new UBadge(r.Rt, "OPEN", Palette.Ok, 4f, 2.5f, 40f, 15f);
-                r.Title = Ui.Text(r.Rt, "Title", "", 12, UiTheme.C(Palette.Text));
+                r.State = new UBadge(r.Rt, "OPEN", UiTheme.C(Palette.SlotOk), 4f, 2.5f, 40f, 15f);
+                r.Title = Ui.Text(r.Rt, "Title", "", 12, UiTheme.C(Palette.SlotText));
                 r.Title.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(r.Title.rectTransform, 50f, 0f, 140f, 20f);
-                r.When = Ui.Text(r.Rt, "When", "", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleRight, FontRole.Mono);
+                r.When = Ui.Text(r.Rt, "When", "", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleRight, FontRole.Mono);
                 r.When.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(r.When.rectTransform, cw - 170f, 0f, 166f, 20f);
-                r.Url = Ui.Text(r.Rt, "Url", "", 11, UiTheme.C(Palette.Accent), TextAnchor.MiddleLeft, FontRole.Mono);
+                r.Url = Ui.Text(r.Rt, "Url", "", 11, UiTheme.C(Palette.SlotAccent), TextAnchor.MiddleLeft, FontRole.Mono);
                 r.Url.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(r.Url.rectTransform, 50f, 18f, cw - 54f, 16f);
                 r.Tip = UTip.On(back.gameObject, "");
                 siteRows.Add(r);
             }
-            sitesMore = Ui.Text(pcContent, "More", "", 11, UiTheme.C(Palette.TextFaint), TextAnchor.MiddleLeft, FontRole.Mono);
+            sitesMore = Ui.Text(pcContent, "More", "", 11, UiTheme.C(Palette.SlotTextFaint), TextAnchor.MiddleLeft, FontRole.Mono);
         }
 
         static RectTransform HeaderRow(Transform parent, string title, UiIcon icon, string tip, float w)
@@ -203,7 +203,7 @@ namespace WTTG2MP.Game.UI
             float cw = pcContent.rect.width > 0f ? pcContent.rect.width : layout.Left.W - 2 * PanelPad - 6f;
             float y = 0f;
 
-            pcOnBadge.Set(pc.PcOn ? "PC ON" : "PC OFF", pc.PcOn ? Palette.Ok : Palette.TextFaint);
+            pcOnBadge.Set(pc.PcOn ? "PC ON" : "PC OFF", pc.PcOn ? UiTheme.C(Palette.SlotOk) : UiTheme.C(Palette.SlotTextFaint));
             Ui.Set(pcKeys, pc.KeysFound + "/" + PcState.TotalKeys);
             Ui.Set(pcCoins, pc.Coins.ToString("0.0", CultureInfo.InvariantCulture) + " DOS");
             y = Put(statusRow, y, 26f);
@@ -221,7 +221,7 @@ namespace WTTG2MP.Game.UI
             else browser = pc.PageFound ? (pc.Title.Length > 0 ? pc.Title : pc.Url) : "page not found";
             if (pc.PcOn && pc.BrowserOpen && pc.BrowserMinimized) browser += " (minimized)";
             Ui.SetFit(browserMain, browser, cw);
-            Ui.Tint(browserMain, UiTheme.C(page && !pc.PageFound ? Palette.Warn : Palette.Text));
+            Ui.Tint(browserMain, UiTheme.C(page && !pc.PageFound ? Palette.SlotWarn : Palette.SlotText));
             y = Put(browserMain.rectTransform, y, 20f);
             Ui.SetActive(browserUrl, page);
             Ui.SetActive(browserSince, page);
@@ -267,7 +267,7 @@ namespace WTTG2MP.Game.UI
             Ui.SetActive(netRow, pc.Online);
             if (pc.Online)
             {
-                for (int i = 0; i < 3; i++) Ui.Tint(bars[i], UiTheme.C(i < pc.Bars ? Palette.Accent : Palette.TextFaint, i < pc.Bars ? 1f : 0.4f));
+                for (int i = 0; i < 3; i++) Ui.Tint(bars[i], UiTheme.C(i < pc.Bars ? Palette.SlotAccent : Palette.SlotTextFaint, i < pc.Bars ? 1f : 0.4f));
                 Ui.Set(netName, pc.Network + "   roll " + pc.TraceChance + "%");
                 y = Put(netRow, y, 22f);
             }
@@ -282,7 +282,7 @@ namespace WTTG2MP.Game.UI
             {
                 case TraceStatus.Raid:
                     Ui.Set(traceStatus, "TRACE COMPLETE: THE POLICE ARE COMING");
-                    Ui.Tint(traceStatus, UiTheme.C(UiMotion.Blink(t, 1.5f) ? Palette.Danger : Palette.Warn));
+                    Ui.Tint(traceStatus, UiTheme.C(UiMotion.Blink(t, 1.5f) ? Palette.SlotDanger : Palette.SlotWarn));
                     traceStatus.fontStyle = FontStyle.Bold;
                     y = Put(traceStatus.rectTransform, y, 20f);
                     break;
@@ -295,7 +295,7 @@ namespace WTTG2MP.Game.UI
                     }
                     if (threats.Length > 0) off = threats + "\n" + off;
                     Ui.Set(traceStatus, off);
-                    Ui.Tint(traceStatus, UiTheme.C(threats.Length > 0 ? Palette.Warn : Palette.TextDim));
+                    Ui.Tint(traceStatus, UiTheme.C(threats.Length > 0 ? Palette.SlotWarn : Palette.SlotTextDim));
                     traceStatus.fontStyle = FontStyle.Normal;
                     Put(traceStatus.rectTransform, y, 20f);
                     y = Put(traceStatus.rectTransform, y, Mathf.Max(20f, traceStatus.preferredHeight + 2f));
@@ -303,23 +303,23 @@ namespace WTTG2MP.Game.UI
                 case TraceStatus.Waiting:
                     Ui.SetActive(traceStatus, true);
                     Ui.Set(traceStatus, threats.Length > 0 ? threats : AssistantText.ThreatsNotRunning);
-                    Ui.Tint(traceStatus, UiTheme.C(Palette.Warn));
+                    Ui.Tint(traceStatus, UiTheme.C(Palette.SlotWarn));
                     traceStatus.fontStyle = FontStyle.Bold;
                     Put(traceStatus.rectTransform, y, 20f);
                     y = Put(traceStatus.rectTransform, y, Mathf.Max(20f, traceStatus.preferredHeight + 2f));
                     Ui.Set(countdown, PcCountdown.Clock(pc.TraceSecondsLeft));
-                    Ui.Tint(countdown, UiTheme.C(Palette.TextDim));
+                    Ui.Tint(countdown, UiTheme.C(Palette.SlotTextDim));
                     Ui.Set(traceDetail, "trace paused until then\nfull trace on this network " + PcCountdown.Clock(pc.TraceFullSeconds));
                     y = Put(countdownRow, y, 44f);
-                    traceMeter.Set(1f, UiTheme.C(Palette.TextDim, 0.6f));
+                    traceMeter.Set(1f, UiTheme.C(Palette.SlotTextDim, 0.6f));
                     y = Put(traceMeter.Rt, y + 2f, 10f) + 4f;
                     return;
                 default:
                     double left = PcCountdown.Shown(pc.TraceSecondsLeft, age, paused);
                     int level = PcCountdown.Level(left);
-                    UiColor c = Palette.Level(level);
+                    PaletteSlot c = Palette.LevelSlot(level);
                     Ui.Set(countdown, PcCountdown.Clock(left));
-                    Ui.Tint(countdown, level == 3 && !UiMotion.Blink(t, 1.5f) ? Color.white : UiTheme.C(c));
+                    Ui.Tint(countdown, level == 3 && !UiMotion.Blink(t, 1.5f) ? UiTheme.Custom(Color.white) : UiTheme.C(c));
                     Ui.Set(traceDetail, "until the police roll\n" + pc.TraceChance + "% they come  ·  full trace " + PcCountdown.Clock(pc.TraceFullSeconds));
                     y = Put(countdownRow, y, 44f);
                     float frac = pc.TraceFullSeconds > 0 ? (float)(left / pc.TraceFullSeconds) : 0f;
@@ -343,12 +343,12 @@ namespace WTTG2MP.Game.UI
                 Ui.SetActive(v.Rt, on);
                 if (!on) continue;
                 TimedSiteRow r = siteData[i];
-                v.State.Set(r.Open ? "OPEN" : "SHUT", r.Open ? Palette.Ok : Palette.TextFaint);
+                v.State.Set(r.Open ? "OPEN" : "SHUT", r.Open ? UiTheme.C(Palette.SlotOk) : UiTheme.C(Palette.SlotTextFaint));
                 Ui.Set(v.When, r.When);
                 // The title gets the room left of the right-aligned time (the row starts at 50, the time ends 4 short of the edge).
                 Ui.SetFit(v.Title, r.Site.Title, cw - 4f - v.When.preferredWidth - 10f - 50f);
-                Ui.Tint(v.Title, UiTheme.C(r.Open ? Palette.Text : Palette.TextDim));
-                Ui.Tint(v.When, UiTheme.C(r.ChangesSoon ? Palette.Caution : Palette.TextDim));
+                Ui.Tint(v.Title, UiTheme.C(r.Open ? Palette.SlotText : Palette.SlotTextDim));
+                Ui.Tint(v.When, UiTheme.C(r.ChangesSoon ? Palette.SlotCaution : Palette.SlotTextDim));
                 Ui.SetActive(v.Url, siteUrls);
                 if (siteUrls) Ui.SetFit(v.Url, r.Site.Url, v.Url.rectTransform.rect.width);
                 v.Tip.Text = r.Site.Title + ": " + r.Site.Url + "\nanswers at " + SiteSchedule.WindowText(r.Site.Window) + " of every hour; "

@@ -35,7 +35,12 @@ possible.** Please report them on the GitHub Issues page with `BepInEx\LogOutput
   Both players need the **same game build**; the mod refuses to connect otherwise. If a hook is missing after an update, a feature
   may stop working and the log says which.
 - **Mod versions.** Both players should use the **same mod version**. A protocol that is too old for the chosen mode is refused
-  with a message (mode D needs 0.15.1 or later on both PCs).
+  with a message (mode D needs 0.15.1 or later on both PCs). Mixed builds on the same protocol have two camera-name caveats:
+  a guest on a newer build can pick **Stairs floor 8**, but an older host does not know that camera name, so a report from it
+  is scored wrong and starts the reporting lockout (when the wrong-report lock is on); use Main's **Stairwell** there. The
+  other way round, a new host can schedule camera-fault anomalies on the new stair cameras (`Stairs floor 5/3/8`), which an
+  older guest does not have: the guest cannot render them and answers failed, so those anomalies are voided without punishing
+  the operator (R60). Update both PCs for the full camera set.
 - **One rare native crash.** In an automatic run the guest's game once died about 5 s after a "light back in a blackout" step (an
   exception inside Unity, nothing in the mod log). It never came back in later runs. The cause is unknown.
 - **Startup flake.** In automatic runs a game window sometimes dies in the splash screen. A second start works.
@@ -62,7 +67,7 @@ possible.** Please report them on the GitHub Issues page with `BepInEx\LogOutput
 - **Cheats:** there is **no god mode** and no police-raid cheat. Both would leave the game in a broken state. Cheats are off in
   Director and Hacker vs Hacker.
 - **Anomalies** exist only on the operator's cameras. The hacker's world never changes.
-- **Cameras:** 24 cameras, in the game's built corridors only (floors 1, 3, 5, 6, 8 and 10; no elevator car). Floors 2, 4, 7 and 9
+- **Cameras:** 27 cameras, in the game's built corridors only (floors 1, 3, 5, 6, 8 and 10; no elevator car). Floors 2, 4, 7 and 9
   were never built in the game.
 - **Assistant window:** the list of cracked wifi passwords lasts only until the game is closed, and a password typed in by hand is
   not listed. For a guest of Operator, Director or Guard the keys, sites and wifi tabs point to the console or the hacker feed.

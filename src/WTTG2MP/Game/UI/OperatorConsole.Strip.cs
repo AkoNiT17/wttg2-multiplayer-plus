@@ -38,7 +38,7 @@ namespace WTTG2MP.Game.UI
                 int slot = k;
                 UiRect r = l.Thumb(k);
                 var v = new ThumbView();
-                v.Glow = Ui.Image(stripRoot, "Glow" + k, UiTheme.Outline(0, 2f), UiTheme.C(Palette.Selected, 0.55f));
+                v.Glow = Ui.Image(stripRoot, "Glow" + k, UiTheme.Outline(0, 2f), UiTheme.C(Palette.SlotSelected, 0.55f));
                 Ui.Place(v.Glow.rectTransform, r.X - 4f, r.Y - 4f, r.W + 8f, r.H + 8f);
                 Image bg = Ui.Image(stripRoot, "Thumb" + k, UiTheme.Panel(4), new Color(0f, 0f, 0f, 0.9f), true);
                 v.Rt = Ui.Place(bg.rectTransform, r);
@@ -46,19 +46,19 @@ namespace WTTG2MP.Game.UI
                 Ui.Fill(v.Feed.rectTransform, 2f, 2f, 2f, 2f);
                 v.Static = new NoSignal(v.Rt, "Static", 14, false);
                 Ui.Fill(v.Static.Rt, 2f, 2f, 2f, 2f);
-                v.Waiting = Ui.Text(v.Rt, "Waiting", "…", 18, UiTheme.C(Palette.TextDim), TextAnchor.MiddleCenter, FontRole.Mono);
+                v.Waiting = Ui.Text(v.Rt, "Waiting", "…", 18, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleCenter, FontRole.Mono);
                 Ui.Fill(v.Waiting.rectTransform);
                 var scan = Ui.Raw(v.Rt, "Scan", UiTheme.Scanlines, new Color(0f, 0f, 0f, 0.18f));
                 Ui.Fill(scan.rectTransform, 2f, 2f, 2f, 2f);
                 scan.uvRect = new Rect(0f, 0f, 1f, r.H / 2f);
-                v.Frame = Ui.Image(v.Rt, "Frame", UiTheme.Outline(4, 1.5f), UiTheme.C(Palette.Edge));
+                v.Frame = Ui.Image(v.Rt, "Frame", UiTheme.Outline(4, 1.5f), UiTheme.C(Palette.SlotEdge));
                 Ui.Fill(v.Frame.rectTransform);
-                v.Number = Ui.Text(v.Rt, "Key", (k + 1).ToString(), 12, UiTheme.C(Palette.Osd), TextAnchor.UpperLeft, FontRole.Osd, true);
+                v.Number = Ui.Text(v.Rt, "Key", (k + 1).ToString(), 12, UiTheme.C(Palette.SlotOsd), TextAnchor.UpperLeft, FontRole.Osd, true);
                 v.Number.fontStyle = FontStyle.Bold;
                 Ui.Place(v.Number.rectTransform, 6f, 3f, 30f, 16f);
-                v.Ir = new UBadge(v.Rt, "IR", Palette.Infrared, r.W - 28f, 4f, 24f, 15f);
-                v.OnAir = new UBadge(v.Rt, "ON AIR", Palette.Selected, r.W * 0.5f - 27f, r.H - 19f, 54f, 15f);
-                v.Name = Ui.Text(stripRoot, "Name" + k, "", 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft, FontRole.Body, true);
+                v.Ir = new UBadge(v.Rt, "IR", UiTheme.C(Palette.SlotInfrared), r.W - 28f, 4f, 24f, 15f);
+                v.OnAir = new UBadge(v.Rt, "ON AIR", UiTheme.C(Palette.SlotSelected), r.W * 0.5f - 27f, r.H - 19f, 54f, 15f);
+                v.Name = Ui.Text(stripRoot, "Name" + k, "", 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft, FontRole.Body, true);
                 v.Name.horizontalOverflow = HorizontalWrapMode.Overflow;
                 Ui.Place(v.Name.rectTransform, l.ThumbLabelRect(k));
                 Button b = v.Rt.gameObject.AddComponent<Button>();
@@ -126,13 +126,13 @@ namespace WTTG2MP.Game.UI
                 v.Ir.SetActive(sig == FeedSignal.Infrared);
                 v.OnAir.SetActive(sel);
                 Ui.SetActive(v.Glow, sel);
-                if (sel) Ui.Tint(v.Glow, UiTheme.C(Palette.Selected, 0.3f + 0.3f * UiMotion.Pulse(t, 0.7f)));
-                Ui.Tint(v.Frame, sel ? UiTheme.C(Palette.Selected) : none ? UiTheme.C(Palette.Danger, 0.6f) : UiTheme.C(Palette.Edge));
+                if (sel) Ui.Tint(v.Glow, UiTheme.C(Palette.SlotSelected, 0.3f + 0.3f * UiMotion.Pulse(t, 0.7f)));
+                Ui.Tint(v.Frame, sel ? UiTheme.C(Palette.SlotSelected) : none ? UiTheme.C(Palette.SlotDanger, 0.6f) : UiTheme.C(Palette.SlotEdge));
                 if (!texts && v.Camera == i) continue;
                 v.Camera = i;
                 AnchorSpec a = op.Anchors[i];
                 Ui.Set(v.Name, (k + 1) + "  " + a.Name);
-                Ui.Tint(v.Name, UiTheme.C(sel ? Palette.Selected : Palette.TextDim));
+                Ui.Tint(v.Name, UiTheme.C(sel ? Palette.SlotSelected : Palette.SlotTextDim));
                 v.Tip.Text = VhsClock.CamTag(i) + "  " + a.Name + " (" + FloorText(a.Floor).ToLowerInvariant() + ")"
                     + (sig == FeedSignal.Infrared ? ", infrared" : none ? ", no signal" : "") + (sel ? "\non the big screen" : "\nclick or press " + (k + 1) + " to watch");
             }

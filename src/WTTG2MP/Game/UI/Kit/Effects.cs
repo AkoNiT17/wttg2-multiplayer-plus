@@ -76,7 +76,7 @@ namespace WTTG2MP.Game.UI.Kit
             Ui.Fill(noise.rectTransform);
             band = Ui.Image(Rt, "Band", UiTheme.White, new Color(1f, 1f, 1f, 0.07f));
             bandHeight = fontSize * 1.6f;
-            label = Ui.Text(Rt, "Label", "NO SIGNAL", fontSize, UiTheme.C(Palette.Osd), TextAnchor.MiddleCenter, FontRole.Osd, true);
+            label = Ui.Text(Rt, "Label", "NO SIGNAL", fontSize, UiTheme.C(Palette.SlotOsd), TextAnchor.MiddleCenter, FontRole.Osd, true);
             label.fontStyle = FontStyle.Bold;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.rectTransform.anchorMin = new Vector2(0f, 0.5f);
@@ -88,7 +88,7 @@ namespace WTTG2MP.Game.UI.Kit
                 // On a dark plate: a thin light line on bright static was hard to read (review ui L-6).
                 Image plate = Ui.Image(Rt, "SubPlate", UiTheme.Panel(5), new Color(0f, 0f, 0f, 0.8f));
                 subPlate = plate;
-                sub = Ui.Text(Rt, "Sub", "the camera lost power (blackout on the apartment's breaker)", Math.Max(13, fontSize / 3), UiTheme.C(Palette.Osd), TextAnchor.MiddleCenter, FontRole.Body, true);
+                sub = Ui.Text(Rt, "Sub", "the camera lost power (blackout on the apartment's breaker)", Math.Max(13, fontSize / 3), UiTheme.C(Palette.SlotOsd), TextAnchor.MiddleCenter, FontRole.Body, true);
                 sub.fontStyle = FontStyle.Bold;
                 sub.rectTransform.anchorMin = new Vector2(0f, 0.5f);
                 sub.rectTransform.anchorMax = new Vector2(1f, 0.5f);
@@ -126,7 +126,7 @@ namespace WTTG2MP.Game.UI.Kit
             b.pivot = new Vector2(0.5f, 1f);
             b.sizeDelta = new Vector2(0f, bandHeight);
             b.anchoredPosition = new Vector2(0f, -y);
-            Ui.Tint(label, UiTheme.C(Palette.Osd, UiMotion.Blink(Time.unscaledTime, 0.8f) ? 1f : 0.65f));
+            Ui.Tint(label, UiTheme.C(Palette.SlotOsd, UiMotion.Blink(Time.unscaledTime, 0.8f) ? 1f : 0.65f));
         }
     }
 

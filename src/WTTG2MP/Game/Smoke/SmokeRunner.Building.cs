@@ -144,9 +144,9 @@ namespace WTTG2MP.Game.Smoke
 
             CameraBoard board = op.Board;
             long cap = Math.Max(1, plugin.Cfg.FeedMemoryMB.Value) * 1024L * 1024L;
-            report.Add("building_cameras_loaded", board.Count == CameraTable.Defaults().Count && board.PageCount == 3,
+            report.Add("building_cameras_loaded", board.Count == CameraTable.Defaults().Count && board.PageCount == 4,
                 board.Count + " cameras on " + board.PageCount + " pages (" + board.PageName(0) + " " + board.PageCameras(0).Count + ", " + board.PageName(1) + " "
-                + board.PageCameras(1).Count + ", " + board.PageName(2) + " " + board.PageCameras(2).Count + ")");
+                + board.PageCameras(1).Count + ", " + board.PageName(2) + " " + board.PageCameras(2).Count + ", " + board.PageName(3) + " " + board.PageCameras(3).Count + ")");
             report.Add("thumbnail_memory_under_the_cap", op.Feeds.TextureBytes <= cap, op.Feeds.ThumbWidth + "x" + op.Feeds.ThumbHeight + " x " + AnchorFile.PageSize
                 + " slots = " + (op.Feeds.TextureBytes / 1024) + " KB, cap " + (cap / 1024) + " KB");
             report.Add("night_vision_ready", op.NightVision.Available, op.NightVision.Problem ?? "the game's Colorful effects and UI/Default found");
@@ -187,6 +187,11 @@ namespace WTTG2MP.Game.Smoke
             d = Delay(2f);
             while (d.MoveNext()) yield return null;
             shot = Screenshot(0, 0, "smoke-building-page-ground.png");
+            while (shot.MoveNext()) yield return null;
+            op.ShowPage(3);
+            d = Delay(2f);
+            while (d.MoveNext()) yield return null;
+            shot = Screenshot(0, 0, "smoke-building-page-stairs.png");
             while (shot.MoveNext()) yield return null;
 
             // Every camera inside the space it names (CameraCheck: not in a wall, floor or ceiling, no wall seen from behind,

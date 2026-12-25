@@ -2924,7 +2924,8 @@ every console, the Assistant, the director's summary and the rival panel read). 
   (camera order on ties) and sorting each tie group by its real area box centre (exact U, then camera order within the
   same area, keeping the box's own centre even when a narrow area falls back to map bounds). The order with fewer
   relaxed area limits wins, then the smaller squared movement (the quantity the projection minimises). On floor 8 the
-  maintenance room goes left of the stairwell at 277.5 and 295.5, both 9 units from their raw 286.5.
+  3-icon tie at raw 286.5 places the maintenance room at 271.325, Stairwell at its inset left bound 289.325, and Stairs
+  floor 8 at 307.325.
 - Icons stay out of the floor-label column: the horizontal limits are `LabelWidth + half` and `Width - half` (30 + 9 and
   334 - 9), leaving room for 16 full-size icons at the normal 18-unit step; when `right < left`, both collapse to
   `max(LabelWidth, (LabelWidth + Width) / 2)`. Where the area limits of a component cannot all be satisfied (a crowded
@@ -2949,6 +2950,78 @@ every console, the Assistant, the director's summary and the rival panel read). 
   `Narrow_area_overlaps_and_exact_footprint_area`,
   `Relaxation_checks_incoming_edge_floor_before_relaxing_chain_root` and
   `Null_empty_and_non_finite_inputs_are_handled_safely`.
+- Replaces R160's one-footprint nudge for the Stairs floor 8 clone of Main's Stairwell: the two icons share an exact
+  spot, so the spread separates them like any other tie.
+
+## Interface colours in the F8 menu (21 Dec 2026)
+
+### R152. A settings button in the F8 menu to change every interface colour (owner request 21 Dec 2026)
+- The F8 lobby has a new button "Interface Colours" (next to "Web Assistant"); it opens a separate OS window, "Settings.exe",
+  beside the lobby, shown while the lobby is visible. It lists every colour of `Palette` in three columns with a
+  swatch and a "#RRGGBB" field, grouped as ACCENT & LINES, SURFACES, BUTTONS & OVERLAYS, TEXT, ALERTS, MAP MARKERS and
+  MAP AREAS. The map marker and area colours are now slots too (`Palette.Marker` and `Palette.Area` read them), so all
+  40 colours can be changed. A valid value applies to every open screen at once and is saved in wttg2mp.cfg [Theme];
+  an empty field and "Reset all colours" restore the built-in default. A colour equal to the default is saved as empty,
+  so future default changes still reach it.
+- Core: `Palette` fields are mutable and `Palette.Slots` lists the 40 `PaletteSlot`s (key, group, name, hint,
+  default, read/write of the field). A slot keeps its built-in alpha; only red, green and blue are chosen. The saved
+  [Theme] value is `PaletteSlot.ConfigValue` (empty for the default, otherwise `#RRGGBB`) and startup loads it with
+  `TryLoadConfig`.
+- Game: `Kit/ThemeRuntime` applies the [Theme] entries once at startup before any UI is built. Every graphic made by
+  `Ui.Image`, `Ui.Raw` or `Ui.Text` (and every `Ui.Tint`) remembers its slot in a `ThemeTag` component (the slot is
+  passed explicitly since R160). Changing a slot recolours all tagged graphics of every open layer (and the ghosts'
+  world-space name tags), preserving each graphic's own alpha; text shadows and input-field carets have their own slot
+  tags too. Any colour is accepted, including one another slot uses. Screens built later read the current Palette.
+- Tests: `ThemeTests` (40 unique keys and built-in defaults, set/reset keeping alpha, saved value round trip
+  through the config and startup load, hex parsing, markers and areas follow their slots). Built and unit-tested; not
+  yet run in the game.
+
+### R153. A stairwell camera on every built floor and a Stairs page (owner request 21 Dec 2026)
+- The owner asked for stairwell cameras like the existing Stairs top / middle / bottom on every stairwell landing. The
+  built floors are 1, 3, 5, 6, 8 and 10; default cameras already covered 10 (Stairs top), 8 (Stairwell, on Main), 6
+  (Stairs middle) and 1 (Stairs bottom). Two cameras are added in the same spot on their floor as the others (x 26.0,
+  z -10.5, floor + 3.4 up, pitch 25, yaw 37, fov 85, building power): "Stairs floor 5" (y 26.02) and "Stairs floor 3"
+  (y 14.71). That makes 26 default cameras.
+- The stairwell cameras moved from the Floors page to a page of their own, "Stairs" (Stairs top, middle, floor 5, floor 3,
+  bottom), so no page is over nine: Main 9, Floors 6 corridors, Lobby & street 6, Stairs 5. The old nine cameras stay first
+  and unchanged; their names are kept, so existing anomaly and smoke references still match.
+- A camera file still holding exactly the 24 defaults of 0.15.2 (`CameraTable.PreviousDefaults()`) is replaced by the
+  new defaults on load; an edited or picked file is kept as always.
+- Also the F8 button of R152 is called "Interface Colours" (owner request). Tests: defaults count 26, four pages, every
+  built floor has exactly one stairwell camera, the 24-camera file is recognised for the upgrade. Built and unit-tested;
+  the `building`, `camaudit` and `props` smoke runs of 23 Dec 2026 (docs/playtests.md) fit and render the two new cameras
+  (not inspected one by one by a person yet).
+
+### R154. Main's Stairwell cloned to the Stairs page as Stairs floor 8 (owner request 21 Dec 2026)
+- The owner asked to clone "Stairwell" (Main's floor 8 stairwell camera, old nine cameras) into the Stairs page. A new
+  default "Stairs floor 8" is the same place and view (26.0, 43.0, -10.5; pitch 25, yaw 37, fov 85; building power) on
+  the Stairs page, between Stairs top and Stairs middle, so the Stairs page has all six built floors: 10, 8, 6, 5, 3, 1.
+  Main keeps "Stairwell" unchanged, the old nine first cameras are untouched. Total default cameras: 27 (Main 9,
+  Floors 6, Lobby & street 6, Stairs 6).
+- A camera file still holding exactly the untouched 26 defaults of R153 (`CameraTable.DefaultsBeforeFloor8Clone()`) or
+  the 24 of 0.15.2 is replaced by the new defaults on load; edited and picked files stay as they are.
+- The cloned camera is added next to "Stairwell" in the anomaly target camera lists (`hall8.doorexit6`,
+  `maintenance.door`, `stairwell.lampstairwellpointlight`), so reports on the floor 8 stairwell targets seen from
+  "Stairs floor 8" are accepted like reports from "Stairwell". The new floor 5 and floor 3 cameras are not added to any
+  target list: the curated table has no doors, lamps, props or spots on those floors, and a check of the survey
+  coordinates and camera views leaves no other camera's target in their picture (not re-measured in the game yet).
+- Tests: defaults count 27, Stairs page 6, every built floor on the Stairs page has exactly one camera, Stairs floor 8 is
+  the same place as Main's Stairwell, the 26-camera file is recognised for the upgrade,
+  `AnomalyCatalogTests.The_floor_8_stairs_clone_sees_the_same_targets_as_Stairwell` checks the clone's targets and
+  reports from it. Built and unit-tested; the smoke runs of 23 Dec 2026 fit and render it and the Stairs page screenshot
+  (smoke-building-page-stairs.png) lists all six cameras.
+
+### R155. The default interface colours
+- The default values of `Palette` are the original palette of `main`: `Glass` #161616EB, `GlassDeep` #0E0E0EF2,
+  `GlassLight` #2C2C2C99, `Edge` #D16A2FB3, `Hairline` #FFFFFF26, `Chrome` #D16A2F, `Accent` #F0843C, `AccentDim`
+  #8A4A22, `TextOnAccent` #140A04, `Shadow` #000000B3, `ButtonFace` #2A2A2AF2, `ButtonDanger` #5A1C16F2, `Disabled`
+  #2E2E2EB3, `Window` #1A1A1AFF, `WindowTitle` #151515FF, `Backdrop` #000000A0, `Surround` #0D0D0DF5 (text, alert,
+  marker and area colours keep their existing defaults). Every colour can be changed in the F8 window; a value equal
+  to the default is stored as empty in `[Theme]`, so future default changes still reach it.
+- Several defaults share red/green/blue (Edge and Chrome, Shadow and Backdrop) or are white (Hairline), so graphics are
+  identified by their explicit `PaletteSlot` (R160), never by matching a colour to a slot.
+- Tests: `ThemeTests` assert every slot's key is unique and its built-in default holds at load (defaults may share a
+  colour since R160), the default values above, and the contrast tests pass with this palette.
 
 ### R156. Director card "Slow internet" (owner request 21 Dec 2026, protocol 1.16)
 - The owner asked whether the director could change the hacker's internet speed for a short time and chose: cooldown 200 s,
@@ -3015,3 +3088,71 @@ every console, the Assistant, the director's summary and the rival panel read). 
   Awake"); the engine puts it in `DirectorWorld.RuleOfThreeSite` and the gate sends it as the verdict's detail, so the texts
   read "the hacker is on Claffis" / "on Claffis" (The Rule Of Three keeps "on Rule Of Three"). No wire change: the card
   line's detail string already exists; a guest on the previous 1.16 build still shows the fixed Rule Of Three text.
+
+### R158. The interface colour picker: a colour wheel on top of the manual #RRGGBB codes (owner request 21 Dec 2026)
+- The owner asked for an interactive colour selection in the form of a wheel on top of the manual RGB codes. The
+  Settings.exe window (R152) keeps every "#RRGGBB" field and gains a picker panel at the top: an HSV colour wheel with a
+  hue ring (hue 0, red, at the right; the hue rises counter-clockwise) and a saturation/brightness square inside it
+  (saturation left to right, brightness bottom to top). Dragging on the ring sets the hue, dragging in the square sets
+  saturation and brightness; the two markers follow the picked colour.
+- Clicking a row's swatch or "#RRGGBB" field (anywhere on the row) makes that colour the active one for the wheel, shown
+  by an accent-tinted row and a "NOW PICKING" line with the slot's description and default. Beside the wheel are a large
+  preview swatch, the current hex, its RGB values and a "Use default" button; two help lines explain the ring, the square
+  and that the fields stay editable. The window grows by the picker panel (win height 820 units at the 1600x900
+  reference; still fits).
+- The wheel edits the active colour live through the same `ThemeRuntime.ApplyHex` as the fields, and the colour is
+  written to wttg2mp.cfg [Theme] once when the click or drag ends (a field is saved as before; closing the window
+  mid-drag also ends the drag and saves the colour through `UColorWheel.OnDisable`). Any colour picked on the wheel is
+  accepted, including black and colours another slot uses (R160), so the wheel only produces valid colours and has no
+  refusal path. The wheel is not reloaded in the middle of a drag. When the wheel itself set the colour its hue and
+  saturation are kept even at brightness zero (so dragging down to black and back up returns the same colour); a field
+  edit or Reset loads the slot's RGB back into the wheel.
+- Core: `Core/Ui/ColorWheel` holds the pure maths and textures (HSV <-> RGB with hue wrapping, the wheel constants
+  `OuterRadius` 0.49, `InnerRadius` 0.375, `SquareHalf` 0.25, `ZoneAt`, `HueAt`/`HuePoint`, `SquareAt`/`SquarePoint`,
+  `RingRgba` hue-ring pixels and `SquareRgba` saturation/brightness pixels). Game: `Kit/UColorWheel`
+  (`Game/UI/Kit/ColorWheelView.cs`) draws those buffers as RawImages (64x64 square texture regenerated when the hue
+  changes), places the markers and handles pointer down/drag/up on its own RectTransform; `Kit/UPointerDown` on a row
+  (and on its InputField, which handles pointer-down itself) selects the active slot; `Game/UI/ThemeWindow` lays out the
+  picker panel and keeps the wheel, preview and fields in sync. No new hook target, protocol or config entry.
+- Tests: `ColorWheelTests` (HSV conversion, wrapping and clamping, RGB round trips, hue order, ring/square/none hit
+  zones, square mapping and clamping, ring texture alpha and hues around it, square texture white/hue/black). Built
+  (0 warnings, 0 errors) and unit-tested (995/995); checked in the running game (Settings.exe with the wheel picking the
+  active colour).
+
+### R160. Interface colour runtime and review fixes (23 Dec 2026)
+- **Explicit slots.** `Ui.Image`, `Ui.Raw`, `Ui.Text`, `Ui.Tint`, buttons, badges, meters and panels take a
+  `ThemeColor` (a colour plus its `PaletteSlot`; `UiTheme.C(PaletteSlot)` builds one, untinted custom colours have no
+  slot) and store the slot in a `ThemeTag`. `ThemeRuntime` never matches colours to slots, so white and black are
+  ordinary colours for every slot, slots may share colours, and untinted white graphics never pick up Text's tint.
+  Shadows and input carets/selection carry their own slot tags. `UiTheme.C(UiColor)`/`C(UiColor, alpha)` are
+  `[Obsolete]`; fixed non-slot colours go through `UiTheme.Custom`.
+- **Theme runtime.** `ThemeRuntime.Init` applies saved `[Theme]` overrides at startup and skips empty/blank entries
+  (a blank value is the default, not an override). `ApplyHex` uses `PaletteSlot.TrySetHex`; the hex parser accepts
+  `#RRGGBB`/`RRGGBB` with `AllowHexSpecifier`, so spaces inside a value are rejected. `Reset`/`ApplyHex` queue changed
+  slots; every `ThemeTag` registers once with its graphic and `Flush` (called from `UiRoot.Update` once per frame)
+  recolours the registered tags without a scene traversal or `FindObjectsOfTypeAll`, including graphic, text shadow,
+  caret and selection colours. A slot stores its list index.
+- **Settings window.** `ThemeWindow` saves `PaletteSlot.ConfigValue` and writes `PaletteSlot.Hex` into the hex fields;
+  a valid field value applies live while typing but is saved only when the field finishes (Enter or losing focus), and
+  an unchanged field does nothing. The wheel applies live through the same `ApplyHex` and saves on release or on close
+  mid-drag; `Sync` does not reload the wheel while dragging and keeps hue/saturation at brightness zero.
+  `UColorWheel` reuses its square buffers and ignores non-left mouse buttons; `UPointerDown` reacts to the left button
+  only. `MpConfig.SaveTheme` relies on the config entry's own save and `ClearTheme` writes the file once for Reset all.
+  `Disabled` paints disabled buttons and toggles (both use a white disabled tint so the slot is shown as chosen), tab
+  labels of disabled tabs stay faint, and a button switched back on re-reads its slot's current colour. Badge text and
+  map marker letters use `SlotTextOnAccent`. `Palette` fields and the `[Theme]` entry descriptions show each default
+  once.
+- **Cameras and docs.** The camera-file upgrade logic lives in Core (`CameraTable.IsOldNineFile` /
+  `IsUntouchedOlderDefaults`, comparing floor/power/page through `AnchorFile.SameListExact`), so an edited page or power
+  is not replaced as an untouched default; tests cover formatted 9/24/26-camera text -> parse. The Stairs floor 8 clone
+  nudges its map icon one footprint away from Main's Stairwell (R149's spread replaces this once merged). `README.md`,
+  `docs/building-survey.md`, `docs/release/known-issues.md` and `docs/playtests.md` reflect 27 cameras and the
+  mixed-version camera-name caveats; the four damaged UTF-8 lines in `docs/decisions.md` are repaired.
+- **Tests.** `ThemeTests` covers unique slot keys and built-in defaults (slots may share a colour), the default
+  palette values, set/reset keeping alpha, config round trips, empty/blank config values, slot helpers against the
+  colour helpers for every value, marker/area slots and strict hex parsing. `UiPaletteTests` shares the
+  `ThemePalette` collection with `ThemeTests` so the static `Palette` changes cannot race the contrast tests.
+  `AnomalyCatalogTests.The_floor_8_stairs_clone_sees_the_same_targets_as_Stairwell` checks all three floor 8 targets
+  and reports from the clone; `ColorWheelTests` covers the reused buffer; `BuildingTests` covers every default camera
+  icon click, the Stairwell/Stairs floor 8 separation and the formatted camera-file upgrades. Smoke runs `ui` and
+  `anomaly` pass on 23 Dec 2026 (docs/playtests.md).

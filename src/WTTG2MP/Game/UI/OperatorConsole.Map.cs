@@ -125,23 +125,23 @@ namespace WTTG2MP.Game.UI
             float mw = OperatorGuest.MapWidth, mh = OperatorGuest.MapHeight;
             float ox = Mathf.Max(0f, (mapRoot.rect.width - mw) * 0.5f);
             if (mapRoot.rect.width <= 0f) ox = Mathf.Max(0f, (layout.Left.W - 2 * PanelPad - mw) * 0.5f);
-            Image bg = Ui.Image(mapRoot, "MapBg", UiTheme.Panel(6), UiTheme.C(UiColor.Hex("#03070BE6")));
+            Image bg = Ui.Image(mapRoot, "MapBg", UiTheme.Panel(6), UiTheme.Custom(UiColor.Hex("#03070BE6")));
             RectTransform canvas = Ui.Place(bg.rectTransform, ox, 0f, mw, mh);
             // A faint grid, like a blueprint.
             for (float gy = 0f; gy < mh; gy += 26f)
             {
-                Image line = Ui.Image(canvas, "Grid", UiTheme.White, UiTheme.C(Palette.Accent, 0.05f));
+                Image line = Ui.Image(canvas, "Grid", UiTheme.White, UiTheme.C(Palette.SlotAccent, 0.05f));
                 Ui.Place(line.rectTransform, 0f, gy, mw, 1f);
             }
             foreach (MapRow row in map.Rows)
             {
                 MapRect rr = row.Rect;
                 // A floor the game never built is a dim row; its number (dimmer) already says which floor it is.
-                Text label = Ui.Text(canvas, "Row" + row.Floor, row.Label, 12, UiTheme.C(row.Built ? Palette.TextDim : Palette.TextFaint), TextAnchor.MiddleCenter, FontRole.Mono);
+                Text label = Ui.Text(canvas, "Row" + row.Floor, row.Label, 12, UiTheme.C(row.Built ? Palette.SlotTextDim : Palette.SlotTextFaint), TextAnchor.MiddleCenter, FontRole.Mono);
                 Ui.Place(label.rectTransform, 0f, rr.Y, BuildingMapLayout.LabelWidth - 2f, rr.H);
                 if (!row.Built)
                 {
-                    Image none = Ui.Image(canvas, "Unbuilt", UiTheme.White, UiTheme.C(UiColor.Hex("#1A1A1A80")));
+                    Image none = Ui.Image(canvas, "Unbuilt", UiTheme.White, UiTheme.Custom(UiColor.Hex("#1A1A1A80")));
                     Ui.Place(none.rectTransform, rr.X, rr.Y + 1f, rr.W, Mathf.Max(1f, rr.H - 2f));
                 }
             }
@@ -152,7 +152,7 @@ namespace WTTG2MP.Game.UI
             foreach (MapAreaBox box in map.Boxes)
             {
                 MapRect r = box.Rect;
-                Image fill = Ui.Image(canvas, "Area", UiTheme.Panel(2), UiTheme.C(Palette.Area(box.Area.Lane, box.Area.Floor)), true);
+                Image fill = Ui.Image(canvas, "Area", UiTheme.Panel(2), UiTheme.C(Palette.AreaSlot(box.Area.Lane, box.Area.Floor)), true);
                 Ui.Place(fill.rectTransform, r.X + 0.5f, r.Y + 0.5f, r.W - 1f, r.H - 1f);
                 fill.name = "Area_" + box.Area.Id;
                 // with the report card open, a click on a room reports that room (the camera icons above still pick cameras)
@@ -162,7 +162,7 @@ namespace WTTG2MP.Game.UI
                 ab.transition = Selectable.Transition.None;
                 ab.navigation = new Navigation { mode = Navigation.Mode.None };
                 ab.onClick.AddListener(() => PickRoom(areaId));
-                Image edge = Ui.Image(fill.rectTransform, "Edge", UiTheme.Outline(2, 1f), UiTheme.C(Palette.Accent, 0.14f));
+                Image edge = Ui.Image(fill.rectTransform, "Edge", UiTheme.Outline(2, 1f), UiTheme.C(Palette.SlotAccent, 0.14f));
                 Ui.Fill(edge.rectTransform);
                 if (box.Area.Lane == MapLane.Full) StairsLabel(canvas, r, map, iconRects);
                 else if (r.W > 40f) AreaLabel(canvas, box, iconRects);
@@ -201,9 +201,9 @@ namespace WTTG2MP.Game.UI
 
             // Legend under the map.
             float ly = mh + 8f, w = mapRoot.rect.width > 0f ? mapRoot.rect.width : layout.Left.W - 2 * PanelPad;
-            LegendIcon(UiIcon.Camera, Palette.Selected, "on screen", 0f, ly);
-            LegendIcon(UiIcon.Camera, Palette.Infrared, "infrared", 108f, ly);
-            LegendIcon(UiIcon.Camera, Palette.Danger, "no signal", 208f, ly);
+            LegendIcon(UiIcon.Camera, UiTheme.C(Palette.SlotSelected), "on screen", 0f, ly);
+            LegendIcon(UiIcon.Camera, UiTheme.C(Palette.SlotInfrared), "infrared", 108f, ly);
+            LegendIcon(UiIcon.Camera, UiTheme.C(Palette.SlotDanger), "no signal", 208f, ly);
             float my = ly + 22f, mx = 0f;
             foreach (MarkerKind k in new[] { MarkerKind.Hacker, MarkerKind.Sensor, MarkerKind.Hitman, MarkerKind.Police, MarkerKind.Cult, MarkerKind.DollMaker, MarkerKind.Breather })
             {
@@ -218,17 +218,17 @@ namespace WTTG2MP.Game.UI
                 Ui.Place(item, mx, my, iw, 18f);
                 mx += iw + 10f;
             }
-            legendThreatIcon = Ui.Icon(mapRoot, UiIcon.Warning, UiTheme.C(Palette.Danger));
+            legendThreatIcon = Ui.Icon(mapRoot, UiIcon.Warning, UiTheme.C(Palette.SlotDanger));
             Ui.Place(legendThreatIcon.rectTransform, 0f, my + 25f, 16f, 16f);
-            legendThreats = Ui.Text(mapRoot, "Threats", "", 13, UiTheme.C(Palette.Ok), TextAnchor.MiddleLeft, FontRole.Body);
+            legendThreats = Ui.Text(mapRoot, "Threats", "", 13, UiTheme.C(Palette.SlotOk), TextAnchor.MiddleLeft, FontRole.Body);
             Ui.Place(legendThreats.rectTransform, 22f, my + 23f, w - 22f, 20f);
         }
 
-        void LegendIcon(UiIcon icon, UiColor c, string text, float x, float y)
+        void LegendIcon(UiIcon icon, ThemeColor c, string text, float x, float y)
         {
-            Image i = Ui.Icon(mapRoot, icon, UiTheme.C(c));
+            Image i = Ui.Icon(mapRoot, icon, c);
             Ui.Place(i.rectTransform, x, y, 16f, 16f);
-            Text t = Ui.Text(mapRoot, "Legend", text, 12, UiTheme.C(Palette.TextDim));
+            Text t = Ui.Text(mapRoot, "Legend", text, 12, UiTheme.C(Palette.SlotTextDim));
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Place(t.rectTransform, x + 20f, y - 2f, 80f, 20f);
         }
@@ -237,13 +237,13 @@ namespace WTTG2MP.Game.UI
         RectTransform LegendMarker(MarkerKind k, string text)
         {
             RectTransform item = Ui.Rect(mapRoot, "Legend_" + k);
-            Image dot = Ui.Image(item, "LegendDot", UiTheme.Circle, UiTheme.C(Palette.Marker(k)));
+            Image dot = Ui.Image(item, "LegendDot", UiTheme.Circle, UiTheme.C(Palette.MarkerSlot(k)));
             Ui.Place(dot.rectTransform, 0f, 2f, 14f, 14f);
-            Text letter = Ui.Text(dot.rectTransform, "L", Palette.MarkerLetter(k), 11, Color.black, TextAnchor.MiddleCenter, FontRole.Mono);
+            Text letter = Ui.Text(dot.rectTransform, "L", Palette.MarkerLetter(k), 11, UiTheme.C(Palette.SlotTextOnAccent), TextAnchor.MiddleCenter, FontRole.Mono);
             letter.fontStyle = FontStyle.Bold;
             letter.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Fill(letter.rectTransform);
-            Text t = Ui.Text(item, "Legend", text, 12, UiTheme.C(Palette.TextDim));
+            Text t = Ui.Text(item, "Legend", text, 12, UiTheme.C(Palette.SlotTextDim));
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             float tw = Mathf.Ceil(t.preferredWidth);
             Ui.Place(t.rectTransform, 18f, -1f, tw + 2f, 20f);
@@ -258,7 +258,7 @@ namespace WTTG2MP.Game.UI
         void AreaLabel(RectTransform canvas, MapAreaBox box, List<UiRect> iconRects)
         {
             MapRect r = box.Rect;
-            Text t = Ui.Text(canvas, "AreaLabel", box.Area.Label, 12, UiTheme.C(Palette.TextDim), TextAnchor.MiddleLeft);
+            Text t = Ui.Text(canvas, "AreaLabel", box.Area.Label, 12, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleLeft);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             float tw = Mathf.Ceil(t.preferredWidth) + 2f;
             var v = new AreaLabelView { Text = t };
@@ -281,7 +281,7 @@ namespace WTTG2MP.Game.UI
         /// <summary>"STAIRS", centred in the stairwell column at the top of the first floor row there with no camera icon.</summary>
         void StairsLabel(RectTransform canvas, MapRect r, BuildingMapLayout map, List<UiRect> iconRects)
         {
-            Text t = Ui.Text(canvas, "Stairs", "STAIRS", 11, UiTheme.C(Palette.TextDim), TextAnchor.MiddleCenter, FontRole.Mono);
+            Text t = Ui.Text(canvas, "Stairs", "STAIRS", 11, UiTheme.C(Palette.SlotTextDim), TextAnchor.MiddleCenter, FontRole.Mono);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             float tw = Mathf.Ceil(t.preferredWidth) + 2f;
             var v = new AreaLabelView { Text = t };
@@ -338,7 +338,7 @@ namespace WTTG2MP.Game.UI
             foreach (SpotPinView v in spotPins)
             {
                 bool sel = v.Index == b.Spot;
-                Ui.Tint(v.Dot, sel ? UiTheme.C(Palette.Caution) : CultSpot.IsDark(v.Index) ? UiTheme.C(Palette.Danger, 0.8f) : UiTheme.C(Palette.Marker(MarkerKind.Cult), 0.55f));
+                Ui.Tint(v.Dot, sel ? UiTheme.C(Palette.SlotCaution) : CultSpot.IsDark(v.Index) ? UiTheme.C(Palette.SlotDanger, 0.8f) : UiTheme.C(Palette.MarkerSlot(MarkerKind.Cult), 0.55f));
                 Ui.Tint(v.Ring, sel ? Color.white : Color.black);
                 Ui.Tint(v.Number, sel ? Color.black : Color.white);
             }
@@ -411,14 +411,14 @@ namespace WTTG2MP.Game.UI
             var v = new MarkerView();
             v.Rt = Ui.Rect(markerLayer, "Marker");
             v.LabelBack = Ui.Image(v.Rt, "LabelBack", UiTheme.Panel(3), new Color(0f, 0f, 0f, 0.85f));
-            v.Label = Ui.Text(v.LabelBack.rectTransform, "Label", "", 12, UiTheme.C(Palette.Text), TextAnchor.MiddleLeft);
+            v.Label = Ui.Text(v.LabelBack.rectTransform, "Label", "", 12, UiTheme.C(Palette.SlotText), TextAnchor.MiddleLeft);
             v.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Fill(v.Label.rectTransform, 4f, 0f, 2f, 0f);
             Image ring = Ui.Image(v.Rt, "Ring", UiTheme.Circle, Color.black);
             Ui.Place(ring.rectTransform, -1f, -1f, 16f, 16f);
             v.Dot = Ui.Image(v.Rt, "Dot", UiTheme.Circle, Color.white, true);
             Ui.Place(v.Dot.rectTransform, 0f, 0f, 14f, 14f);
-            v.Letter = Ui.Text(v.Dot.rectTransform, "Letter", "", 11, Color.black, TextAnchor.MiddleCenter, FontRole.Mono);
+            v.Letter = Ui.Text(v.Dot.rectTransform, "Letter", "", 11, UiTheme.C(Palette.SlotTextOnAccent), TextAnchor.MiddleCenter, FontRole.Mono);
             v.Letter.fontStyle = FontStyle.Bold;
             v.Letter.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Fill(v.Letter.rectTransform);
@@ -434,9 +434,9 @@ namespace WTTG2MP.Game.UI
             {
                 FeedSignal sig = op.SignalOf(v.Camera);
                 bool sel = v.Camera == op.Selected;
-                UiColor c = sel ? Palette.Selected : sig == FeedSignal.NoSignal ? Palette.Danger : sig == FeedSignal.Infrared ? Palette.Infrared : Palette.Text;
+                PaletteSlot c = sel ? Palette.SlotSelected : sig == FeedSignal.NoSignal ? Palette.SlotDanger : sig == FeedSignal.Infrared ? Palette.SlotInfrared : Palette.SlotText;
                 Ui.Tint(v.Icon, UiTheme.C(c, sig == FeedSignal.NoSignal && !sel ? 0.8f : 1f));
-                Ui.Tint(v.Ring, sel ? UiTheme.C(Palette.Selected, 0.35f) : new Color(0f, 0f, 0f, 0.75f));
+                Ui.Tint(v.Ring, sel ? UiTheme.C(Palette.SlotSelected, 0.35f) : UiTheme.Custom(new Color(0f, 0f, 0f, 0.75f)));
                 if (texts)
                 {
                     AnchorSpec a = op.Anchors[v.Camera];
@@ -473,7 +473,7 @@ namespace WTTG2MP.Game.UI
                             && Plugin.Instance.DirectorGuest.Board.State != null
                             ? DirectorBoard.MapTrapNote(Plugin.Instance.DirectorGuest.Board.State.Traps, Plugin.Instance.DirectorGuest.Board.Spots) : "";
                         Ui.Set(v.Label, note.Length > 0 ? m.Label + "  · " + note : m.Label);
-                        Ui.Tint(v.Label, UiTheme.C(note.Length > 0 ? Palette.Caution : Palette.Text));
+                        Ui.Tint(v.Label, UiTheme.C(note.Length > 0 ? Palette.SlotCaution : Palette.SlotText));
                         float lw = v.Label.preferredWidth + 8f;
                         Ui.Place(v.LabelBack.rectTransform, 16f, -1.5f, lw, MarkerLabelH);
                         markerRects.Add(new UiRect(x + 9f, y - 8.5f, lw, MarkerLabelH));
@@ -485,14 +485,14 @@ namespace WTTG2MP.Game.UI
             for (int i = 0; i < ms.Count && i < markerViews.Count; i++)
             {
                 MapMarker m = ms[i];
-                Ui.Tint(markerViews[i].Dot, m.IsThreat && blink ? Color.white : UiTheme.C(Palette.Marker(m.Kind)));
+                Ui.Tint(markerViews[i].Dot, m.IsThreat && blink ? UiTheme.Custom(Color.white) : UiTheme.C(Palette.MarkerSlot(m.Kind)));
             }
             TickSpotPins();
             if (!texts) return;
             int threats = 0;
             foreach (MapMarker m in ms) if (m.IsThreat) threats += m.Count;
             Ui.Set(legendThreats, threats == 0 ? "No threat in sight." : threats + " threat" + (threats == 1 ? "" : "s") + " on the map");
-            Ui.Tint(legendThreats, UiTheme.C(threats == 0 ? Palette.Ok : Palette.Danger));
+            Ui.Tint(legendThreats, UiTheme.C(threats == 0 ? Palette.SlotOk : Palette.SlotDanger));
             Ui.SetActive(legendThreatIcon, threats > 0);
             legendThreats.rectTransform.anchoredPosition = new Vector2(threats > 0 ? 22f : 0f, legendThreats.rectTransform.anchoredPosition.y);
         }
